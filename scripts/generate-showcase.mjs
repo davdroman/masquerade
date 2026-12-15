@@ -64,38 +64,26 @@ const BASE_STYLES = `
     position: relative;
     width: 100%;
     height: 100%;
-    background:
-      radial-gradient(960px 580px at 84% 12%, rgba(0, 103, 185, 0.24), transparent 64%),
-      radial-gradient(640px 460px at 14% 92%, rgba(105, 179, 231, 0.14), transparent 62%),
-      linear-gradient(155deg, #121416 0%, #151a21 52%, #18202b 100%);
-  }
-
-  .studio::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at 50% 0%, rgba(105, 179, 231, 0.08), transparent 48%);
-    pointer-events: none;
+    background: linear-gradient(180deg, #16191d 0%, #121416 100%);
   }
 
   .frame {
     position: relative;
     border-radius: 12px;
     overflow: hidden;
-    background: #14171a;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #1b1e20;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-      0 26px 64px rgba(0, 0, 0, 0.56),
-      0 6px 18px rgba(0, 0, 0, 0.36),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      0 20px 48px rgba(0, 0, 0, 0.48),
+      0 4px 12px rgba(0, 0, 0, 0.28);
   }
 
   .frame--light {
-    background: #f6f8fa;
-    border: 1px solid rgba(255, 255, 255, 0.26);
+    background: #f4f5f5;
+    border: 1px solid rgba(255, 255, 255, 0.22);
     box-shadow:
-      0 26px 64px rgba(0, 0, 0, 0.52),
-      0 6px 18px rgba(0, 0, 0, 0.32);
+      0 20px 48px rgba(0, 0, 0, 0.44),
+      0 4px 12px rgba(0, 0, 0, 0.24);
   }
 
   .frame img {
@@ -162,53 +150,20 @@ function buildReadmePanelShowcaseHtml(images) {
   ${BASE_STYLES}
 
   .canvas {
-    position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 24px 28px 28px;
+    padding: 24px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    gap: 20px;
     align-items: stretch;
   }
 
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  .panel-frame {
     min-height: 0;
   }
 
-  .col-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-left: 2px;
-  }
-
-  .col-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #69b3e7;
-    box-shadow: 0 0 10px rgba(105, 179, 231, 0.65);
-    flex-shrink: 0;
-  }
-
-  .col-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #e6edf4;
-    letter-spacing: -0.01em;
-  }
-
-  .col-frame {
-    flex: 1;
-    min-height: 0;
-  }
-
-  .col-frame > img {
+  .panel-frame > img {
     width: 100%;
     height: auto;
     object-fit: unset;
@@ -219,25 +174,12 @@ function buildReadmePanelShowcaseHtml(images) {
 <body>
   <div class="studio">
     <div class="canvas">
-      <section class="col">
-        <div class="col-header">
-          <span class="col-dot"></span>
-          <h2 class="col-title">Side Panel · Multi-Account &amp; Current Site</h2>
-        </div>
-        <div class="frame col-frame">
-          <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel dark theme" />
-        </div>
-      </section>
-
-      <section class="col">
-        <div class="col-header">
-          <span class="col-dot"></span>
-          <h2 class="col-title">Native Fastmail Light &amp; Dark Themes</h2>
-        </div>
-        <div class="frame frame--light col-frame">
-          <img src="${images.sidepanelLightMatched}" alt="Masquerade side panel light theme" />
-        </div>
-      </section>
+      <div class="frame panel-frame">
+        <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel dark theme" />
+      </div>
+      <div class="frame frame--light panel-frame">
+        <img src="${images.sidepanelLightMatched}" alt="Masquerade side panel light theme" />
+      </div>
     </div>
   </div>
 </body>
@@ -253,49 +195,16 @@ function buildReadmeInlineShowcaseHtml(images) {
   ${BASE_STYLES}
 
   .canvas {
-    position: relative;
-    z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 24px 28px 28px;
+    padding: 24px;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
+    gap: 20px;
     align-items: stretch;
   }
 
-  .col {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-height: 0;
-  }
-
-  .col-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-left: 2px;
-  }
-
-  .col-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #69b3e7;
-    box-shadow: 0 0 10px rgba(105, 179, 231, 0.65);
-    flex-shrink: 0;
-  }
-
-  .col-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #e6edf4;
-    letter-spacing: -0.01em;
-  }
-
-  .col-frame {
-    flex: 1;
+  .panel-frame {
     min-height: 0;
   }
 
@@ -314,37 +223,25 @@ function buildReadmeInlineShowcaseHtml(images) {
 <body>
   <div class="studio">
     <div class="canvas">
-      <section class="col">
-        <div class="col-header">
-          <span class="col-dot"></span>
-          <h2 class="col-title">1-Click Fill on Any Email Field</h2>
+      <div class="frame panel-frame">
+        <div class="browser-chrome">
+          <div class="browser-dots"><span></span><span></span><span></span></div>
+          <div class="browser-url">github.com/signup</div>
         </div>
-        <div class="frame col-frame">
-          <div class="browser-chrome">
-            <div class="browser-dots"><span></span><span></span><span></span></div>
-            <div class="browser-url">github.com/signup</div>
-          </div>
-          <div class="browser-body">
-            <img class="inline-img" src="${images.inlineDarkPill}" alt="In-page existing masked email picker" />
-          </div>
+        <div class="browser-body">
+          <img class="inline-img" src="${images.inlineDarkPill}" alt="In-page existing masked email picker" />
         </div>
-      </section>
+      </div>
 
-      <section class="col">
-        <div class="col-header">
-          <span class="col-dot"></span>
-          <h2 class="col-title">Create New Masked Email In Place</h2>
+      <div class="frame panel-frame">
+        <div class="browser-chrome">
+          <div class="browser-dots"><span></span><span></span><span></span></div>
+          <div class="browser-url">github.com/signup</div>
         </div>
-        <div class="frame col-frame">
-          <div class="browser-chrome">
-            <div class="browser-dots"><span></span><span></span><span></span></div>
-            <div class="browser-url">github.com/signup</div>
-          </div>
-          <div class="browser-body">
-            <img class="inline-img inline-img--popover" src="${images.inlineDarkPopover}" alt="In-page Create Masked Email popover" />
-          </div>
+        <div class="browser-body">
+          <img class="inline-img inline-img--popover" src="${images.inlineDarkPopover}" alt="In-page Create Masked Email popover" />
         </div>
-      </section>
+      </div>
     </div>
   </div>
 </body>
@@ -356,7 +253,6 @@ function buildCwsSplitHtml({ images, eyebrow, headline, bullets, stageHtml, stag
     .map(
       ({ title, detail }) => `
         <li class="bullet">
-          <span class="bullet-icon">${CHECK_ICON_SVG}</span>
           <div class="bullet-text">
             <strong>${escapeHtml(title)}</strong>
             <span>${escapeHtml(detail)}</span>
@@ -430,34 +326,14 @@ function buildCwsSplitHtml({ images, eyebrow, headline, bullets, stageHtml, stag
   }
 
   .bullet {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .bullet-icon {
-    width: 22px;
-    height: 22px;
-    margin-top: 2px;
-    border-radius: 50%;
-    background: rgba(105, 179, 231, 0.15);
-    border: 1px solid rgba(105, 179, 231, 0.32);
-    color: #69b3e7;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .bullet-icon svg {
-    width: 13px;
-    height: 13px;
+    padding-left: 14px;
+    border-left: 2px solid #69b3e7;
   }
 
   .bullet-text {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     font-size: 15px;
     line-height: 1.42;
   }
@@ -468,7 +344,7 @@ function buildCwsSplitHtml({ images, eyebrow, headline, bullets, stageHtml, stag
   }
 
   .bullet-text span {
-    color: #9cb0c5;
+    color: #9ba5b0;
     font-size: 14px;
   }
 
@@ -795,10 +671,10 @@ function buildSmallPromoTileHtml(images) {
 </html>`;
 }
 
-async function renderAsset(browser, { outputPath, width, height, html }) {
+async function renderAsset(browser, { outputPath, width, height, scale = 1, html }) {
   const context = await browser.newContext({
     viewport: { width, height },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: scale,
   });
   try {
     const page = await context.newPage();
@@ -806,7 +682,7 @@ async function renderAsset(browser, { outputPath, width, height, html }) {
     await page.screenshot({ path: outputPath, type: "png" });
     const sizeKb = (statSync(outputPath).size / 1024).toFixed(1);
     console.log(
-      `Generated ${path.relative(repoRoot, outputPath)} (${width}x${height}, ${sizeKb} KB)`,
+      `Generated ${path.relative(repoRoot, outputPath)} (${width * scale}x${height * scale}, ${sizeKb} KB)`,
     );
   } finally {
     await context.close();
@@ -843,14 +719,16 @@ async function main() {
   const assets = [
     {
       outputPath: path.join(docsDir, "showcase-panel.png"),
-      width: 900,
-      height: 760,
+      width: 860,
+      height: 750,
+      scale: 2,
       html: buildReadmePanelShowcaseHtml(images),
     },
     {
       outputPath: path.join(docsDir, "showcase-inline.png"),
-      width: 900,
-      height: 580,
+      width: 860,
+      height: 520,
+      scale: 2,
       html: buildReadmeInlineShowcaseHtml(images),
     },
     {
