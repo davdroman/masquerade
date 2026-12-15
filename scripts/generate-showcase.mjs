@@ -159,51 +159,17 @@ function buildReadmeShowcaseHtml(images) {
     align-items: stretch;
   }
 
-  .split-frame {
+  .panel-frame {
     position: relative;
     min-height: 0;
     background: #1b1e20;
   }
 
-  .split-layer {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-
-  .split-layer img {
+  .panel-frame > img {
     width: 100%;
     height: auto;
     object-fit: unset;
     object-position: top center;
-  }
-
-  .split-layer--light {
-    clip-path: inset(0 50% 0 0);
-    background: #f4f5f5;
-  }
-
-  .split-layer--dark {
-    clip-path: inset(0 0 0 50%);
-    background: #1b1e20;
-  }
-
-  .split-divider {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 2px;
-    transform: translateX(-1px);
-    background: linear-gradient(
-      to right,
-      rgba(0, 0, 0, 0.22) 0%,
-      rgba(0, 0, 0, 0.22) 50%,
-      rgba(255, 255, 255, 0.24) 50%,
-      rgba(255, 255, 255, 0.24) 100%
-    );
-    z-index: 3;
-    pointer-events: none;
   }
 
   .right-stack {
@@ -235,14 +201,8 @@ function buildReadmeShowcaseHtml(images) {
 <body>
   <div class="studio">
     <div class="canvas">
-      <div class="frame split-frame">
-        <div class="split-layer split-layer--light">
-          <img src="${images.sidepanelLightMatched}" alt="Masquerade side panel light theme" />
-        </div>
-        <div class="split-layer split-layer--dark">
-          <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel dark theme" />
-        </div>
-        <div class="split-divider" aria-hidden="true"></div>
+      <div class="frame panel-frame">
+        <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel" />
       </div>
 
       <div class="right-stack">

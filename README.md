@@ -5,7 +5,7 @@
 
 Create, search, and manage your Fastmail Masked Emails right from Chrome. Built to feel native to Fastmail, with multi-account support and full open-source transparency.
 
-![Masquerade side panel in Light and Dark themes alongside the in-page email field helper](docs/showcase.png)
+![Masquerade side panel and in-page email field helper](docs/showcase.png)
 
 ## Why Masquerade?
 
