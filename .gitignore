@@ -1,5 +1,7 @@
 node_modules/
 dist/
 .screenshots/
+store-assets/
+release/
 .DS_Store
 *.log

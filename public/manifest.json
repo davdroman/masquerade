@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Masquerade",
-  "version": "0.2.0",
+  "version": "1.0.0",
+  "homepage_url": "https://github.com/davdroman/masquerade",
   "description": "Create, search, and manage Fastmail Masked Emails across multiple accounts.",
   "permissions": [
     "storage",

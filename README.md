@@ -1,56 +1,64 @@
 # Masquerade
 
-A minimal, auditable Manifest V3 Chrome extension for creating, searching, and managing Fastmail Masked Emails across one or more Fastmail accounts.
+[![CI](https://github.com/davdroman/masquerade/actions/workflows/ci.yml/badge.svg)](https://github.com/davdroman/masquerade/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+
+A minimal, open-source Manifest V3 Chrome extension for creating, searching, and managing Fastmail Masked Emails across multiple accounts.
+
+![Masquerade feature showcase](docs/showcase.png)
 
 ## Features
 
-- **Side panel or floating popup**: Opens in the browser's docked **Side Panel** by default (staying open and updating the current site live as you switch tabs), with a one-click toggle to switch to a classic **Floating Popup** anytime.
-- **Multiple Fastmail accounts**: Connect one or more Fastmail accounts via scoped API tokens, reorder them via drag-and-drop or arrow buttons (also controls context-menu order), switch between accounts, or search across **All accounts** at once.
-- **Site icons & name → domain inference**: Displays each mask's site favicon using your browser's local favicon cache (with deterministic colored letter monograms as fallback, plus an opt-in DuckDuckGo fallback toggle that is **off by default**). For masks without `forDomain`, infers domains locally from descriptions (e.g. `Slack` → `slack.com`) for both icons and current-site matching.
-- **Current-site matching**: Automatically highlights masked emails matching the active tab's domain.
-- **Search & filter**: Fast multi-token search across email, domain, description, state, and account label, with `Active`, `Disabled`, `Deleted`, and `All` filters.
-- **Create & copy**: Generate a new masked email (with auto-detected `forDomain`, optional description, and optional custom prefix) and copy it immediately to your clipboard.
-- **Manage existing masks**: Edit domain/description, enable/disable, soft-delete (bounce mail), or permanently destroy unused addresses.
-- **Inline email-field helper (opt-in)**: Optionally shows a compact prompt below focused email fields on web pages so you can 1-click fill an existing masked email for that site or create a new one without leaving the form. Uses optional host permissions and registers no content script until enabled.
-- **Keyboard shortcut**: Assign a browser shortcut in `chrome://extensions/shortcuts` (linked directly from **Settings**) to open and close the extension.
-- **Right-click input menu**: Right-click any editable input field to create and fill a masked email directly:
-  - With **1 account**, clicks directly into **Create Masked Email**.
-  - With **2+ accounts**, opens a submenu asking which account to create it for.
+- **Side panel or floating popup**: Opens in Chrome's docked **Side Panel** by default (staying open and updating the current site live as you switch tabs), with a one-click toggle to switch to a classic **Floating Popup** anytime.
+- **Multiple Fastmail accounts**: Connect one or more Fastmail accounts via scoped API tokens, reorder them via drag-and-drop or arrow buttons (which also sets context-menu order), switch between accounts, or search across **All accounts** at once.
+- **Current-site matching**: Automatically surfaces masked emails matching the active tab's domain and infers domains locally from descriptions when `forDomain` is missing.
+- **Fast search, filters & 0 ms cache**: Instant multi-token search across email, domain, description, state, and account label, with `Active`, `Disabled`, `Deleted`, and `All` filters backed by a local cache.
+- **Create, copy & manage masks**: Generate a masked email with auto-detected `forDomain`, optional description, and optional custom prefix, or edit, disable, soft-delete, and permanently destroy unused addresses.
+- **Inline email-field helper (opt-in)**: Optionally displays a compact prompt below focused email inputs to fill an existing masked email in one click or create a new one without leaving the page.
+- **Fastmail Light & Dark themes**: Follows your system theme automatically or pins Light or Dark mode.
+- **Keyboard shortcut & right-click menu**: Assign a global shortcut in `chrome://extensions/shortcuts` (linked from **Settings**) or right-click any input field to create and fill a masked email directly.
 
-## Security & Privacy Model
+## Security & Privacy
 
-- **Minimal runtime dependencies**: Only `react` and `react-dom` at runtime. Zero analytics, telemetry, or external SDKs.
-- **Privacy-by-default favicons**: Reads strictly from the browser's on-device `/_favicon/` cache with zero outbound requests. Optional DuckDuckGo icon fallback (`icons.duckduckgo.com`) is **off by default**.
-- **Device-only token storage**: API tokens are saved exclusively in `chrome.storage.local` (never synced to Chrome Sync).
-- **Strict host permissions**: API host permissions are limited to `https://api.fastmail.com/*` and `https://jmap.fastmail.com/*`, and JMAP `apiUrl` responses are validated to HTTPS `*.fastmail.com` hosts before sending Bearer tokens.
-- **Opt-in page access**: By default, no content scripts are registered and page interaction happens only when you click the context menu (`activeTab` + `scripting`). Enabling the inline email-field helper requests optional site access and registers `content.js` dynamically — disabling it unregisters the script and revokes site access. API tokens never leave the extension's background service worker.
+Read the full policy in [PRIVACY.md](PRIVACY.md).
 
-## Setup & Build
+- **Minimal runtime dependencies**: Only `react` and `react-dom` at runtime—zero analytics, telemetry, or external SDKs.
+- **Privacy-by-default favicons**: Reads strictly from Chrome's local `/_favicon/` cache with deterministic letter monograms as fallback. Optional DuckDuckGo icon fallback (`icons.duckduckgo.com`) is **off by default**.
+- **Device-only token storage**: API tokens are stored exclusively in `chrome.storage.local` and never synced to Chrome Sync.
+- **Strict Fastmail API validation**: Host permissions are restricted to `https://api.fastmail.com/*` and `https://jmap.fastmail.com/*`, and JMAP `apiUrl` responses are validated to HTTPS `*.fastmail.com` before sending Bearer tokens.
+- **Opt-in page access**: No content scripts are registered by default. Turning on **Email Field Helper** requests optional site access dynamically, and turning it off unregisters the script and revokes those permissions. API tokens never leave the background service worker.
+
+## Install / Load in Chrome
+
+1. Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it (or build from source with `mise run build` to generate `dist/`).
+2. Open `chrome://extensions`.
+3. Enable **Developer mode** (top right).
+4. Click **Load unpacked** and select the unzipped folder (or `dist/`).
+
+## Creating a Fastmail API Token
+
+1. Open [Fastmail Settings → Privacy & Security → API tokens](https://app.fastmail.com/settings/security/tokens).
+2. Click **New API token** and select **JMAP** (with **Read-only access** off).
+3. Check **only** the **Masked Email** scope and generate the token.
+4. Paste the token into Masquerade's **Settings** screen.
+
+## Development & Tests
 
 Managed with [`mise`](https://mise.jdx.dev/) and `pnpm`:
 
 ```bash
 mise install
 mise run setup
-mise run check   # typecheck + unit tests + build into dist/
+mise run check        # typecheck + unit tests + build into dist/
+mise run dev          # watch and rebuild into dist/
+mise run test-ui      # mocked Playwright UI & layout regression checks
+mise run screenshots  # capture mocked screenshots into .screenshots/
+mise run showcase     # compose docs/showcase.png & store-assets/
+mise run package      # build and package release/masquerade-v*.zip
 ```
 
-For live rebuilds while developing:
+## License
 
-```bash
-mise run dev
-```
+Masquerade is licensed under the **GNU General Public License v3.0** — see [LICENSE](LICENSE) for details.
 
-## Load in Chrome (or any Chromium browser)
-
-1. Run `mise run build` to generate `dist/`.
-2. Open `chrome://extensions`.
-3. Enable **Developer mode** (top right).
-4. Click **Load unpacked** and select the `dist/` directory.
-
-## Creating a Fastmail API Token
-
-1. Open [Fastmail Settings → Privacy & Security → API tokens](https://app.fastmail.com/settings/security/tokens).
-2. Click **New API token** and pick **JMAP** (with **Read-only access** off).
-3. Select **only** the **Masked Email** scope and generate the token.
-4. Paste the token into the extension's **Settings** screen.
+*Masquerade is an independent open-source project and is not affiliated with Fastmail.*

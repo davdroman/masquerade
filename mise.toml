@@ -25,9 +25,21 @@ run = "pnpm run typecheck"
 description = "Run the unit test suite"
 run = "pnpm run test"
 
+[tasks.test-ui]
+description = "Build the extension and run mocked Playwright UI regression checks"
+run = "pnpm run test:ui"
+
 [tasks.screenshots]
-description = "Build the extension and capture mocked UI screenshots"
+description = "Build the extension, run UI regression checks, and capture mocked screenshots"
 run = "pnpm run screenshots"
+
+[tasks.showcase]
+description = "Compose README showcase and Chrome Web Store graphic assets"
+run = "pnpm run showcase"
+
+[tasks.package]
+description = "Build and zip the extension for Chrome Web Store submission"
+run = "pnpm run package"
 
 [tasks.check]
 depends = ["typecheck", "test", "build"]

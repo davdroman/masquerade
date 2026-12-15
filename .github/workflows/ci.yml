@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Unit tests
+        run: pnpm run test
+
+      - name: Production build
+        run: pnpm run build
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: UI regression tests
+        run: pnpm run test:ui
+
+      - name: Package extension zip
+        run: pnpm run package
+
+      - name: Verify zip contents
+        run: |
+          ZIP_FILE=$(ls release/masquerade-v*.zip)
+          echo "Inspecting $ZIP_FILE"
+          unzip -l "$ZIP_FILE"
+          unzip -Z1 "$ZIP_FILE" | grep -qx "manifest.json"
+
+      - name: Upload extension artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: masquerade-extension
+          path: release/masquerade-v*.zip
+          retention-days: 14

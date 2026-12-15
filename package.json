@@ -1,6 +1,13 @@
 {
   "name": "masquerade",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "A minimal, open-source Chrome extension for creating, searching, and managing Fastmail Masked Emails across multiple accounts.",
+  "license": "GPL-3.0-only",
+  "homepage": "https://github.com/davdroman/masquerade#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davdroman/masquerade.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +16,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "screenshots": "vite build && vite build --config vite.content.config.ts && node scripts/capture-screenshots.mjs"
+    "test:ui": "vite build && vite build --config vite.content.config.ts && node scripts/capture-screenshots.mjs --verify-only",
+    "screenshots": "vite build && vite build --config vite.content.config.ts && node scripts/capture-screenshots.mjs",
+    "showcase": "node scripts/generate-showcase.mjs",
+    "package": "pnpm run build && node scripts/package-extension.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
