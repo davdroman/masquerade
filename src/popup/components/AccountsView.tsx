@@ -227,10 +227,10 @@ export function AccountsView({
       <div className="setting-group">
         <label className="setting-row toggle-row">
           <div className="setting-info">
-            <div className="setting-title">Offer masked email on email fields</div>
+            <div className="setting-title">Email Field Helper</div>
             <div className="setting-desc">
-              Show a compact prompt below focused email inputs. Requests site access only when
-              enabled.
+              Show a prompt below email fields on webpages to create or fill a masked email. Asks
+              for site access when turned on.
             </div>
             {inlinePermissionNote && (
               <div className="setting-status-note" role="status">
@@ -250,9 +250,10 @@ export function AccountsView({
         {settings.inlineEmailHelper && (
           <label className="setting-row toggle-row setting-subrow">
             <div className="setting-info">
-              <div className="setting-title">Suggest existing masked emails for this site</div>
+              <div className="setting-title">Include Existing Addresses</div>
               <div className="setting-desc">
-                Show 1-click fill options for active masked emails already tied to the current site.
+                Also show masked emails you already have for that website so you can fill them in
+                one click.
               </div>
             </div>
             <input
