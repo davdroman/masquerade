@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { resolveMaskDomain } from "../../lib/serviceDomains";
 import type {
   MaskedEmailState,
@@ -47,6 +47,23 @@ export function MaskItem({
   const [draftDescription, setDraftDescription] = useState(mask.description);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editing && confirmMode === null) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      if (editing) {
+        setEditing(false);
+        setDraftDomain(mask.forDomain);
+        setDraftDescription(mask.description);
+      } else if (confirmMode !== null) {
+        setConfirmMode(null);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [editing, confirmMode, mask.forDomain, mask.description]);
 
   const isCopied = copiedEmail === mask.email;
   const resolved = resolveMaskDomain(mask);
@@ -223,7 +240,11 @@ export function MaskItem({
         </div>
       )}
 
-      {error && <div className="field-error">{error}</div>}
+      {error && (
+        <div className="field-error" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="mask-actions">
         <span className="mask-date">

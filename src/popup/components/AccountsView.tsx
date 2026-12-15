@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { DisplayMode, ExtensionSettings, FastmailAccount } from "../../lib/types";
 import { AccountForm } from "./AccountForm";
 
@@ -31,6 +31,18 @@ export function AccountsView({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
 
+  useEffect(() => {
+    if (confirmRemoveId === null) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setConfirmRemoveId(null);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [confirmRemoveId]);
+
   async function saveRename(accountId: string) {
     if (draftLabel.trim()) {
       await onRenameAccount(accountId, draftLabel.trim());
@@ -41,7 +53,7 @@ export function AccountsView({
   return (
     <>
       <div className="section-header">
-        <span className="section-title">Settings &amp; Accounts</span>
+        <h2 className="section-title">Settings &amp; Accounts</h2>
         {accounts.length > 0 && (
           <button type="button" className="btn-secondary" onClick={onBack}>
             Done
@@ -57,7 +69,7 @@ export function AccountsView({
               Follows your system appearance by default, or pin Light or Dark to match Fastmail.
             </div>
           </div>
-          <div className="segmented" role="radiogroup" aria-label="Appearance theme">
+          <div className="segmented" role="group" aria-label="Appearance theme">
             {(
               [
                 ["system", "Auto"],
@@ -68,8 +80,7 @@ export function AccountsView({
               <button
                 key={value}
                 type="button"
-                role="radio"
-                aria-checked={settings.theme === value}
+                aria-pressed={settings.theme === value}
                 className={`segmented-btn${settings.theme === value ? " active" : ""}`}
                 onClick={() => void onUpdateSettings({ theme: value })}
               >
@@ -89,11 +100,10 @@ export function AccountsView({
               popup.
             </div>
           </div>
-          <div className="segmented" role="radiogroup" aria-label="Extension display style">
+          <div className="segmented" role="group" aria-label="Extension display style">
             <button
               type="button"
-              role="radio"
-              aria-checked={settings.displayMode === "sidepanel"}
+              aria-pressed={settings.displayMode === "sidepanel"}
               className={`segmented-btn${settings.displayMode === "sidepanel" ? " active" : ""}`}
               onClick={() => void onSwitchDisplayMode("sidepanel")}
             >
@@ -101,8 +111,7 @@ export function AccountsView({
             </button>
             <button
               type="button"
-              role="radio"
-              aria-checked={settings.displayMode === "popup"}
+              aria-pressed={settings.displayMode === "popup"}
               className={`segmented-btn${settings.displayMode === "popup" ? " active" : ""}`}
               onClick={() => void onSwitchDisplayMode("popup")}
             >
@@ -136,7 +145,7 @@ export function AccountsView({
       {accounts.length > 0 && (
         <>
           <div className="section-header">
-            <span className="section-title">Fastmail Accounts ({accounts.length})</span>
+            <h2 className="section-title">Fastmail Accounts ({accounts.length})</h2>
             {accounts.length > 1 && (
               <span className="field-hint">Drag or use arrows to reorder</span>
             )}
@@ -188,7 +197,10 @@ export function AccountsView({
                         onChange={(e) => setDraftLabel(e.target.value)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") void saveRename(account.id);
-                          if (e.key === "Escape") setEditingId(null);
+                          if (e.key === "Escape") {
+                            e.preventDefault();
+                            setEditingId(null);
+                          }
                         }}
                         autoFocus
                       />
@@ -215,9 +227,13 @@ export function AccountsView({
                             ⋮⋮
                           </span>
                         )}
-                        <div>
-                          <div className="account-name">{account.label}</div>
-                          <div className="account-sub">{account.username}</div>
+                        <div className="account-identity-text">
+                          <div className="account-name" title={account.label}>
+                            {account.label}
+                          </div>
+                          <div className="account-sub" title={account.username}>
+                            {account.username}
+                          </div>
                         </div>
                       </div>
                       <div className="mask-actions-right">
@@ -299,9 +315,9 @@ export function AccountsView({
       )}
 
       <div className="card">
-        <div className="section-title" style={{ marginBottom: 8 }}>
+        <h2 className="section-title" style={{ marginBottom: 8 }}>
           {accounts.length === 0 ? "Connect Your Fastmail Account" : "Add Another Account"}
-        </div>
+        </h2>
         <AccountForm
           onAdded={onAddAccount}
           submitLabel={accounts.length === 0 ? "Connect Fastmail" : "Add Account"}

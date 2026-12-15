@@ -102,6 +102,7 @@ const MONOGRAM_COLORS = [
 
 export interface MonogramBadge {
   letter: string;
+  tone: number;
   bg: string;
   fg: string;
 }
@@ -115,9 +116,11 @@ export function getMonogramBadge(label: string): MonogramBadge {
   for (let i = 0; i < clean.length; i += 1) {
     hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
   }
-  const color = MONOGRAM_COLORS[hash % MONOGRAM_COLORS.length]!;
+  const tone = hash % MONOGRAM_COLORS.length;
+  const color = MONOGRAM_COLORS[tone]!;
   return {
     letter,
+    tone,
     bg: color.bg,
     fg: color.fg,
   };

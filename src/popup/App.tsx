@@ -166,13 +166,23 @@ export function App({ surface }: AppProps) {
     return onSettingsChanged((next) => setSettings(next));
   }, []);
 
-  // Sync explicit theme preference to <html data-theme="..."> (omit when Auto/system).
+  // Sync resolved theme ("light" | "dark") to <html data-theme="...">, tracking OS changes for "system".
   useEffect(() => {
     if (settings.theme === "light" || settings.theme === "dark") {
       document.documentElement.dataset.theme = settings.theme;
-    } else {
-      delete document.documentElement.dataset.theme;
+      return;
     }
+
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const applySystemTheme = () => {
+      document.documentElement.dataset.theme = media.matches ? "dark" : "light";
+    };
+    applySystemTheme();
+
+    media.addEventListener("change", applySystemTheme);
+    return () => {
+      media.removeEventListener("change", applySystemTheme);
+    };
   }, [settings.theme]);
 
   // Keep current site updated live as user switches or navigates tabs (essential for side panel).
@@ -208,27 +218,33 @@ export function App({ surface }: AppProps) {
     };
   }, [refreshActiveTabSite]);
 
-  // Global keyboard shortcuts: "/" focuses search, "Escape" closes create form.
+  // Global keyboard shortcuts: "/" focuses search, "Escape" closes create form or settings.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (view !== "masks") return;
+      if (event.defaultPrevented) return;
       const target = event.target as HTMLElement | null;
       const isInput =
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         target instanceof HTMLSelectElement;
 
-      if (event.key === "/" && !isInput) {
+      if (view === "masks" && event.key === "/" && !isInput) {
         event.preventDefault();
         searchInputRef.current?.focus();
-      } else if (event.key === "Escape" && showCreateForm) {
-        setShowCreateForm(false);
+      } else if (event.key === "Escape") {
+        if (view === "masks" && showCreateForm) {
+          event.preventDefault();
+          setShowCreateForm(false);
+        } else if (view === "settings" && accounts.length > 0 && !isInput) {
+          event.preventDefault();
+          setView("masks");
+        }
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [view, showCreateForm]);
+  }, [view, showCreateForm, accounts.length]);
 
   const fetchAllMasks = useCallback(
     async (accountsToLoad: FastmailAccount[]) => {
@@ -580,8 +596,12 @@ export function App({ surface }: AppProps) {
 
   return (
     <div className="app">
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {copiedEmail ? `Copied ${copiedEmail}` : ""}
+      </div>
+
       <header className="header">
-        <div className="brand">
+        <h1 className="brand">
           <img
             src="./icons/icon-mask-64.png"
             alt=""
@@ -590,7 +610,7 @@ export function App({ surface }: AppProps) {
             className="brand-icon"
           />
           <span>Masked Email</span>
-        </div>
+        </h1>
 
         <div className="header-controls">
           {accounts.length > 0 && view === "masks" && (
@@ -615,10 +635,12 @@ export function App({ surface }: AppProps) {
                 type="button"
                 className="icon-btn"
                 title="Refresh masked emails"
+                aria-label={loading ? "Refreshing masked emails" : "Refresh masked emails"}
+                aria-busy={loading}
                 onClick={() => void fetchAllMasks(accountsRef.current)}
                 disabled={loading}
               >
-                {loading ? "…" : "↻"}
+                <span aria-hidden="true">{loading ? "…" : "↻"}</span>
               </button>
             </>
           )}
@@ -631,19 +653,25 @@ export function App({ surface }: AppProps) {
                 ? "Switch to floating popup"
                 : "Dock to side panel"
             }
+            aria-label={
+              settings.displayMode === "sidepanel"
+                ? "Switch to floating popup"
+                : "Dock to side panel"
+            }
             onClick={() =>
               void handleSwitchDisplayMode(
                 settings.displayMode === "sidepanel" ? "popup" : "sidepanel",
               )
             }
           >
-            {settings.displayMode === "sidepanel" ? "❐" : "◫"}
+            <span aria-hidden="true">{settings.displayMode === "sidepanel" ? "❐" : "◫"}</span>
           </button>
 
           {accounts.length > 0 && (
             <button
               type="button"
               className={`icon-btn${view === "settings" ? " active" : ""}`}
+              aria-pressed={view === "settings"}
               onClick={() => setView((v) => (v === "settings" ? "masks" : "settings"))}
             >
               Settings
@@ -654,7 +682,7 @@ export function App({ surface }: AppProps) {
 
       <main className="content">
         {statusNotice && (
-          <div className="banner info">
+          <div className="banner info" role="status">
             <span>{statusNotice}</span>
             <button
               type="button"
@@ -682,7 +710,7 @@ export function App({ surface }: AppProps) {
         ) : (
           <>
             {recentlyCreated && (
-              <div className="banner success">
+              <div className="banner success" role="status">
                 <div className="banner-body">
                   <span>Created &amp; copied ({recentlyCreated.accountLabel}):</span>
                   <span className="banner-mono">{recentlyCreated.email}</span>
@@ -707,11 +735,32 @@ export function App({ surface }: AppProps) {
               </div>
             )}
 
-            {loadErrors.map((err, idx) => (
-              <div key={idx} className="banner error">
-                <span>{err}</span>
+            {loadErrors.length > 0 && (
+              <div className="banner error" role="alert">
+                <div className="banner-body">
+                  {loadErrors.map((err, idx) => (
+                    <span key={idx}>{err}</span>
+                  ))}
+                </div>
+                <div className="banner-actions">
+                  <button
+                    type="button"
+                    className="btn-secondary banner-btn"
+                    onClick={() => void fetchAllMasks(accountsRef.current)}
+                    disabled={loading}
+                  >
+                    Retry
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => setView("settings")}
+                  >
+                    Settings
+                  </button>
+                </div>
               </div>
-            ))}
+            )}
 
             {showCreateForm ? (
               <CreateMaskForm
@@ -728,6 +777,7 @@ export function App({ surface }: AppProps) {
                     ref={searchInputRef}
                     className="search-input"
                     type="search"
+                    aria-label="Search masked emails"
                     placeholder="Search Masked Email… ( / )"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -741,7 +791,7 @@ export function App({ surface }: AppProps) {
                   </button>
                 </div>
 
-                <div className="filter-pills" role="tablist" aria-label="Filter by state">
+                <div className="filter-pills" role="group" aria-label="Filter by state">
                   {(
                     [
                       ["active", `Active (${stateCounts.active})`],
@@ -753,8 +803,7 @@ export function App({ surface }: AppProps) {
                     <button
                       key={value}
                       type="button"
-                      role="tab"
-                      aria-selected={stateFilter === value}
+                      aria-pressed={stateFilter === value}
                       className={`pill${stateFilter === value ? " active" : ""}`}
                       onClick={() => setStateFilter(value)}
                     >
@@ -774,7 +823,9 @@ export function App({ surface }: AppProps) {
                       fallbackLabel={currentSite.domain}
                       remoteFallbackEnabled={settings.remoteFaviconFallback}
                     />
-                    <span className="section-title">Current site · {currentSite.domain}</span>
+                    <h2 className="section-title" title={`Current site · ${currentSite.domain}`}>
+                      Current site · {currentSite.domain}
+                    </h2>
                   </div>
                   {currentSiteMasks.length > 0 && (
                     <button
@@ -811,9 +862,12 @@ export function App({ surface }: AppProps) {
                     <button
                       type="button"
                       className="btn-primary site-create-btn"
+                      title={`Create for ${currentSite.domain}`}
                       onClick={() => setShowCreateForm(true)}
                     >
-                      Create for {currentSite.domain}
+                      <span className="site-create-btn-label">
+                        Create for {currentSite.domain}
+                      </span>
                     </button>
                   </div>
                 )}
@@ -825,7 +879,7 @@ export function App({ surface }: AppProps) {
             ) : remainingMasks.length > 0 ? (
               <>
                 {currentSiteMasks.length > 0 && (
-                  <div className="section-title">Other masked emails ({remainingMasks.length})</div>
+                  <h2 className="section-title">Other masked emails ({remainingMasks.length})</h2>
                 )}
                 <div className="mask-list">
                   {remainingMasks.map((mask) => (

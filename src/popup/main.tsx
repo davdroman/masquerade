@@ -7,6 +7,11 @@ const params = new URLSearchParams(window.location.search);
 const surface = params.get("surface") === "sidepanel" ? "sidepanel" : "popup";
 document.documentElement.dataset.surface = surface;
 
+const prefersDark =
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+
 const rootEl = document.getElementById("root");
 if (!rootEl) {
   throw new Error("Root element not found");

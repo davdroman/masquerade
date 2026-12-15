@@ -96,7 +96,11 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
         </span>
       </div>
 
-      {error && <div className="banner error">{error}</div>}
+      {error && (
+        <div className="banner error" role="alert">
+          {error}
+        </div>
+      )}
 
       <div className="form-actions">
         <button type="submit" className="btn-primary" disabled={submitting || !apiToken.trim()}>

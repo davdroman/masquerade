@@ -88,9 +88,9 @@ export function SiteIcon({
   const badge = getMonogramBadge(domain || fallbackLabel || "@");
   return (
     <span
-      className={`site-icon monogram${sizeClass}`}
+      className={`site-icon site-icon-monogram${sizeClass}`}
+      data-tone={badge.tone}
       title={title}
-      style={{ backgroundColor: badge.bg, color: badge.fg }}
       aria-hidden="true"
     >
       {badge.letter}
