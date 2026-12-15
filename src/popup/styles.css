@@ -439,6 +439,41 @@ button:disabled {
   opacity: 0.32;
 }
 
+.btn-icon-action {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--btn-subtle-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+
+.btn-icon-action:hover:not(:disabled) {
+  background: var(--btn-subtle-bg-hover);
+  color: var(--text-strong);
+}
+
+.btn-icon-action.danger:hover:not(:disabled) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-icon-action:disabled {
+  opacity: 0.35;
+}
+
+.btn-icon-action[aria-busy="true"] {
+  opacity: 0.7;
+  color: var(--text-strong);
+  animation: fme-skeleton-pulse 0.9s ease-in-out infinite;
+}
+
 /* Cards & Banners */
 .card {
   background: var(--surface);
@@ -592,6 +627,7 @@ button:disabled {
 .btn-primary:focus-visible,
 .btn-secondary:focus-visible,
 .btn-ghost:focus-visible,
+.btn-icon-action:focus-visible,
 .btn-danger:focus-visible,
 .icon-btn:focus-visible,
 .pill:focus-visible,
@@ -1004,7 +1040,7 @@ button:disabled {
 .mask-actions-right {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
@@ -1699,6 +1735,7 @@ button:disabled {
   .btn-secondary,
   .btn-danger,
   .btn-ghost,
+  .btn-icon-action,
   .input,
   .search-input,
   .pill,
@@ -1718,7 +1755,8 @@ button:disabled {
   }
 
   .is-spinning,
-  .skeleton-block {
+  .skeleton-block,
+  .btn-icon-action[aria-busy="true"] {
     animation: none;
   }
 

@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Créez, recherchez et gérez vos adresses masquées Fastmail sur plusieurs comptes."
+  },
+  "commandToggle": {
+    "message": "Ouvrir ou fermer Masquerade"
+  },
+  "loading": {
+    "message": "Chargement…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "$1 copiée"
+  },
+  "copyAddressAria": {
+    "message": "Copier $1"
+  },
+  "filterByAccountAria": {
+    "message": "Filtrer par compte Fastmail"
+  },
+  "allAccountsOption": {
+    "message": "Tous les comptes ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Actualiser les adresses masquées"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Actualisation des adresses masquées"
+  },
+  "switchToFloatingPopup": {
+    "message": "Passer en fenêtre flottante"
+  },
+  "dockToSidePanel": {
+    "message": "Ancrer dans le panneau latéral"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Paramètres et comptes"
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "dismiss": {
+    "message": "Fermer"
+  },
+  "dismissNotificationAria": {
+    "message": "Fermer la notification"
+  },
+  "copy": {
+    "message": "Copier"
+  },
+  "copied": {
+    "message": "Copié"
+  },
+  "failed": {
+    "message": "Échec"
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "saving": {
+    "message": "Enregistrement…"
+  },
+  "done": {
+    "message": "Terminé"
+  },
+  "back": {
+    "message": "Retour"
+  },
+  "edit": {
+    "message": "Modifier"
+  },
+  "rename": {
+    "message": "Renommer"
+  },
+  "remove": {
+    "message": "Retirer"
+  },
+  "delete": {
+    "message": "Supprimer"
+  },
+  "deleteForever": {
+    "message": "Supprimer définitivement"
+  },
+  "deletePermanently": {
+    "message": "Supprimer définitivement"
+  },
+  "disable": {
+    "message": "Désactiver"
+  },
+  "enable": {
+    "message": "Activer"
+  },
+  "restore": {
+    "message": "Restaurer"
+  },
+  "show": {
+    "message": "Afficher"
+  },
+  "hide": {
+    "message": "Masquer"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Mode panneau latéral activé."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Mode fenêtre flottante activé — cliquez sur l'icône de la barre d'outils pour l'ouvrir."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Créée et copiée ($1) :"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Rechercher des adresses masquées"
+  },
+  "searchPlaceholder": {
+    "message": "Rechercher une adresse masquée… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Nouvelle"
+  },
+  "filterByStateAria": {
+    "message": "Filtrer par état"
+  },
+  "filterActiveCount": {
+    "message": "Actives ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Désactivées ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Supprimées ($1)"
+  },
+  "filterAllCount": {
+    "message": "Toutes ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Adresses masquées pour $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Créer une adresse masquée pour $1"
+  },
+  "noMaskForSite": {
+    "message": "Aucune adresse masquée pour $1 pour le moment."
+  },
+  "createForSite": {
+    "message": "Créer pour $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Chargement des adresses masquées"
+  },
+  "showMoreRemaining": {
+    "message": "Afficher plus ($1 restantes)"
+  },
+  "emptySearchResults": {
+    "message": "Aucune adresse masquée ne correspond à « $1 »."
+  },
+  "emptyMasksAll": {
+    "message": "Aucune adresse masquée trouvée."
+  },
+  "emptyMasksActive": {
+    "message": "Aucune adresse masquée active."
+  },
+  "emptyMasksDisabled": {
+    "message": "Aucune adresse masquée désactivée."
+  },
+  "emptyMasksDeleted": {
+    "message": "Aucune adresse masquée supprimée."
+  },
+  "stateDisabled": {
+    "message": "Désactivée"
+  },
+  "stateDeleted": {
+    "message": "Supprimée"
+  },
+  "domainInferredTooltip": {
+    "message": "Domaine déduit de la description"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (déduit de la description)"
+  },
+  "maskedEmailFallback": {
+    "message": "Adresse masquée"
+  },
+  "copiedToClipboard": {
+    "message": "Copié dans le presse-papiers"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Cliquer pour copier l'adresse masquée"
+  },
+  "fieldForDomain": {
+    "message": "Pour le domaine"
+  },
+  "fieldDescription": {
+    "message": "Description"
+  },
+  "placeholderEditDescription": {
+    "message": "À quoi sert cette adresse ?"
+  },
+  "confirmDestroyMask": {
+    "message": "Supprimer définitivement cette adresse inutilisée ?"
+  },
+  "confirmDeleteMask": {
+    "message": "Marquer comme supprimée ? Les e-mails entrants seront rejetés."
+  },
+  "lastMailDate": {
+    "message": "Dernier message $1"
+  },
+  "createdDate": {
+    "message": "Créée $1"
+  },
+  "editItemAria": {
+    "message": "Modifier $1"
+  },
+  "disableItemAria": {
+    "message": "Désactiver $1"
+  },
+  "enableItemAria": {
+    "message": "Activer $1"
+  },
+  "restoreItemAria": {
+    "message": "Restaurer $1"
+  },
+  "deleteItemAria": {
+    "message": "Supprimer $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Supprimer $1 définitivement"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Nouvelle adresse masquée"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Compte et domaine masqué"
+  },
+  "fieldForDomainOptional": {
+    "message": "Pour le domaine (facultatif)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Description (facultatif)"
+  },
+  "placeholderDescription": {
+    "message": "ex. Newsletter, compte boutique"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Préfixe personnalisé (facultatif)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (laisser vide pour aléatoire)"
+  },
+  "prefixPreview": {
+    "message": "Aperçu : $1"
+  },
+  "creating": {
+    "message": "Création…"
+  },
+  "createAndCopy": {
+    "message": "Créer et copier"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Paramètres et comptes"
+  },
+  "settingAppearanceTitle": {
+    "message": "Apparence"
+  },
+  "settingAppearanceDesc": {
+    "message": "Suit le thème du système ou fixe le mode Clair ou Sombre."
+  },
+  "settingAppearanceAria": {
+    "message": "Thème d'apparence"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Clair"
+  },
+  "themeDark": {
+    "message": "Sombre"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Style d'affichage"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Ouvrir en panneau latéral ancré ou en fenêtre flottante."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Style d'affichage de l'extension"
+  },
+  "displayModeSidePanel": {
+    "message": "Panneau latéral"
+  },
+  "displayModeFloating": {
+    "message": "Flottant"
+  },
+  "settingShortcutTitle": {
+    "message": "Raccourci clavier"
+  },
+  "settingShortcutDesc": {
+    "message": "Attribuez un raccourci pour ouvrir et fermer l'extension."
+  },
+  "editShortcutAria": {
+    "message": "Modifier le raccourci clavier ($1)"
+  },
+  "setShortcut": {
+    "message": "Définir un raccourci"
+  },
+  "settingInlineHelperTitle": {
+    "message": "Assistant de champ e-mail"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Affiche une suggestion sous les champs e-mail des pages web pour créer ou remplir une adresse masquée. Demande l'accès aux sites lors de l'activation."
+  },
+  "siteAccessNotGranted": {
+    "message": "Accès aux sites refusé."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Inclure les adresses existantes"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Affiche également vos adresses masquées existantes pour ce site afin de les remplir en un clic."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Icônes de sites via DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Récupère les vrais logos des sites non encore visités au lieu d'afficher des initiales. L'activation envoie les domaines de votre liste à DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Confidentialité et sécurité"
+  },
+  "privacyTokenNote": {
+    "message": "Votre jeton d'API reste sur cet appareil — il n'est jamais synchronisé dans le cloud ni envoyé ailleurs que vers les serveurs officiels de Fastmail. Avec uniquement l'autorisation Adresse masquée, cette extension ne peut ni lire ni envoyer vos e-mails."
+  },
+  "privacyOpenSource": {
+    "message": "Cette extension est open source : vous pouvez inspecter chaque ligne de code sur $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Connecter votre compte Fastmail"
+  },
+  "connectFastmailButton": {
+    "message": "Connecter Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Préférences d'affichage et de confidentialité"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Comptes Fastmail ($1)"
+  },
+  "reorderHint": {
+    "message": "Glisser ou utiliser les flèches pour réorganiser"
+  },
+  "accountNameAria": {
+    "message": "Nom du compte pour $1"
+  },
+  "dragToReorder": {
+    "message": "Glisser pour réorganiser"
+  },
+  "moveUp": {
+    "message": "Monter"
+  },
+  "moveDown": {
+    "message": "Descendre"
+  },
+  "moveAccountUpAria": {
+    "message": "Monter $1"
+  },
+  "moveAccountDownAria": {
+    "message": "Descendre $1"
+  },
+  "confirmRemoveAccount": {
+    "message": "Retirer ce compte de l'extension ?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Ajouter un autre compte"
+  },
+  "addAccountButton": {
+    "message": "Ajouter un compte"
+  },
+  "connectAccountButton": {
+    "message": "Connecter le compte"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Nom du compte (facultatif)"
+  },
+  "placeholderAccountLabel": {
+    "message": "ex. Personnel ou Travail"
+  },
+  "fieldApiToken": {
+    "message": "Jeton d'API Fastmail"
+  },
+  "showApiTokenAria": {
+    "message": "Afficher le jeton d'API"
+  },
+  "hideApiTokenAria": {
+    "message": "Masquer le jeton d'API"
+  },
+  "accountTokenInstructions": {
+    "message": "Dans $1, créez un jeton avec $2, $3 désactivé et uniquement l'autorisation $4 cochée."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Paramètres Fastmail → Confidentialité et sécurité → Jetons d'API"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protocole : JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Accès en lecture seule"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Adresse masquée"
+  },
+  "verifying": {
+    "message": "Vérification…"
+  },
+  "contextMenuConfigure": {
+    "message": "Créer une adresse masquée (Ajouter un compte Fastmail…)"
+  },
+  "contextMenuCreate": {
+    "message": "Créer une adresse masquée"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Cliquez sur l'icône Masquerade dans la barre d'outils pour ajouter votre jeton d'API Fastmail."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Adresse masquée remplie"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Adresse masquée remplie ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Adresse masquée créée"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Adresse masquée créée ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Adresse masquée créée et remplie"
+  },
+  "inlineFillAction": {
+    "message": "Remplir"
+  },
+  "inlineCreateNewAction": {
+    "message": "Créer une nouvelle adresse masquée"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Créer une adresse masquée"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Retour aux adresses masquées existantes"
+  },
+  "inlineCloseAria": {
+    "message": "Fermer Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Fermer (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Compte"
+  },
+  "fieldPrefixOptional": {
+    "message": "Préfixe (facultatif)"
+  },
+  "placeholderPrefixShort": {
+    "message": "ex. newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "Créer et remplir"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Créer et remplir @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Le compte sélectionné n'existe plus."
+  },
+  "errorAccountNotFound": {
+    "message": "Compte introuvable."
+  },
+  "errorActionFailed": {
+    "message": "L'action a échoué."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Impossible de créer l'adresse masquée."
+  },
+  "errorEnterApiToken": {
+    "message": "Saisissez un jeton d'API Fastmail."
+  },
+  "errorConnectFastmail": {
+    "message": "Impossible de se connecter à Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Impossible de charger le contexte Fastmail."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Le compte Fastmail sélectionné est introuvable. Ouvrez l'extension pour vérifier vos comptes."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Le compte Fastmail sélectionné est introuvable. Rouvrez l'extension pour vérifier vos comptes."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Erreur inattendue lors de la création de l'adresse masquée."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Impossible de joindre l'extension Fastmail. Réessayez ou rechargez la page."
+  },
+  "errorPrefixTooLong": {
+    "message": "Le préfixe doit contenir 64 caractères maximum."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Le préfixe ne peut contenir que des lettres minuscules (a-z), des chiffres (0-9) et des tirets bas (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "URL d'API Fastmail non valide renvoyée par la session."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "L'URL de l'API Fastmail doit utiliser HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Refus d'envoyer le jeton à un hôte non Fastmail : $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Veuillez saisir un jeton d'API Fastmail."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Impossible de joindre Fastmail : $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Jeton d'API invalide ou expiré. Vérifiez votre jeton dans Paramètres Fastmail → Confidentialité et sécurité → Jetons d'API."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Échec de la requête de session Fastmail (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Ce jeton d'API ne dispose pas de l'autorisation « Adresse masquée ». Créez un jeton avec l'accès Adresse masquée dans Fastmail."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Erreur réseau lors de la connexion à Fastmail : $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Échec de l'authentification. Votre jeton d'API Fastmail a peut-être été révoqué."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Erreur de l'API Fastmail (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Réponse JMAP inattendue de Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Erreur JMAP Fastmail : $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Réponse JMAP vide lors de la récupération des adresses masquées."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Réponse JMAP vide lors de la création de l'adresse masquée."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Réponse JMAP vide lors de la mise à jour de l'adresse masquée."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Réponse JMAP vide lors de la suppression définitive de l'adresse masquée."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Impossible de créer l'adresse masquée ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail n'a pas renvoyé l'adresse masquée créée."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Impossible de mettre à jour l'adresse masquée ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Impossible de supprimer définitivement l'adresse masquée ($1)."
+  },
+  "unknownError": {
+    "message": "erreur inconnue"
+  }
+}

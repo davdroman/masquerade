@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Створюйте, шукайте та керуйте маскованими адресами Fastmail одразу в кількох акаунтах."
+  },
+  "commandToggle": {
+    "message": "Відкрити або закрити Masquerade"
+  },
+  "loading": {
+    "message": "Завантаження…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Скопійовано: $1"
+  },
+  "copyAddressAria": {
+    "message": "Копіювати $1"
+  },
+  "filterByAccountAria": {
+    "message": "Фільтр за акаунтом Fastmail"
+  },
+  "allAccountsOption": {
+    "message": "Усі акаунти ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Оновити масковані адреси"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Оновлення маскованих адрес"
+  },
+  "switchToFloatingPopup": {
+    "message": "Перемкнути на спливне вікно"
+  },
+  "dockToSidePanel": {
+    "message": "Закріпити на бічній панелі"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Налаштування й акаунти"
+  },
+  "settings": {
+    "message": "Налаштування"
+  },
+  "dismiss": {
+    "message": "Закрити"
+  },
+  "dismissNotificationAria": {
+    "message": "Закрити сповіщення"
+  },
+  "copy": {
+    "message": "Копіювати"
+  },
+  "copied": {
+    "message": "Скопійовано"
+  },
+  "failed": {
+    "message": "Помилка"
+  },
+  "retry": {
+    "message": "Повторити"
+  },
+  "cancel": {
+    "message": "Скасувати"
+  },
+  "save": {
+    "message": "Зберегти"
+  },
+  "saving": {
+    "message": "Збереження…"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "edit": {
+    "message": "Редагувати"
+  },
+  "rename": {
+    "message": "Перейменувати"
+  },
+  "remove": {
+    "message": "Вилучити"
+  },
+  "delete": {
+    "message": "Видалити"
+  },
+  "deleteForever": {
+    "message": "Видалити назавжди"
+  },
+  "deletePermanently": {
+    "message": "Видалити назавжди"
+  },
+  "disable": {
+    "message": "Вимкнути"
+  },
+  "enable": {
+    "message": "Увімкнути"
+  },
+  "restore": {
+    "message": "Відновити"
+  },
+  "show": {
+    "message": "Показати"
+  },
+  "hide": {
+    "message": "Сховати"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Режим бічної панелі увімкнено."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Режим спливного вікна увімкнено — натисніть піктограму на панелі інструментів, щоб відкрити вікно."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Створено й скопійовано ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Пошук маскованих адрес"
+  },
+  "searchPlaceholder": {
+    "message": "Пошук адрес… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Нова"
+  },
+  "filterByStateAria": {
+    "message": "Фільтр за станом"
+  },
+  "filterActiveCount": {
+    "message": "Активні ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Вимкнені ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Видалені ($1)"
+  },
+  "filterAllCount": {
+    "message": "Усі ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Масковані адреси для $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Створити масковану адресу для $1"
+  },
+  "noMaskForSite": {
+    "message": "Для $1 ще немає маскованої адреси."
+  },
+  "createForSite": {
+    "message": "Створити для $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Завантаження маскованих адрес"
+  },
+  "showMoreRemaining": {
+    "message": "Показати ще (залишилося $1)"
+  },
+  "emptySearchResults": {
+    "message": "За запитом «$1» маскованих адрес не знайдено."
+  },
+  "emptyMasksAll": {
+    "message": "Маскованих адрес не знайдено."
+  },
+  "emptyMasksActive": {
+    "message": "Активних маскованих адрес не знайдено."
+  },
+  "emptyMasksDisabled": {
+    "message": "Вимкнених маскованих адрес не знайдено."
+  },
+  "emptyMasksDeleted": {
+    "message": "Видалених маскованих адрес не знайдено."
+  },
+  "stateDisabled": {
+    "message": "Вимкнена"
+  },
+  "stateDeleted": {
+    "message": "Видалена"
+  },
+  "domainInferredTooltip": {
+    "message": "Домен визначено з опису"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (визначено з опису)"
+  },
+  "maskedEmailFallback": {
+    "message": "Маскована адреса"
+  },
+  "copiedToClipboard": {
+    "message": "Скопійовано в буфер обміну"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Натисніть, щоб скопіювати масковану адресу"
+  },
+  "fieldForDomain": {
+    "message": "Для домену"
+  },
+  "fieldDescription": {
+    "message": "Опис"
+  },
+  "placeholderEditDescription": {
+    "message": "Для чого використовується ця адреса?"
+  },
+  "confirmDestroyMask": {
+    "message": "Видалити цю невикористану адресу назавжди?"
+  },
+  "confirmDeleteMask": {
+    "message": "Позначити як видалену? Вхідні листи відхилятимуться."
+  },
+  "lastMailDate": {
+    "message": "Останній лист: $1"
+  },
+  "createdDate": {
+    "message": "Створено $1"
+  },
+  "editItemAria": {
+    "message": "Редагувати $1"
+  },
+  "disableItemAria": {
+    "message": "Вимкнути $1"
+  },
+  "enableItemAria": {
+    "message": "Увімкнути $1"
+  },
+  "restoreItemAria": {
+    "message": "Відновити $1"
+  },
+  "deleteItemAria": {
+    "message": "Видалити $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Видалити $1 назавжди"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Нова маскована адреса"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Акаунт і домен адреси"
+  },
+  "fieldForDomainOptional": {
+    "message": "Для домену (необов'язково)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Опис (необов'язково)"
+  },
+  "placeholderDescription": {
+    "message": "Напр.: розсилка, інтернет-магазин"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Власний префікс (необов'язково)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (залиште порожнім для випадкового)"
+  },
+  "prefixPreview": {
+    "message": "Перегляд: $1"
+  },
+  "creating": {
+    "message": "Створення…"
+  },
+  "createAndCopy": {
+    "message": "Створити й скопіювати"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Налаштування й акаунти"
+  },
+  "settingAppearanceTitle": {
+    "message": "Оформлення"
+  },
+  "settingAppearanceDesc": {
+    "message": "Відповідає системній темі або закріпіть світлу чи темну."
+  },
+  "settingAppearanceAria": {
+    "message": "Тема оформлення"
+  },
+  "themeAuto": {
+    "message": "Авто"
+  },
+  "themeLight": {
+    "message": "Світла"
+  },
+  "themeDark": {
+    "message": "Темна"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Режим відображення"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Відкривати як бічну панель або спливне вікно."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Режим відображення розширення"
+  },
+  "displayModeSidePanel": {
+    "message": "Бічна панель"
+  },
+  "displayModeFloating": {
+    "message": "Спливне"
+  },
+  "settingShortcutTitle": {
+    "message": "Комбінація клавіш"
+  },
+  "settingShortcutDesc": {
+    "message": "Призначте комбінацію клавіш для відкриття й закриття розширення."
+  },
+  "editShortcutAria": {
+    "message": "Змінити комбінацію клавіш ($1)"
+  },
+  "setShortcut": {
+    "message": "Призначити"
+  },
+  "settingInlineHelperTitle": {
+    "message": "Помічник у полях email"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Показувати підказку під полями email на вебсторінках для створення або вставки маскованої адреси. Після ввімкнення попросить доступ до сайтів."
+  },
+  "siteAccessNotGranted": {
+    "message": "Доступ до сайтів не надано."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Показувати наявні адреси"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Також показувати вже наявні масковані адреси для цього сайту, щоб вставляти їх в один клік."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Значки сайтів через DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Завантажувати справжні логотипи невідвіданих сайтів замість літерних значків. Якщо ввімкнути, домени сайтів із вашого списку надсилатимуться в DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Приватність і безпека"
+  },
+  "privacyTokenNote": {
+    "message": "Ваш API-токен зберігається лише на цьому пристрої — він ніколи не синхронізується з хмарою та не надсилається нікуди, крім офіційних серверів Fastmail. Маючи лише дозвіл на масковані адреси, це розширення не може читати або надсилати вашу пошту."
+  },
+  "privacyOpenSource": {
+    "message": "Це розширення має відкритий код — ви можете перевірити кожен рядок на $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Підключіть акаунт Fastmail"
+  },
+  "connectFastmailButton": {
+    "message": "Підключити Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Налаштування вигляду й приватності"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Акаунти Fastmail ($1)"
+  },
+  "reorderHint": {
+    "message": "Перетягніть або скористайтеся стрілками для впорядкування"
+  },
+  "accountNameAria": {
+    "message": "Назва акаунта для $1"
+  },
+  "dragToReorder": {
+    "message": "Перетягніть, щоб змінити порядок"
+  },
+  "moveUp": {
+    "message": "Перемістити вгору"
+  },
+  "moveDown": {
+    "message": "Перемістити вниз"
+  },
+  "moveAccountUpAria": {
+    "message": "Перемістити $1 вгору"
+  },
+  "moveAccountDownAria": {
+    "message": "Перемістити $1 вниз"
+  },
+  "confirmRemoveAccount": {
+    "message": "Вилучити цей акаунт із розширення?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Додати ще акаунт"
+  },
+  "addAccountButton": {
+    "message": "Додати акаунт"
+  },
+  "connectAccountButton": {
+    "message": "Підключити акаунт"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Назва акаунта (необов'язково)"
+  },
+  "placeholderAccountLabel": {
+    "message": "Напр.: Особистий або Робочий"
+  },
+  "fieldApiToken": {
+    "message": "API-токен Fastmail"
+  },
+  "showApiTokenAria": {
+    "message": "Показати API-токен"
+  },
+  "hideApiTokenAria": {
+    "message": "Сховати API-токен"
+  },
+  "accountTokenInstructions": {
+    "message": "У розділі $1 створіть токен із параметром $2, вимкненим $3 і позначеною лише областю $4."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Налаштування Fastmail → Приватність і безпека → API-токени"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Протокол: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Доступ лише для читання"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Маскована пошта"
+  },
+  "verifying": {
+    "message": "Перевірка…"
+  },
+  "contextMenuConfigure": {
+    "message": "Створити масковану адресу (додати акаунт Fastmail…)"
+  },
+  "contextMenuCreate": {
+    "message": "Створити масковану адресу"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Натисніть піктограму Masquerade на панелі інструментів, щоб додати API-токен Fastmail."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Масковану адресу вставлено"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Масковану адресу вставлено ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Масковану адресу створено"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Масковану адресу створено ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Масковану адресу створено й вставлено"
+  },
+  "inlineFillAction": {
+    "message": "Вставити"
+  },
+  "inlineCreateNewAction": {
+    "message": "Створити нову масковану адресу"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Створити масковану адресу"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Назад до наявних маскованих адрес"
+  },
+  "inlineCloseAria": {
+    "message": "Закрити Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Закрити (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Акаунт"
+  },
+  "fieldPrefixOptional": {
+    "message": "Префікс (необов'язково)"
+  },
+  "placeholderPrefixShort": {
+    "message": "напр. newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "Створити й вставити"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Створити й вставити @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Вибраний акаунт більше не існує."
+  },
+  "errorAccountNotFound": {
+    "message": "Акаунт не знайдено."
+  },
+  "errorActionFailed": {
+    "message": "Не вдалося виконати дію."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Не вдалося створити масковану адресу."
+  },
+  "errorEnterApiToken": {
+    "message": "Введіть API-токен Fastmail."
+  },
+  "errorConnectFastmail": {
+    "message": "Не вдалося підключитися до Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Не вдалося завантажити дані Fastmail."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Вибраний акаунт Fastmail не знайдено. Відкрийте розширення, щоб перевірити акаунти."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Вибраний акаунт Fastmail не знайдено. Відкрийте розширення знову, щоб перевірити акаунти."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Неочікувана помилка під час створення маскованої адреси."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Не вдалося зв'язатися з розширенням Fastmail. Спробуйте ще раз або перезавантажте сторінку."
+  },
+  "errorPrefixTooLong": {
+    "message": "Префікс має містити не більше 64 символів."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Префікс може містити лише малі латинські літери (a-z), цифри (0-9) та підкреслення (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Сесія повернула некоректний URL API Fastmail."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "URL API Fastmail має використовувати HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Відмова надсилати токен на сторонній хост поза Fastmail: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Будь ласка, введіть API-токен Fastmail."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Не вдалося з'єднатися з Fastmail: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Недійсний або прострочений API-токен. Перевірте токен у Налаштуваннях Fastmail → Приватність і безпека → API-токени."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Помилка запиту сесії Fastmail (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Для цього API-токена не ввімкнено область «Маскована пошта». Створіть у Fastmail токен із доступом до маскованих адрес."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Мережева помилка під час звернення до Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Помилка автентифікації. Можливо, ваш API-токен Fastmail було відкликано."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Помилка API Fastmail (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Неочікувана відповідь JMAP від Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Помилка JMAP Fastmail: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Порожня відповідь JMAP під час отримання списку маскованих адрес."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Порожня відповідь JMAP під час створення маскованої адреси."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Порожня відповідь JMAP під час оновлення маскованої адреси."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Порожня відповідь JMAP під час видалення маскованої адреси."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Не вдалося створити масковану адресу ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail не повернув створену масковану адресу."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Не вдалося оновити масковану адресу ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Не вдалося остаточно видалити масковану адресу ($1)."
+  },
+  "unknownError": {
+    "message": "невідома помилка"
+  }
+}

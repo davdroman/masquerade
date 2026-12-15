@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
 import { validateEmailPrefix } from "../../lib/domain";
+import { t } from "../../lib/i18n";
 import { suggestDescriptionForDomain } from "../../lib/serviceDomains";
 import type { CreateMaskedEmailInput, FastmailAccount } from "../../lib/types";
+import { renderLocalizedSlots } from "./LocalizedMessage";
 
 interface CreateMaskFormProps {
   accounts: FastmailAccount[];
@@ -77,7 +79,7 @@ export function CreateMaskForm({
         state: "enabled",
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create masked email.");
+      setError(err instanceof Error ? err.message : t("errorCreateMaskedEmailFailed"));
       setSubmitting(false);
     }
   }
@@ -86,14 +88,15 @@ export function CreateMaskForm({
     <div className="card">
       <div className="section-header" style={{ marginBottom: 8 }}>
         <h2 className="section-title">
-          New Masked Email{selectedMaskDomain ? ` · @${selectedMaskDomain}` : ""}
+          {t("newMaskedEmailTitle")}
+          {selectedMaskDomain ? ` · @${selectedMaskDomain}` : ""}
         </h2>
       </div>
 
       <form className="form" onSubmit={handleSubmit}>
         {accounts.length > 1 && (
           <div className="field">
-            <label htmlFor="fme-create-account">Account &amp; Masked Domain</label>
+            <label htmlFor="fme-create-account">{t("fieldAccountAndDomain")}</label>
             <select
               id="fme-create-account"
               className="input"
@@ -111,7 +114,7 @@ export function CreateMaskForm({
         )}
 
         <div className="field">
-          <label htmlFor="fme-create-domain">For Domain (optional)</label>
+          <label htmlFor="fme-create-domain">{t("fieldForDomainOptional")}</label>
           <input
             id="fme-create-domain"
             className="input"
@@ -124,12 +127,12 @@ export function CreateMaskForm({
         </div>
 
         <div className="field">
-          <label htmlFor="fme-create-desc">Description (optional)</label>
+          <label htmlFor="fme-create-desc">{t("fieldDescriptionOptional")}</label>
           <input
             id="fme-create-desc"
             className="input"
             type="text"
-            placeholder="e.g. Newsletter, shopping account"
+            placeholder={t("placeholderDescription")}
             value={description}
             onChange={(e) => handleDescriptionChange(e.target.value)}
             disabled={submitting}
@@ -138,12 +141,12 @@ export function CreateMaskForm({
         </div>
 
         <div className="field">
-          <label htmlFor="fme-create-prefix">Custom Prefix (optional)</label>
+          <label htmlFor="fme-create-prefix">{t("fieldCustomPrefixOptional")}</label>
           <input
             id="fme-create-prefix"
             className="input"
             type="text"
-            placeholder="a-z, 0-9, _ (leave blank for random)"
+            placeholder={t("placeholderCustomPrefix")}
             value={emailPrefix}
             onChange={(e) => setEmailPrefix(e.target.value.toLowerCase())}
             disabled={submitting}
@@ -159,7 +162,11 @@ export function CreateMaskForm({
             emailPrefix.trim() &&
             selectedMaskDomain && (
               <span id={prefixFeedbackId} className="field-hint">
-                Preview: <code>{emailPrefix.trim()}.1234@{selectedMaskDomain}</code>
+                {renderLocalizedSlots("prefixPreview", [
+                  <code>
+                    {emailPrefix.trim()}.1234@{selectedMaskDomain}
+                  </code>,
+                ])}
               </span>
             )
           )}
@@ -173,10 +180,10 @@ export function CreateMaskForm({
 
         <div className="form-actions">
           <button type="button" className="btn-secondary" onClick={onCancel} disabled={submitting}>
-            Cancel
+            {t("cancel")}
           </button>
           <button type="submit" className="btn-primary" disabled={submitting || Boolean(prefixError)}>
-            {submitting ? "Creating…" : "Create & Copy"}
+            {submitting ? t("creating") : t("createAndCopy")}
           </button>
         </div>
       </form>

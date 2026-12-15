@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "跨多個帳戶建立、搜尋並管理 Fastmail 遮罩信箱。"
+  },
+  "commandToggle": {
+    "message": "開啟或關閉 Masquerade"
+  },
+  "loading": {
+    "message": "載入中…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "已複製 $1"
+  },
+  "copyAddressAria": {
+    "message": "複製 $1"
+  },
+  "filterByAccountAria": {
+    "message": "依 Fastmail 帳戶篩選"
+  },
+  "allAccountsOption": {
+    "message": "所有帳戶 ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "重新整理遮罩信箱"
+  },
+  "refreshingMaskedEmails": {
+    "message": "正在重新整理遮罩信箱"
+  },
+  "switchToFloatingPopup": {
+    "message": "切換為浮動視窗"
+  },
+  "dockToSidePanel": {
+    "message": "固定至側邊面板"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "設定與帳戶"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "dismiss": {
+    "message": "關閉"
+  },
+  "dismissNotificationAria": {
+    "message": "關閉通知"
+  },
+  "copy": {
+    "message": "複製"
+  },
+  "copied": {
+    "message": "已複製"
+  },
+  "failed": {
+    "message": "失敗"
+  },
+  "retry": {
+    "message": "重試"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "save": {
+    "message": "儲存"
+  },
+  "saving": {
+    "message": "儲存中…"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "edit": {
+    "message": "編輯"
+  },
+  "rename": {
+    "message": "重新命名"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "delete": {
+    "message": "刪除"
+  },
+  "deleteForever": {
+    "message": "永久刪除"
+  },
+  "deletePermanently": {
+    "message": "永久刪除"
+  },
+  "disable": {
+    "message": "停用"
+  },
+  "enable": {
+    "message": "啟用"
+  },
+  "restore": {
+    "message": "還原"
+  },
+  "show": {
+    "message": "顯示"
+  },
+  "hide": {
+    "message": "隱藏"
+  },
+  "statusSidePanelEnabled": {
+    "message": "已啟用側邊面板模式。"
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "已啟用浮動視窗模式——按一下工具列圖示即可開啟彈出視窗。"
+  },
+  "createdAndCopiedBanner": {
+    "message": "已建立並複製 ($1)："
+  },
+  "searchMaskedEmailsAria": {
+    "message": "搜尋遮罩信箱"
+  },
+  "searchPlaceholder": {
+    "message": "搜尋遮罩信箱… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ 新增"
+  },
+  "filterByStateAria": {
+    "message": "依狀態篩選"
+  },
+  "filterActiveCount": {
+    "message": "已啟用 ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "已停用 ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "已刪除 ($1)"
+  },
+  "filterAllCount": {
+    "message": "全部 ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "$1 的遮罩信箱"
+  },
+  "createMaskForSiteAria": {
+    "message": "為 $1 建立遮罩信箱"
+  },
+  "noMaskForSite": {
+    "message": "尚未為 $1 建立遮罩信箱。"
+  },
+  "createForSite": {
+    "message": "為 $1 建立"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "正在載入遮罩信箱"
+  },
+  "showMoreRemaining": {
+    "message": "顯示更多（剩餘 $1 項）"
+  },
+  "emptySearchResults": {
+    "message": "找不到符合「$1」的遮罩信箱。"
+  },
+  "emptyMasksAll": {
+    "message": "找不到遮罩信箱。"
+  },
+  "emptyMasksActive": {
+    "message": "找不到已啟用的遮罩信箱。"
+  },
+  "emptyMasksDisabled": {
+    "message": "找不到已停用的遮罩信箱。"
+  },
+  "emptyMasksDeleted": {
+    "message": "找不到已刪除的遮罩信箱。"
+  },
+  "stateDisabled": {
+    "message": "已停用"
+  },
+  "stateDeleted": {
+    "message": "已刪除"
+  },
+  "domainInferredTooltip": {
+    "message": "由說明推斷出的網域"
+  },
+  "domainInferredLabel": {
+    "message": "$1（由說明推斷）"
+  },
+  "maskedEmailFallback": {
+    "message": "遮罩信箱"
+  },
+  "copiedToClipboard": {
+    "message": "已複製到剪貼簿"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "按一下以複製遮罩信箱"
+  },
+  "fieldForDomain": {
+    "message": "對應網域"
+  },
+  "fieldDescription": {
+    "message": "說明"
+  },
+  "placeholderEditDescription": {
+    "message": "這個信箱地址用於何處？"
+  },
+  "confirmDestroyMask": {
+    "message": "永久移除這個未使用的地址？"
+  },
+  "confirmDeleteMask": {
+    "message": "標記為已刪除？寄至此地址的郵件將會退回。"
+  },
+  "lastMailDate": {
+    "message": "最近收信 $1"
+  },
+  "createdDate": {
+    "message": "建立於 $1"
+  },
+  "editItemAria": {
+    "message": "編輯 $1"
+  },
+  "disableItemAria": {
+    "message": "停用 $1"
+  },
+  "enableItemAria": {
+    "message": "啟用 $1"
+  },
+  "restoreItemAria": {
+    "message": "還原 $1"
+  },
+  "deleteItemAria": {
+    "message": "刪除 $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "永久刪除 $1"
+  },
+  "newMaskedEmailTitle": {
+    "message": "新增遮罩信箱"
+  },
+  "fieldAccountAndDomain": {
+    "message": "帳戶與遮罩網域"
+  },
+  "fieldForDomainOptional": {
+    "message": "對應網域（選填）"
+  },
+  "fieldDescriptionOptional": {
+    "message": "說明（選填）"
+  },
+  "placeholderDescription": {
+    "message": "例如：電子報、購物帳戶"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "自訂前綴（選填）"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _（留空則隨機產生）"
+  },
+  "prefixPreview": {
+    "message": "預覽：$1"
+  },
+  "creating": {
+    "message": "建立中…"
+  },
+  "createAndCopy": {
+    "message": "建立並複製"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "設定與帳戶"
+  },
+  "settingAppearanceTitle": {
+    "message": "外觀"
+  },
+  "settingAppearanceDesc": {
+    "message": "自動配合系統主題，或固定使用淺色或深色。"
+  },
+  "settingAppearanceAria": {
+    "message": "外觀主題"
+  },
+  "themeAuto": {
+    "message": "自動"
+  },
+  "themeLight": {
+    "message": "淺色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "顯示方式"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "以固定側邊面板或浮動彈出視窗開啟。"
+  },
+  "settingDisplayStyleAria": {
+    "message": "擴充功能顯示方式"
+  },
+  "displayModeSidePanel": {
+    "message": "側邊面板"
+  },
+  "displayModeFloating": {
+    "message": "浮動視窗"
+  },
+  "settingShortcutTitle": {
+    "message": "鍵盤快速鍵"
+  },
+  "settingShortcutDesc": {
+    "message": "指派用來開啟與關閉擴充功能的快速鍵。"
+  },
+  "editShortcutAria": {
+    "message": "編輯鍵盤快速鍵 ($1)"
+  },
+  "setShortcut": {
+    "message": "設定快速鍵"
+  },
+  "settingInlineHelperTitle": {
+    "message": "電子郵件欄位小幫手"
+  },
+  "settingInlineHelperDesc": {
+    "message": "在網頁的電子郵件欄位下方顯示提示，以建立或填入遮罩信箱。開啟時會要求網站存取權限。"
+  },
+  "siteAccessNotGranted": {
+    "message": "未授予網站存取權限。"
+  },
+  "settingInlineExistingTitle": {
+    "message": "包含現有地址"
+  },
+  "settingInlineExistingDesc": {
+    "message": "同時顯示您已為該網站建立的遮罩信箱，方便一鍵填入。"
+  },
+  "settingSiteIconsTitle": {
+    "message": "透過 DuckDuckGo 取得網站圖示"
+  },
+  "settingSiteIconsDesc": {
+    "message": "為尚未造訪的網站查詢真實標誌，而非顯示字母徽章。開啟後會將清單中的網站網域傳送給 DuckDuckGo。"
+  },
+  "privacySecurityTitle": {
+    "message": "隱私權與安全性"
+  },
+  "privacyTokenNote": {
+    "message": "您的 API 權杖僅儲存在此裝置上——不會同步至雲端，也不會傳送到 Fastmail 官方伺服器以外的任何地方。僅具備遮罩信箱權限時，此擴充功能無法讀取或寄送您的郵件。"
+  },
+  "privacyOpenSource": {
+    "message": "此擴充功能採用開放原始碼，您可以在 $1 上檢視每一行程式碼。"
+  },
+  "connectFastmailHeading": {
+    "message": "連結您的 Fastmail 帳戶"
+  },
+  "connectFastmailButton": {
+    "message": "連結 Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "顯示與隱私權偏好設定"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail 帳戶 ($1)"
+  },
+  "reorderHint": {
+    "message": "拖曳或使用箭頭調整順序"
+  },
+  "accountNameAria": {
+    "message": "$1 的帳戶名稱"
+  },
+  "dragToReorder": {
+    "message": "拖曳以調整順序"
+  },
+  "moveUp": {
+    "message": "上移"
+  },
+  "moveDown": {
+    "message": "下移"
+  },
+  "moveAccountUpAria": {
+    "message": "將 $1 上移"
+  },
+  "moveAccountDownAria": {
+    "message": "將 $1 下移"
+  },
+  "confirmRemoveAccount": {
+    "message": "要從擴充功能中移除此帳戶嗎？"
+  },
+  "addAnotherAccountHeading": {
+    "message": "新增其他帳戶"
+  },
+  "addAccountButton": {
+    "message": "新增帳戶"
+  },
+  "connectAccountButton": {
+    "message": "連結帳戶"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "帳戶標籤（選填）"
+  },
+  "placeholderAccountLabel": {
+    "message": "例如：個人或工作"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API 權杖"
+  },
+  "showApiTokenAria": {
+    "message": "顯示 API 權杖"
+  },
+  "hideApiTokenAria": {
+    "message": "隱藏 API 權杖"
+  },
+  "accountTokenInstructions": {
+    "message": "在 $1 中建立權杖，設定 $2、關閉 $3，並只勾選 $4 權限範圍。"
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail 設定 → 隱私權與安全性 → API 權杖"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "通訊協定：JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "唯讀存取"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "遮罩電子郵件"
+  },
+  "verifying": {
+    "message": "驗證中…"
+  },
+  "contextMenuConfigure": {
+    "message": "建立遮罩信箱（新增 Fastmail 帳戶…）"
+  },
+  "contextMenuCreate": {
+    "message": "建立遮罩信箱"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "按一下工具列上的 Masquerade 圖示以新增您的 Fastmail API 權杖。"
+  },
+  "toastMaskedEmailFilled": {
+    "message": "已填入遮罩信箱"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "已填入遮罩信箱 ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "已建立遮罩信箱"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "已建立遮罩信箱 ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "已建立並填入遮罩信箱"
+  },
+  "inlineFillAction": {
+    "message": "填入"
+  },
+  "inlineCreateNewAction": {
+    "message": "建立新的遮罩信箱"
+  },
+  "inlineCreatePillLabel": {
+    "message": "建立遮罩信箱"
+  },
+  "inlineBackToExistingAria": {
+    "message": "返回現有遮罩信箱"
+  },
+  "inlineCloseAria": {
+    "message": "關閉 Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "關閉 (Esc)"
+  },
+  "fieldAccount": {
+    "message": "帳戶"
+  },
+  "fieldPrefixOptional": {
+    "message": "前綴（選填）"
+  },
+  "placeholderPrefixShort": {
+    "message": "例如：newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "建立並填入"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "建立並填入 @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "所選帳戶已不存在。"
+  },
+  "errorAccountNotFound": {
+    "message": "找不到帳戶。"
+  },
+  "errorActionFailed": {
+    "message": "操作失敗。"
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "無法建立遮罩信箱。"
+  },
+  "errorEnterApiToken": {
+    "message": "請輸入 Fastmail API 權杖。"
+  },
+  "errorConnectFastmail": {
+    "message": "無法連線至 Fastmail。"
+  },
+  "errorLoadFastmailContext": {
+    "message": "無法載入 Fastmail 環境資訊。"
+  },
+  "errorInlineAccountNotFound": {
+    "message": "找不到所選的 Fastmail 帳戶。請開啟擴充功能以檢查您的帳戶。"
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "找不到所選的 Fastmail 帳戶。請重新開啟擴充功能以檢查您的帳戶。"
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "建立遮罩信箱時發生未預期的錯誤。"
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "無法連線至 Fastmail 擴充功能。請再試一次或重新載入頁面。"
+  },
+  "errorPrefixTooLong": {
+    "message": "前綴長度不可超過 64 個字元。"
+  },
+  "errorPrefixInvalidChars": {
+    "message": "前綴只能包含小寫英文字母 (a-z)、數字 (0-9) 與底線 (_)。"
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "工作階段回傳了無效的 Fastmail API 網址。"
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API 網址必須使用 HTTPS。"
+  },
+  "errorNonFastmailHost": {
+    "message": "拒絕將權杖傳送至非 Fastmail 主機：$1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "請輸入 Fastmail API 權杖。"
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "無法連線至 Fastmail：$1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "API 權杖無效或已過期。請前往 Fastmail 設定 → 隱私權與安全性 → API 權杖 檢查您的權杖。"
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail 工作階段請求失敗 (HTTP $1)。"
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "此 API 權杖未啟用「遮罩電子郵件」權限範圍。請在 Fastmail 中建立具備遮罩電子郵件存取權限的權杖。"
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "連線至 Fastmail 時發生網路錯誤：$1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "驗證失敗。您的 Fastmail API 權杖可能已被撤銷。"
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API 錯誤 (HTTP $1)。"
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "收到來自 Fastmail 的異常 JMAP 回應。"
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP 錯誤：$1"
+  },
+  "errorEmptyJmapList": {
+    "message": "列出遮罩信箱時收到空的 JMAP 回應。"
+  },
+  "errorEmptyJmapCreate": {
+    "message": "建立遮罩信箱時收到空的 JMAP 回應。"
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "更新遮罩信箱時收到空的 JMAP 回應。"
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "永久刪除遮罩信箱時收到空的 JMAP 回應。"
+  },
+  "errorCreateMaskJmap": {
+    "message": "無法建立遮罩信箱 ($1)。"
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail 未回傳已建立的遮罩信箱。"
+  },
+  "errorUpdateMaskJmap": {
+    "message": "無法更新遮罩信箱 ($1)。"
+  },
+  "errorDestroyMaskJmap": {
+    "message": "無法永久刪除遮罩信箱 ($1)。"
+  },
+  "unknownError": {
+    "message": "未知錯誤"
+  }
+}

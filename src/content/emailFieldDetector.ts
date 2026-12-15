@@ -116,6 +116,34 @@ export function isEmailInputCandidate(input: EmailInputDescriptor): boolean {
   return hintFields.some((field) => hasEmailHint(field));
 }
 
+function getAssociatedLabelText(el: HTMLInputElement): string {
+  const parts: string[] = [];
+  const ariaLabel = el.getAttribute("aria-label");
+  if (ariaLabel) parts.push(ariaLabel);
+
+  const labelledBy = el.getAttribute("aria-labelledby");
+  if (labelledBy) {
+    const root = el.getRootNode();
+    const lookupRoot =
+      root instanceof Document || root instanceof ShadowRoot ? root : document;
+    for (const id of labelledBy.trim().split(/\s+/)) {
+      if (!id) continue;
+      const ref = lookupRoot.getElementById(id);
+      const text = ref?.textContent?.trim();
+      if (text) parts.push(text);
+    }
+  }
+
+  if (el.labels && el.labels.length > 0) {
+    for (const label of Array.from(el.labels)) {
+      const text = label.textContent?.trim();
+      if (text) parts.push(text);
+    }
+  }
+
+  return parts.join(" ");
+}
+
 /**
  * DOM element check combining `isEmailInputCandidate` with visibility checks.
  * Runs cheap attribute checks first to avoid forced synchronous layout on non-email inputs.
@@ -133,7 +161,7 @@ export function isEmailFieldElement(el: Element | null): el is HTMLInputElement 
       id: el.id || "",
       autocomplete: el.getAttribute("autocomplete") ?? "",
       placeholder: el.placeholder || "",
-      ariaLabel: el.getAttribute("aria-label") ?? "",
+      ariaLabel: getAssociatedLabelText(el),
       role: el.getAttribute("role") ?? "",
       disabled: el.disabled,
       readOnly: el.readOnly,

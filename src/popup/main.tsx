@@ -1,7 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { getUiLanguage } from "../lib/i18n";
 import { App } from "./App";
 import "./styles.css";
+
+document.documentElement.lang = getUiLanguage();
 
 const params = new URLSearchParams(window.location.search);
 const surface = params.get("surface") === "sidepanel" ? "sidepanel" : "popup";

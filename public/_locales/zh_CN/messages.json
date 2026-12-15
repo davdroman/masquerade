@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "跨多个账户创建、搜索和管理 Fastmail 掩码邮箱。"
+  },
+  "commandToggle": {
+    "message": "打开或关闭 Masquerade"
+  },
+  "loading": {
+    "message": "加载中…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "已复制 $1"
+  },
+  "copyAddressAria": {
+    "message": "复制 $1"
+  },
+  "filterByAccountAria": {
+    "message": "按 Fastmail 账户筛选"
+  },
+  "allAccountsOption": {
+    "message": "全部账户 ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "刷新掩码邮箱"
+  },
+  "refreshingMaskedEmails": {
+    "message": "正在刷新掩码邮箱"
+  },
+  "switchToFloatingPopup": {
+    "message": "切换为悬浮弹窗"
+  },
+  "dockToSidePanel": {
+    "message": "停靠到侧边栏"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "设置与账户"
+  },
+  "settings": {
+    "message": "设置"
+  },
+  "dismiss": {
+    "message": "关闭"
+  },
+  "dismissNotificationAria": {
+    "message": "关闭通知"
+  },
+  "copy": {
+    "message": "复制"
+  },
+  "copied": {
+    "message": "已复制"
+  },
+  "failed": {
+    "message": "失败"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "saving": {
+    "message": "保存中…"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "edit": {
+    "message": "编辑"
+  },
+  "rename": {
+    "message": "重命名"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "deleteForever": {
+    "message": "永久删除"
+  },
+  "deletePermanently": {
+    "message": "永久删除"
+  },
+  "disable": {
+    "message": "禁用"
+  },
+  "enable": {
+    "message": "启用"
+  },
+  "restore": {
+    "message": "恢复"
+  },
+  "show": {
+    "message": "显示"
+  },
+  "hide": {
+    "message": "隐藏"
+  },
+  "statusSidePanelEnabled": {
+    "message": "已启用侧边栏模式。"
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "已启用悬浮弹窗模式——点击工具栏图标即可弹出窗口。"
+  },
+  "createdAndCopiedBanner": {
+    "message": "已创建并复制 ($1)："
+  },
+  "searchMaskedEmailsAria": {
+    "message": "搜索掩码邮箱"
+  },
+  "searchPlaceholder": {
+    "message": "搜索掩码邮箱… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ 新建"
+  },
+  "filterByStateAria": {
+    "message": "按状态筛选"
+  },
+  "filterActiveCount": {
+    "message": "已启用 ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "已禁用 ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "已删除 ($1)"
+  },
+  "filterAllCount": {
+    "message": "全部 ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "$1 的掩码邮箱"
+  },
+  "createMaskForSiteAria": {
+    "message": "为 $1 创建掩码邮箱"
+  },
+  "noMaskForSite": {
+    "message": "尚未为 $1 创建掩码邮箱。"
+  },
+  "createForSite": {
+    "message": "为 $1 创建"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "正在加载掩码邮箱"
+  },
+  "showMoreRemaining": {
+    "message": "显示更多（剩余 $1 项）"
+  },
+  "emptySearchResults": {
+    "message": "未找到与“$1”匹配的掩码邮箱。"
+  },
+  "emptyMasksAll": {
+    "message": "未找到掩码邮箱。"
+  },
+  "emptyMasksActive": {
+    "message": "未找到已启用的掩码邮箱。"
+  },
+  "emptyMasksDisabled": {
+    "message": "未找到已禁用的掩码邮箱。"
+  },
+  "emptyMasksDeleted": {
+    "message": "未找到已删除的掩码邮箱。"
+  },
+  "stateDisabled": {
+    "message": "已禁用"
+  },
+  "stateDeleted": {
+    "message": "已删除"
+  },
+  "domainInferredTooltip": {
+    "message": "根据备注推断的域名"
+  },
+  "domainInferredLabel": {
+    "message": "$1（根据备注推断）"
+  },
+  "maskedEmailFallback": {
+    "message": "掩码邮箱"
+  },
+  "copiedToClipboard": {
+    "message": "已复制到剪贴板"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "点击复制掩码邮箱"
+  },
+  "fieldForDomain": {
+    "message": "适用域名"
+  },
+  "fieldDescription": {
+    "message": "备注"
+  },
+  "placeholderEditDescription": {
+    "message": "此邮箱地址用于什么？"
+  },
+  "confirmDestroyMask": {
+    "message": "永久删除此未使用的地址？"
+  },
+  "confirmDeleteMask": {
+    "message": "标记为已删除？发往此地址的邮件将被退信。"
+  },
+  "lastMailDate": {
+    "message": "最近收信 $1"
+  },
+  "createdDate": {
+    "message": "创建于 $1"
+  },
+  "editItemAria": {
+    "message": "编辑 $1"
+  },
+  "disableItemAria": {
+    "message": "禁用 $1"
+  },
+  "enableItemAria": {
+    "message": "启用 $1"
+  },
+  "restoreItemAria": {
+    "message": "恢复 $1"
+  },
+  "deleteItemAria": {
+    "message": "删除 $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "永久删除 $1"
+  },
+  "newMaskedEmailTitle": {
+    "message": "新建掩码邮箱"
+  },
+  "fieldAccountAndDomain": {
+    "message": "账户与掩码域名"
+  },
+  "fieldForDomainOptional": {
+    "message": "适用域名（可选）"
+  },
+  "fieldDescriptionOptional": {
+    "message": "备注（可选）"
+  },
+  "placeholderDescription": {
+    "message": "例如：订阅邮件、购物账号"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "自定义前缀（可选）"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _（留空则随机生成）"
+  },
+  "prefixPreview": {
+    "message": "预览：$1"
+  },
+  "creating": {
+    "message": "创建中…"
+  },
+  "createAndCopy": {
+    "message": "创建并复制"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "设置与账户"
+  },
+  "settingAppearanceTitle": {
+    "message": "外观"
+  },
+  "settingAppearanceDesc": {
+    "message": "跟随系统主题，或固定为浅色或深色。"
+  },
+  "settingAppearanceAria": {
+    "message": "外观主题"
+  },
+  "themeAuto": {
+    "message": "自动"
+  },
+  "themeLight": {
+    "message": "浅色"
+  },
+  "themeDark": {
+    "message": "深色"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "显示方式"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "以停靠侧边栏或悬浮弹窗形式打开。"
+  },
+  "settingDisplayStyleAria": {
+    "message": "扩展程序显示方式"
+  },
+  "displayModeSidePanel": {
+    "message": "侧边栏"
+  },
+  "displayModeFloating": {
+    "message": "悬浮弹窗"
+  },
+  "settingShortcutTitle": {
+    "message": "快捷键"
+  },
+  "settingShortcutDesc": {
+    "message": "设置用于打开和关闭扩展程序的快捷键。"
+  },
+  "editShortcutAria": {
+    "message": "编辑快捷键 ($1)"
+  },
+  "setShortcut": {
+    "message": "设置快捷键"
+  },
+  "settingInlineHelperTitle": {
+    "message": "邮箱输入框助手"
+  },
+  "settingInlineHelperDesc": {
+    "message": "在网页的邮箱输入框下方显示提示，以便创建或填充掩码邮箱。开启时会请求网站访问权限。"
+  },
+  "siteAccessNotGranted": {
+    "message": "未授予网站访问权限。"
+  },
+  "settingInlineExistingTitle": {
+    "message": "包含已有地址"
+  },
+  "settingInlineExistingDesc": {
+    "message": "同时显示该网站已有的掩码邮箱，方便一键填充。"
+  },
+  "settingSiteIconsTitle": {
+    "message": "通过 DuckDuckGo 获取网站图标"
+  },
+  "settingSiteIconsDesc": {
+    "message": "为尚未访问过的网站查询真实图标，而不是显示字母徽标。开启后会将列表中的网站域名发送至 DuckDuckGo。"
+  },
+  "privacySecurityTitle": {
+    "message": "隐私与安全"
+  },
+  "privacyTokenNote": {
+    "message": "您的 API 令牌仅保存在本设备上——不会同步至云端，也不会发送到 Fastmail 官方服务器以外的任何位置。仅授予掩码邮箱权限时，此扩展程序无法读取或发送您的邮件。"
+  },
+  "privacyOpenSource": {
+    "message": "此扩展程序完全开源，您可以在 $1 上审查每一行代码。"
+  },
+  "connectFastmailHeading": {
+    "message": "连接您的 Fastmail 账户"
+  },
+  "connectFastmailButton": {
+    "message": "连接 Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "显示与隐私偏好设置"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail 账户 ($1)"
+  },
+  "reorderHint": {
+    "message": "拖动或使用箭头调整顺序"
+  },
+  "accountNameAria": {
+    "message": "$1 的账户名称"
+  },
+  "dragToReorder": {
+    "message": "拖动以调整顺序"
+  },
+  "moveUp": {
+    "message": "上移"
+  },
+  "moveDown": {
+    "message": "下移"
+  },
+  "moveAccountUpAria": {
+    "message": "将 $1 上移"
+  },
+  "moveAccountDownAria": {
+    "message": "将 $1 下移"
+  },
+  "confirmRemoveAccount": {
+    "message": "从扩展程序中移除此账户？"
+  },
+  "addAnotherAccountHeading": {
+    "message": "添加其他账户"
+  },
+  "addAccountButton": {
+    "message": "添加账户"
+  },
+  "connectAccountButton": {
+    "message": "连接账户"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "账户名称（可选）"
+  },
+  "placeholderAccountLabel": {
+    "message": "例如：个人或工作"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API 令牌"
+  },
+  "showApiTokenAria": {
+    "message": "显示 API 令牌"
+  },
+  "hideApiTokenAria": {
+    "message": "隐藏 API 令牌"
+  },
+  "accountTokenInstructions": {
+    "message": "在 $1 中创建一个令牌，选择 $2、关闭 $3，并仅勾选 $4 权限范围。"
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail 设置 → 隐私与安全 → API 令牌"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "协议：JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "只读访问"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "掩码邮箱"
+  },
+  "verifying": {
+    "message": "验证中…"
+  },
+  "contextMenuConfigure": {
+    "message": "创建掩码邮箱（添加 Fastmail 账户…）"
+  },
+  "contextMenuCreate": {
+    "message": "创建掩码邮箱"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "点击工具栏中的 Masquerade 图标以添加您的 Fastmail API 令牌。"
+  },
+  "toastMaskedEmailFilled": {
+    "message": "已填充掩码邮箱"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "已填充掩码邮箱 ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "已创建掩码邮箱"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "已创建掩码邮箱 ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "已创建并填充掩码邮箱"
+  },
+  "inlineFillAction": {
+    "message": "填充"
+  },
+  "inlineCreateNewAction": {
+    "message": "创建新掩码邮箱"
+  },
+  "inlineCreatePillLabel": {
+    "message": "创建掩码邮箱"
+  },
+  "inlineBackToExistingAria": {
+    "message": "返回已有掩码邮箱"
+  },
+  "inlineCloseAria": {
+    "message": "关闭 Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "关闭 (Esc)"
+  },
+  "fieldAccount": {
+    "message": "账户"
+  },
+  "fieldPrefixOptional": {
+    "message": "前缀（可选）"
+  },
+  "placeholderPrefixShort": {
+    "message": "例如：newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "创建并填充"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "创建并填充 @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "所选账户已不存在。"
+  },
+  "errorAccountNotFound": {
+    "message": "未找到账户。"
+  },
+  "errorActionFailed": {
+    "message": "操作失败。"
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "创建掩码邮箱失败。"
+  },
+  "errorEnterApiToken": {
+    "message": "请输入 Fastmail API 令牌。"
+  },
+  "errorConnectFastmail": {
+    "message": "无法连接到 Fastmail。"
+  },
+  "errorLoadFastmailContext": {
+    "message": "加载 Fastmail 上下文失败。"
+  },
+  "errorInlineAccountNotFound": {
+    "message": "未找到所选的 Fastmail 账户。请打开扩展程序检查您的账户。"
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "未找到所选的 Fastmail 账户。请重新打开扩展程序检查您的账户。"
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "创建掩码邮箱时发生意外错误。"
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "无法连接到 Fastmail 扩展程序。请重试或重新加载页面。"
+  },
+  "errorPrefixTooLong": {
+    "message": "前缀长度不能超过 64 个字符。"
+  },
+  "errorPrefixInvalidChars": {
+    "message": "前缀只能包含小写字母 (a-z)、数字 (0-9) 和下划线 (_)。"
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "会话返回的 Fastmail API URL 无效。"
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API URL 必须使用 HTTPS。"
+  },
+  "errorNonFastmailHost": {
+    "message": "拒绝向非 Fastmail 主机发送令牌：$1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "请输入 Fastmail API 令牌。"
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "无法连接到 Fastmail：$1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "API 令牌无效或已过期。请在 Fastmail 设置 → 隐私与安全 → API 令牌 中检查您的令牌。"
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail 会话请求失败 (HTTP $1)。"
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "此 API 令牌未启用“掩码邮箱”权限范围。请在 Fastmail 中创建具有掩码邮箱访问权限的令牌。"
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "连接 Fastmail 时发生网络错误：$1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "身份验证失败。您的 Fastmail API 令牌可能已被撤销。"
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API 错误 (HTTP $1)。"
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "收到来自 Fastmail 的意外 JMAP 响应。"
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP 错误：$1"
+  },
+  "errorEmptyJmapList": {
+    "message": "获取掩码邮箱列表时收到空的 JMAP 响应。"
+  },
+  "errorEmptyJmapCreate": {
+    "message": "创建掩码邮箱时收到空的 JMAP 响应。"
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "更新掩码邮箱时收到空的 JMAP 响应。"
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "永久删除掩码邮箱时收到空的 JMAP 响应。"
+  },
+  "errorCreateMaskJmap": {
+    "message": "无法创建掩码邮箱 ($1)。"
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail 未返回已创建的掩码邮箱。"
+  },
+  "errorUpdateMaskJmap": {
+    "message": "无法更新掩码邮箱 ($1)。"
+  },
+  "errorDestroyMaskJmap": {
+    "message": "无法永久删除掩码邮箱 ($1)。"
+  },
+  "unknownError": {
+    "message": "未知错误"
+  }
+}

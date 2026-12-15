@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Create, search and manage Fastmail Masked Emails across multiple accounts."
+  },
+  "commandToggle": {
+    "message": "Open or close Masquerade"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Copied $1"
+  },
+  "copyAddressAria": {
+    "message": "Copy $1"
+  },
+  "filterByAccountAria": {
+    "message": "Filter by Fastmail account"
+  },
+  "allAccountsOption": {
+    "message": "All accounts ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Refresh masked emails"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Refreshing masked emails"
+  },
+  "switchToFloatingPopup": {
+    "message": "Switch to floating pop-up"
+  },
+  "dockToSidePanel": {
+    "message": "Dock to side panel"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Settings & accounts"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "dismiss": {
+    "message": "Dismiss"
+  },
+  "dismissNotificationAria": {
+    "message": "Dismiss notification"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "failed": {
+    "message": "Failed"
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "rename": {
+    "message": "Rename"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "deleteForever": {
+    "message": "Delete Forever"
+  },
+  "deletePermanently": {
+    "message": "Delete permanently"
+  },
+  "disable": {
+    "message": "Disable"
+  },
+  "enable": {
+    "message": "Enable"
+  },
+  "restore": {
+    "message": "Restore"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Side panel mode enabled."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Floating pop-up mode enabled — click the toolbar icon to open as a pop-up."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Created & copied ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Search masked emails"
+  },
+  "searchPlaceholder": {
+    "message": "Search Masked Email… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ New"
+  },
+  "filterByStateAria": {
+    "message": "Filter by state"
+  },
+  "filterActiveCount": {
+    "message": "Active ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Disabled ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Deleted ($1)"
+  },
+  "filterAllCount": {
+    "message": "All ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Masked emails for $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Create masked email for $1"
+  },
+  "noMaskForSite": {
+    "message": "No masked email for $1 yet."
+  },
+  "createForSite": {
+    "message": "Create for $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Loading masked emails"
+  },
+  "showMoreRemaining": {
+    "message": "Show more ($1 remaining)"
+  },
+  "emptySearchResults": {
+    "message": "No masked emails match \"$1\"."
+  },
+  "emptyMasksAll": {
+    "message": "No masked emails found."
+  },
+  "emptyMasksActive": {
+    "message": "No active masked emails found."
+  },
+  "emptyMasksDisabled": {
+    "message": "No disabled masked emails found."
+  },
+  "emptyMasksDeleted": {
+    "message": "No deleted masked emails found."
+  },
+  "stateDisabled": {
+    "message": "Disabled"
+  },
+  "stateDeleted": {
+    "message": "Deleted"
+  },
+  "domainInferredTooltip": {
+    "message": "Domain inferred from description"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (inferred from description)"
+  },
+  "maskedEmailFallback": {
+    "message": "Masked email"
+  },
+  "copiedToClipboard": {
+    "message": "Copied to clipboard"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Click to copy masked email"
+  },
+  "fieldForDomain": {
+    "message": "For Domain"
+  },
+  "fieldDescription": {
+    "message": "Description"
+  },
+  "placeholderEditDescription": {
+    "message": "What is this address for?"
+  },
+  "confirmDestroyMask": {
+    "message": "Permanently remove this unused address?"
+  },
+  "confirmDeleteMask": {
+    "message": "Mark as deleted? Incoming mail will bounce."
+  },
+  "lastMailDate": {
+    "message": "Last mail $1"
+  },
+  "createdDate": {
+    "message": "Created $1"
+  },
+  "editItemAria": {
+    "message": "Edit $1"
+  },
+  "disableItemAria": {
+    "message": "Disable $1"
+  },
+  "enableItemAria": {
+    "message": "Enable $1"
+  },
+  "restoreItemAria": {
+    "message": "Restore $1"
+  },
+  "deleteItemAria": {
+    "message": "Delete $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Delete $1 permanently"
+  },
+  "newMaskedEmailTitle": {
+    "message": "New Masked Email"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Account & Masked Domain"
+  },
+  "fieldForDomainOptional": {
+    "message": "For Domain (optional)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Description (optional)"
+  },
+  "placeholderDescription": {
+    "message": "e.g. Newsletter, shopping account"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Custom Prefix (optional)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (leave blank for random)"
+  },
+  "prefixPreview": {
+    "message": "Preview: $1"
+  },
+  "creating": {
+    "message": "Creating…"
+  },
+  "createAndCopy": {
+    "message": "Create & Copy"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Settings & Accounts"
+  },
+  "settingAppearanceTitle": {
+    "message": "Appearance"
+  },
+  "settingAppearanceDesc": {
+    "message": "Matches your system theme, or pin Light or Dark."
+  },
+  "settingAppearanceAria": {
+    "message": "Appearance theme"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Display Style"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Open as a docked side panel or floating pop-up."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Extension display style"
+  },
+  "displayModeSidePanel": {
+    "message": "Side panel"
+  },
+  "displayModeFloating": {
+    "message": "Floating"
+  },
+  "settingShortcutTitle": {
+    "message": "Keyboard Shortcut"
+  },
+  "settingShortcutDesc": {
+    "message": "Assign a shortcut to open and close the extension."
+  },
+  "editShortcutAria": {
+    "message": "Edit keyboard shortcut ($1)"
+  },
+  "setShortcut": {
+    "message": "Set shortcut"
+  },
+  "settingInlineHelperTitle": {
+    "message": "Email Field Helper"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Show a prompt below email fields on web pages to create or fill a masked email. Asks for site access when turned on."
+  },
+  "siteAccessNotGranted": {
+    "message": "Site access was not granted."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Include Existing Addresses"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Also show masked emails you already have for that website so you can fill them in one click."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Site Icons via DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Look up real website logos for sites you haven't visited yet instead of showing letter badges. Turning this on sends the website domains in your list to DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Privacy & security"
+  },
+  "privacyTokenNote": {
+    "message": "Your API token stays on this device — it is never synced to the cloud or sent anywhere except Fastmail's official servers. With only the Masked Email permission, this extension cannot read or send your mail."
+  },
+  "privacyOpenSource": {
+    "message": "This extension is open source, so you can inspect every line of code on $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Connect Your Fastmail Account"
+  },
+  "connectFastmailButton": {
+    "message": "Connect Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Display & privacy preferences"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail Accounts ($1)"
+  },
+  "reorderHint": {
+    "message": "Drag or use arrows to reorder"
+  },
+  "accountNameAria": {
+    "message": "Account name for $1"
+  },
+  "dragToReorder": {
+    "message": "Drag to reorder"
+  },
+  "moveUp": {
+    "message": "Move up"
+  },
+  "moveDown": {
+    "message": "Move down"
+  },
+  "moveAccountUpAria": {
+    "message": "Move $1 up"
+  },
+  "moveAccountDownAria": {
+    "message": "Move $1 down"
+  },
+  "confirmRemoveAccount": {
+    "message": "Remove this account from the extension?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Add Another Account"
+  },
+  "addAccountButton": {
+    "message": "Add Account"
+  },
+  "connectAccountButton": {
+    "message": "Connect Account"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Account Label (optional)"
+  },
+  "placeholderAccountLabel": {
+    "message": "e.g. Personal or Work"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API Token"
+  },
+  "showApiTokenAria": {
+    "message": "Show API token"
+  },
+  "hideApiTokenAria": {
+    "message": "Hide API token"
+  },
+  "accountTokenInstructions": {
+    "message": "In $1, create a token with $2, $3 off and only the $4 scope ticked."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail Settings → Privacy & Security → API tokens"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protocol: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Read-only access"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Masked Email"
+  },
+  "verifying": {
+    "message": "Verifying…"
+  },
+  "contextMenuConfigure": {
+    "message": "Create Masked Email (Add Fastmail account…)"
+  },
+  "contextMenuCreate": {
+    "message": "Create Masked Email"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Click the Masquerade toolbar icon to add your Fastmail API token."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Masked email filled"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Masked email filled ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Masked email created"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Masked email created ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Masked email created & filled"
+  },
+  "inlineFillAction": {
+    "message": "Fill"
+  },
+  "inlineCreateNewAction": {
+    "message": "Create new masked email"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Create Masked Email"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Back to existing masked emails"
+  },
+  "inlineCloseAria": {
+    "message": "Close Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Close (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Account"
+  },
+  "fieldPrefixOptional": {
+    "message": "Prefix (optional)"
+  },
+  "placeholderPrefixShort": {
+    "message": "e.g. newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "Create & Fill"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Create & Fill @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Selected account no longer exists."
+  },
+  "errorAccountNotFound": {
+    "message": "Account not found."
+  },
+  "errorActionFailed": {
+    "message": "Action failed."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Failed to create masked email."
+  },
+  "errorEnterApiToken": {
+    "message": "Enter a Fastmail API token."
+  },
+  "errorConnectFastmail": {
+    "message": "Could not connect to Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Failed to load Fastmail context."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Selected Fastmail account was not found. Open the extension to check your accounts."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Selected Fastmail account was not found. Re-open the extension to check your accounts."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Unexpected error creating masked email."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Could not reach Fastmail extension. Try again or reload the page."
+  },
+  "errorPrefixTooLong": {
+    "message": "Prefix must be 64 characters or fewer."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Prefix may only contain lowercase letters (a-z), numbers (0-9) and underscores (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Invalid Fastmail API URL returned by session."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API URL must use HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Refusing to send token to non-Fastmail host: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Please enter a Fastmail API token."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Could not reach Fastmail: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Invalid or expired API token. Check your token in Fastmail Settings → Privacy & Security → API tokens."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail session request failed (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "This API token does not have the \"Masked Email\" scope enabled. Create a token with Masked Email access in Fastmail."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Network error contacting Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Authentication failed. Your Fastmail API token may have been revoked."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API error (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Unexpected JMAP response from Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP error: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Empty JMAP response while listing masked emails."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Empty JMAP response while creating masked email."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Empty JMAP response while updating masked email."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Empty JMAP response while destroying masked email."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Could not create masked email ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail did not return the created masked email."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Could not update masked email ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Could not permanently delete masked email ($1)."
+  },
+  "unknownError": {
+    "message": "unknown error"
+  }
+}

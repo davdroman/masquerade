@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Luo, hae ja hallitse Fastmail-peitesähköposteja useilla tileillä."
+  },
+  "commandToggle": {
+    "message": "Avaa tai sulje Masquerade"
+  },
+  "loading": {
+    "message": "Ladataan…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Kopioitu: $1"
+  },
+  "copyAddressAria": {
+    "message": "Kopioi $1"
+  },
+  "filterByAccountAria": {
+    "message": "Suodata Fastmail-tilin mukaan"
+  },
+  "allAccountsOption": {
+    "message": "Kaikki tilit ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Päivitä peitesähköpostit"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Päivitetään peitesähköposteja"
+  },
+  "switchToFloatingPopup": {
+    "message": "Vaihda kelluvaan ikkunaan"
+  },
+  "dockToSidePanel": {
+    "message": "Kiinnitä sivupaneeliin"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Asetukset ja tilit"
+  },
+  "settings": {
+    "message": "Asetukset"
+  },
+  "dismiss": {
+    "message": "Sulje"
+  },
+  "dismissNotificationAria": {
+    "message": "Sulje ilmoitus"
+  },
+  "copy": {
+    "message": "Kopioi"
+  },
+  "copied": {
+    "message": "Kopioitu"
+  },
+  "failed": {
+    "message": "Epäonnistui"
+  },
+  "retry": {
+    "message": "Yritä uudelleen"
+  },
+  "cancel": {
+    "message": "Peruuta"
+  },
+  "save": {
+    "message": "Tallenna"
+  },
+  "saving": {
+    "message": "Tallennetaan…"
+  },
+  "done": {
+    "message": "Valmis"
+  },
+  "back": {
+    "message": "Takaisin"
+  },
+  "edit": {
+    "message": "Muokkaa"
+  },
+  "rename": {
+    "message": "Nimeä uudelleen"
+  },
+  "remove": {
+    "message": "Poista"
+  },
+  "delete": {
+    "message": "Poista"
+  },
+  "deleteForever": {
+    "message": "Poista pysyvästi"
+  },
+  "deletePermanently": {
+    "message": "Poista pysyvästi"
+  },
+  "disable": {
+    "message": "Poista käytöstä"
+  },
+  "enable": {
+    "message": "Ota käyttöön"
+  },
+  "restore": {
+    "message": "Palauta"
+  },
+  "show": {
+    "message": "Näytä"
+  },
+  "hide": {
+    "message": "Piilota"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Sivupaneelitila käytössä."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Kelluva ikkunatila käytössä — avaa ponnahdusikkunana napsauttamalla työkalupalkin kuvaketta."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Luotu ja kopioitu ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Hae peitesähköposteja"
+  },
+  "searchPlaceholder": {
+    "message": "Hae peitesähköpostia… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Uusi"
+  },
+  "filterByStateAria": {
+    "message": "Suodata tilan mukaan"
+  },
+  "filterActiveCount": {
+    "message": "Käytössä ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Ei käytössä ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Poistetut ($1)"
+  },
+  "filterAllCount": {
+    "message": "Kaikki ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Peitesähköpostit sivustolle $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Luo peitesähköposti sivustolle $1"
+  },
+  "noMaskForSite": {
+    "message": "Sivustolla $1 ei ole vielä peitesähköpostia."
+  },
+  "createForSite": {
+    "message": "Luo sivustolle $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Ladataan peitesähköposteja"
+  },
+  "showMoreRemaining": {
+    "message": "Näytä lisää ($1 jäljellä)"
+  },
+  "emptySearchResults": {
+    "message": "Yksikään peitesähköposti ei vastaa hakua ”$1”."
+  },
+  "emptyMasksAll": {
+    "message": "Peitesähköposteja ei löytynyt."
+  },
+  "emptyMasksActive": {
+    "message": "Käytössä olevia peitesähköposteja ei löytynyt."
+  },
+  "emptyMasksDisabled": {
+    "message": "Käytöstä poistettuja peitesähköposteja ei löytynyt."
+  },
+  "emptyMasksDeleted": {
+    "message": "Poistettuja peitesähköposteja ei löytynyt."
+  },
+  "stateDisabled": {
+    "message": "Ei käytössä"
+  },
+  "stateDeleted": {
+    "message": "Poistettu"
+  },
+  "domainInferredTooltip": {
+    "message": "Verkkotunnus päätelty kuvauksesta"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (päätelty kuvauksesta)"
+  },
+  "maskedEmailFallback": {
+    "message": "Peitesähköposti"
+  },
+  "copiedToClipboard": {
+    "message": "Kopioitu leikepöydälle"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Kopioi peitesähköposti napsauttamalla"
+  },
+  "fieldForDomain": {
+    "message": "Verkkotunnukselle"
+  },
+  "fieldDescription": {
+    "message": "Kuvaus"
+  },
+  "placeholderEditDescription": {
+    "message": "Mihin tätä osoitetta käytetään?"
+  },
+  "confirmDestroyMask": {
+    "message": "Poistetaanko tämä käyttämätön osoite pysyvästi?"
+  },
+  "confirmDeleteMask": {
+    "message": "Merkitäänkö poistetuksi? Saapuvat viestit palautuvat lähettäjälle."
+  },
+  "lastMailDate": {
+    "message": "Viimeisin viesti $1"
+  },
+  "createdDate": {
+    "message": "Luotu $1"
+  },
+  "editItemAria": {
+    "message": "Muokkaa: $1"
+  },
+  "disableItemAria": {
+    "message": "Poista käytöstä: $1"
+  },
+  "enableItemAria": {
+    "message": "Ota käyttöön: $1"
+  },
+  "restoreItemAria": {
+    "message": "Palauta: $1"
+  },
+  "deleteItemAria": {
+    "message": "Poista: $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Poista pysyvästi: $1"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Uusi peitesähköposti"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Tili ja peiteverkkotunnus"
+  },
+  "fieldForDomainOptional": {
+    "message": "Verkkotunnukselle (valinnainen)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Kuvaus (valinnainen)"
+  },
+  "placeholderDescription": {
+    "message": "esim. Uutiskirje, verkkokauppa"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Oma etuliite (valinnainen)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (jätä tyhjäksi satunnaista varten)"
+  },
+  "prefixPreview": {
+    "message": "Esikatselu: $1"
+  },
+  "creating": {
+    "message": "Luodaan…"
+  },
+  "createAndCopy": {
+    "message": "Luo ja kopioi"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Asetukset ja tilit"
+  },
+  "settingAppearanceTitle": {
+    "message": "Ulkoasu"
+  },
+  "settingAppearanceDesc": {
+    "message": "Noudattaa järjestelmän teemaa tai käyttää vaaleaa tai tummaa teemaa."
+  },
+  "settingAppearanceAria": {
+    "message": "Ulkoasun teema"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Vaalea"
+  },
+  "themeDark": {
+    "message": "Tumma"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Näyttötyyli"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Avaa kiinnitettynä sivupaneelina tai kelluvana ponnahdusikkunana."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Laajennuksen näyttötyyli"
+  },
+  "displayModeSidePanel": {
+    "message": "Sivupaneeli"
+  },
+  "displayModeFloating": {
+    "message": "Kelluva"
+  },
+  "settingShortcutTitle": {
+    "message": "Pikanäppäin"
+  },
+  "settingShortcutDesc": {
+    "message": "Määritä pikanäppäin laajennuksen avaamiseen ja sulkemiseen."
+  },
+  "editShortcutAria": {
+    "message": "Muokkaa pikanäppäintä ($1)"
+  },
+  "setShortcut": {
+    "message": "Aseta pikanäppäin"
+  },
+  "settingInlineHelperTitle": {
+    "message": "Sähköpostikentän apuri"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Näytä verkkosivujen sähköpostikenttien alla kehote peitesähköpostin luomiseksi tai täyttämiseksi. Pyytää sivuston käyttöoikeutta, kun otetaan käyttöön."
+  },
+  "siteAccessNotGranted": {
+    "message": "Sivuston käyttöoikeutta ei myönnetty."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Sisällytä olemassa olevat osoitteet"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Näytä myös sivustolle jo luomasi peitesähköpostit, jotta voit täyttää ne yhdellä napsautuksella."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Sivustokuvakkeet DuckDuckGo-palvelusta"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Hae oikeat verkkosivustojen logot sivuille, joilla et ole vielä käynyt, kirjainmerkkien sijaan. Tämän käyttöönotto lähettää listasi verkkotunnukset DuckDuckGo-palveluun."
+  },
+  "privacySecurityTitle": {
+    "message": "Tietosuoja ja turvallisuus"
+  },
+  "privacyTokenNote": {
+    "message": "API-tunnuksesi pysyy tällä laitteella — sitä ei koskaan synkronoida pilveen tai lähetetä muualle kuin Fastmailin virallisille palvelimille. Pelkällä peitesähköpostin käyttöoikeudella tämä laajennus ei voi lukea tai lähettää viestejäsi."
+  },
+  "privacyOpenSource": {
+    "message": "Tämä laajennus on avointa lähdekoodia, joten voit tarkastella jokaista koodiriviä sivustolla $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Yhdistä Fastmail-tilisi"
+  },
+  "connectFastmailButton": {
+    "message": "Yhdistä Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Näyttö- ja tietosuoja-asetukset"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail-tilit ($1)"
+  },
+  "reorderHint": {
+    "message": "Järjestä vetämällä tai nuolilla"
+  },
+  "accountNameAria": {
+    "message": "Tilin nimi käyttäjälle $1"
+  },
+  "dragToReorder": {
+    "message": "Järjestä vetämällä"
+  },
+  "moveUp": {
+    "message": "Siirrä ylös"
+  },
+  "moveDown": {
+    "message": "Siirrä alas"
+  },
+  "moveAccountUpAria": {
+    "message": "Siirrä ylemmäs: $1"
+  },
+  "moveAccountDownAria": {
+    "message": "Siirrä alemmas: $1"
+  },
+  "confirmRemoveAccount": {
+    "message": "Poistetaanko tämä tili laajennuksesta?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Lisää toinen tili"
+  },
+  "addAccountButton": {
+    "message": "Lisää tili"
+  },
+  "connectAccountButton": {
+    "message": "Yhdistä tili"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Tilin nimi (valinnainen)"
+  },
+  "placeholderAccountLabel": {
+    "message": "esim. Henkilökohtainen tai Työ"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API-tunnus"
+  },
+  "showApiTokenAria": {
+    "message": "Näytä API-tunnus"
+  },
+  "hideApiTokenAria": {
+    "message": "Piilota API-tunnus"
+  },
+  "accountTokenInstructions": {
+    "message": "Luo kohdassa $1 tunnus asetuksella $2, poista käytöstä $3 ja valitse vain laajuus $4."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail-asetukset → Tietosuoja ja turvallisuus → API-tunnukset"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protokolla: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Vain luku -käyttöoikeus"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Peitesähköposti"
+  },
+  "verifying": {
+    "message": "Vahvistetaan…"
+  },
+  "contextMenuConfigure": {
+    "message": "Luo peitesähköposti (Lisää Fastmail-tili…)"
+  },
+  "contextMenuCreate": {
+    "message": "Luo peitesähköposti"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Lisää Fastmail API-tunnuksesi napsauttamalla Masquerade-kuvaketta työkalupalkissa."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Peitesähköposti täytetty"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Peitesähköposti täytetty ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Peitesähköposti luotu"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Peitesähköposti luotu ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Peitesähköposti luotu ja täytetty"
+  },
+  "inlineFillAction": {
+    "message": "Täytä"
+  },
+  "inlineCreateNewAction": {
+    "message": "Luo uusi peitesähköposti"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Luo peitesähköposti"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Takaisin olemassa oleviin peitesähköposteihin"
+  },
+  "inlineCloseAria": {
+    "message": "Sulje Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Sulje (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Tili"
+  },
+  "fieldPrefixOptional": {
+    "message": "Etuliite (valinnainen)"
+  },
+  "placeholderPrefixShort": {
+    "message": "esim. uutiskirje"
+  },
+  "inlineCreateAndFill": {
+    "message": "Luo ja täytä"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Luo ja täytä @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Valittua tiliä ei ole enää olemassa."
+  },
+  "errorAccountNotFound": {
+    "message": "Tiliä ei löytynyt."
+  },
+  "errorActionFailed": {
+    "message": "Toiminto epäonnistui."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Peitesähköpostin luominen epäonnistui."
+  },
+  "errorEnterApiToken": {
+    "message": "Anna Fastmail API-tunnus."
+  },
+  "errorConnectFastmail": {
+    "message": "Yhteys Fastmail-palveluun epäonnistui."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Fastmail-tietojen lataaminen epäonnistui."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Valittua Fastmail-tiliä ei löytynyt. Tarkista tilisi avaamalla laajennus."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Valittua Fastmail-tiliä ei löytynyt. Tarkista tilisi avaamalla laajennus uudelleen."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Odottamaton virhe peitesähköpostia luotaessa."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Fastmail-laajennukseen ei saatu yhteyttä. Yritä uudelleen tai päivitä sivu."
+  },
+  "errorPrefixTooLong": {
+    "message": "Etuliite saa olla enintään 64 merkkiä pitkä."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Etuliite saa sisältää vain pieniä kirjaimia (a-z), numeroita (0-9) ja alaviivoja (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Istunto palautti virheellisen Fastmail API -osoitteen."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API -osoitteen on käytettävä HTTPS-protokollaa."
+  },
+  "errorNonFastmailHost": {
+    "message": "Tunnuksen lähettäminen muulle kuin Fastmail-palvelimelle estettiin: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Anna Fastmail API-tunnus."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Yhteys Fastmail-palveluun epäonnistui: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Virheellinen tai vanhentunut API-tunnus. Tarkista tunnuksesi kohdasta Fastmail-asetukset → Tietosuoja ja turvallisuus → API-tunnukset."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail-istuntopyyntö epäonnistui (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Tällä API-tunnuksella ei ole ”Peitesähköposti”-laajuutta käytössä. Luo Fastmail-palvelussa tunnus, jolla on peitesähköpostin käyttöoikeus."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Verkkovirhe yhteydessä Fastmail-palveluun: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Todennus epäonnistui. Fastmail API-tunnuksesi on ehkä kumottu."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API -virhe (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Odottamaton JMAP-vastaus Fastmail-palvelimelta."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP -virhe: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Tyhjä JMAP-vastaus peitesähköposteja lueteltaessa."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Tyhjä JMAP-vastaus peitesähköpostia luotaessa."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Tyhjä JMAP-vastaus peitesähköpostia päivitettäessä."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Tyhjä JMAP-vastaus peitesähköpostia pysyvästi poistettaessa."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Peitesähköpostin luominen epäonnistui ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail ei palauttanut luotua peitesähköpostia."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Peitesähköpostin päivittäminen epäonnistui ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Peitesähköpostin pysyvä poistaminen epäonnistui ($1)."
+  },
+  "unknownError": {
+    "message": "tuntematon virhe"
+  }
+}

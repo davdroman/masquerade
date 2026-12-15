@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Vytvářejte, vyhledávejte a spravujte maskované e-maily Fastmail napříč více účty."
+  },
+  "commandToggle": {
+    "message": "Otevřít nebo zavřít Masquerade"
+  },
+  "loading": {
+    "message": "Načítání…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Zkopírováno: $1"
+  },
+  "copyAddressAria": {
+    "message": "Kopírovat $1"
+  },
+  "filterByAccountAria": {
+    "message": "Filtrovat podle účtu Fastmail"
+  },
+  "allAccountsOption": {
+    "message": "Všechny účty ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Obnovit maskované e-maily"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Obnovování maskovaných e-mailů"
+  },
+  "switchToFloatingPopup": {
+    "message": "Přepnout na plovoucí okno"
+  },
+  "dockToSidePanel": {
+    "message": "Připnout do bočního panelu"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Nastavení a účty"
+  },
+  "settings": {
+    "message": "Nastavení"
+  },
+  "dismiss": {
+    "message": "Zavřít"
+  },
+  "dismissNotificationAria": {
+    "message": "Zavřít oznámení"
+  },
+  "copy": {
+    "message": "Kopírovat"
+  },
+  "copied": {
+    "message": "Zkopírováno"
+  },
+  "failed": {
+    "message": "Selhalo"
+  },
+  "retry": {
+    "message": "Zkusit znovu"
+  },
+  "cancel": {
+    "message": "Zrušit"
+  },
+  "save": {
+    "message": "Uložit"
+  },
+  "saving": {
+    "message": "Ukládání…"
+  },
+  "done": {
+    "message": "Hotovo"
+  },
+  "back": {
+    "message": "Zpět"
+  },
+  "edit": {
+    "message": "Upravit"
+  },
+  "rename": {
+    "message": "Přejmenovat"
+  },
+  "remove": {
+    "message": "Odebrat"
+  },
+  "delete": {
+    "message": "Smazat"
+  },
+  "deleteForever": {
+    "message": "Trvale smazat"
+  },
+  "deletePermanently": {
+    "message": "Smazat trvale"
+  },
+  "disable": {
+    "message": "Zakázat"
+  },
+  "enable": {
+    "message": "Povolit"
+  },
+  "restore": {
+    "message": "Obnovit"
+  },
+  "show": {
+    "message": "Zobrazit"
+  },
+  "hide": {
+    "message": "Skrýt"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Režim bočního panelu zapnut."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Režim plovoucího okna zapnut — kliknutím na ikonu v liště otevřete vyskakovací okno."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Vytvořeno a zkopírováno ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Hledat maskované e-maily"
+  },
+  "searchPlaceholder": {
+    "message": "Hledat maskovaný e-mail… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Nový"
+  },
+  "filterByStateAria": {
+    "message": "Filtrovat podle stavu"
+  },
+  "filterActiveCount": {
+    "message": "Aktivní ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Zakázané ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Smazané ($1)"
+  },
+  "filterAllCount": {
+    "message": "Vše ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Maskované e-maily pro $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Vytvořit maskovaný e-mail pro $1"
+  },
+  "noMaskForSite": {
+    "message": "Pro $1 zatím nemáte maskovaný e-mail."
+  },
+  "createForSite": {
+    "message": "Vytvořit pro $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Načítání maskovaných e-mailů"
+  },
+  "showMoreRemaining": {
+    "message": "Zobrazit více (zbývá $1)"
+  },
+  "emptySearchResults": {
+    "message": "Dotazu „$1“ neodpovídají žádné maskované e-maily."
+  },
+  "emptyMasksAll": {
+    "message": "Nebyly nalezeny žádné maskované e-maily."
+  },
+  "emptyMasksActive": {
+    "message": "Nebyly nalezeny žádné aktivní maskované e-maily."
+  },
+  "emptyMasksDisabled": {
+    "message": "Nebyly nalezeny žádné zakázané maskované e-maily."
+  },
+  "emptyMasksDeleted": {
+    "message": "Nebyly nalezeny žádné smazané maskované e-maily."
+  },
+  "stateDisabled": {
+    "message": "Zakázáno"
+  },
+  "stateDeleted": {
+    "message": "Smazáno"
+  },
+  "domainInferredTooltip": {
+    "message": "Doména odvozena z popisu"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (odvozeno z popisu)"
+  },
+  "maskedEmailFallback": {
+    "message": "Maskovaný e-mail"
+  },
+  "copiedToClipboard": {
+    "message": "Zkopírováno do schránky"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Kliknutím zkopírujete maskovaný e-mail"
+  },
+  "fieldForDomain": {
+    "message": "Pro doménu"
+  },
+  "fieldDescription": {
+    "message": "Popis"
+  },
+  "placeholderEditDescription": {
+    "message": "K čemu tato adresa slouží?"
+  },
+  "confirmDestroyMask": {
+    "message": "Trvale odstranit tuto nepoužitou adresu?"
+  },
+  "confirmDeleteMask": {
+    "message": "Označit jako smazanou? Příchozí pošta se vrátí zpět."
+  },
+  "lastMailDate": {
+    "message": "Poslední e-mail $1"
+  },
+  "createdDate": {
+    "message": "Vytvořeno $1"
+  },
+  "editItemAria": {
+    "message": "Upravit $1"
+  },
+  "disableItemAria": {
+    "message": "Zakázat $1"
+  },
+  "enableItemAria": {
+    "message": "Povolit $1"
+  },
+  "restoreItemAria": {
+    "message": "Obnovit $1"
+  },
+  "deleteItemAria": {
+    "message": "Smazat $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Trvale smazat $1"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Nový maskovaný e-mail"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Účet a doména masky"
+  },
+  "fieldForDomainOptional": {
+    "message": "Pro doménu (volitelné)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Popis (volitelné)"
+  },
+  "placeholderDescription": {
+    "message": "např. Newsletter, e-shop"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Vlastní předpona (volitelné)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (nechte prázdné pro náhodnou)"
+  },
+  "prefixPreview": {
+    "message": "Náhled: $1"
+  },
+  "creating": {
+    "message": "Vytváření…"
+  },
+  "createAndCopy": {
+    "message": "Vytvořit a zkopírovat"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Nastavení a účty"
+  },
+  "settingAppearanceTitle": {
+    "message": "Vzhled"
+  },
+  "settingAppearanceDesc": {
+    "message": "Přizpůsobí se motivu systému, nebo nastaví světlý či tmavý."
+  },
+  "settingAppearanceAria": {
+    "message": "Barevný motiv"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Světlý"
+  },
+  "themeDark": {
+    "message": "Tmavý"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Styl zobrazení"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Otevírat jako připnutý boční panel nebo plovoucí okno."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Styl zobrazení rozšíření"
+  },
+  "displayModeSidePanel": {
+    "message": "Boční panel"
+  },
+  "displayModeFloating": {
+    "message": "Plovoucí"
+  },
+  "settingShortcutTitle": {
+    "message": "Klávesová zkratka"
+  },
+  "settingShortcutDesc": {
+    "message": "Přiřaďte zkratku pro otevírání a zavírání rozšíření."
+  },
+  "editShortcutAria": {
+    "message": "Upravit klávesovou zkratku ($1)"
+  },
+  "setShortcut": {
+    "message": "Nastavit zkratku"
+  },
+  "settingInlineHelperTitle": {
+    "message": "Pomocník v e-mailových polích"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Zobrazovat nabídku pod e-mailovými poli na webech pro vytvoření nebo vyplnění maskovaného e-mailu. Při zapnutí vyžaduje přístup k webům."
+  },
+  "siteAccessNotGranted": {
+    "message": "Přístup k webům nebyl udělen."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Zahrnout stávající adresy"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Zobrazovat také maskované e-maily, které už pro daný web máte, abyste je mohli vyplnit jedním kliknutím."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Ikony webů přes DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Načítat skutečná loga webů, které jste ještě nenavštívili, místo písmenných ikon. Zapnutím se domény webů z vašeho seznamu odešlou službě DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Soukromí a zabezpečení"
+  },
+  "privacyTokenNote": {
+    "message": "Váš API token zůstává na tomto zařízení — nikdy se nesynchronizuje do cloudu ani neodesílá nikam jinam než na oficiální servery Fastmail. S oprávněním pouze pro maskovaný e-mail toto rozšíření nemůže číst ani odesílat vaši poštu."
+  },
+  "privacyOpenSource": {
+    "message": "Toto rozšíření je open source, takže si můžete prohlédnout každý řádek kódu na webu $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Připojte svůj účet Fastmail"
+  },
+  "connectFastmailButton": {
+    "message": "Připojit Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Předvolby zobrazení a soukromí"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Účty Fastmail ($1)"
+  },
+  "reorderHint": {
+    "message": "Přetažením nebo šipkami změníte pořadí"
+  },
+  "accountNameAria": {
+    "message": "Název účtu pro $1"
+  },
+  "dragToReorder": {
+    "message": "Přetáhněte pro změnu pořadí"
+  },
+  "moveUp": {
+    "message": "Posunout nahoru"
+  },
+  "moveDown": {
+    "message": "Posunout dolů"
+  },
+  "moveAccountUpAria": {
+    "message": "Posunout $1 nahoru"
+  },
+  "moveAccountDownAria": {
+    "message": "Posunout $1 dolů"
+  },
+  "confirmRemoveAccount": {
+    "message": "Odebrat tento účet z rozšíření?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Přidat další účet"
+  },
+  "addAccountButton": {
+    "message": "Přidat účet"
+  },
+  "connectAccountButton": {
+    "message": "Připojit účet"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Štítek účtu (volitelné)"
+  },
+  "placeholderAccountLabel": {
+    "message": "např. Osobní nebo Pracovní"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API token"
+  },
+  "showApiTokenAria": {
+    "message": "Zobrazit API token"
+  },
+  "hideApiTokenAria": {
+    "message": "Skrýt API token"
+  },
+  "accountTokenInstructions": {
+    "message": "V sekci $1 vytvořte token s volbou $2, vypnutou možností $3 a zaškrtnutým pouze rozsahem $4."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail Nastavení → Soukromí a zabezpečení → API tokeny"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protokol: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Přístup jen pro čtení"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Maskovaný e-mail"
+  },
+  "verifying": {
+    "message": "Ověřování…"
+  },
+  "contextMenuConfigure": {
+    "message": "Vytvořit maskovaný e-mail (Přidat účet Fastmail…)"
+  },
+  "contextMenuCreate": {
+    "message": "Vytvořit maskovaný e-mail"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Klikněte na ikonu Masquerade v liště a přidejte svůj Fastmail API token."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Maskovaný e-mail vyplněn"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Maskovaný e-mail vyplněn ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Maskovaný e-mail vytvořen"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Maskovaný e-mail vytvořen ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Maskovaný e-mail vytvořen a vyplněn"
+  },
+  "inlineFillAction": {
+    "message": "Vyplnit"
+  },
+  "inlineCreateNewAction": {
+    "message": "Vytvořit nový maskovaný e-mail"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Vytvořit maskovaný e-mail"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Zpět ke stávajícím maskovaným e-mailům"
+  },
+  "inlineCloseAria": {
+    "message": "Zavřít Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Zavřít (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Účet"
+  },
+  "fieldPrefixOptional": {
+    "message": "Předpona (volitelné)"
+  },
+  "placeholderPrefixShort": {
+    "message": "např. newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "Vytvořit a vyplnit"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Vytvořit a vyplnit @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Vybraný účet už neexistuje."
+  },
+  "errorAccountNotFound": {
+    "message": "Účet nebyl nalezen."
+  },
+  "errorActionFailed": {
+    "message": "Akce se nezdařila."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Nepodařilo se vytvořit maskovaný e-mail."
+  },
+  "errorEnterApiToken": {
+    "message": "Zadejte Fastmail API token."
+  },
+  "errorConnectFastmail": {
+    "message": "Nepodařilo se připojit ke službě Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Nepodařilo se načíst data Fastmail."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Vybraný účet Fastmail nebyl nalezen. Otevřete rozšíření a zkontrolujte své účty."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Vybraný účet Fastmail nebyl nalezen. Znovu otevřete rozšíření a zkontrolujte své účty."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Neočekávaná chyba při vytváření maskovaného e-mailu."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Nepodařilo se spojit s rozšířením Fastmail. Zkuste to znovu nebo obnovte stránku."
+  },
+  "errorPrefixTooLong": {
+    "message": "Předpona může mít nejvýše 64 znaků."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Předpona může obsahovat pouze malá písmena (a-z), číslice (0-9) a podtržítka (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Relace vrátila neplatnou adresu Fastmail API."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Adresa Fastmail API musí používat HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Odeslání tokenu na hostitele mimo Fastmail bylo odmítnuto: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Zadejte prosím Fastmail API token."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Nepodařilo se připojit ke službě Fastmail: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Neplatný nebo vypršelý API token. Zkontrolujte svůj token v sekci Fastmail Nastavení → Soukromí a zabezpečení → API tokeny."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Požadavek na relaci Fastmail selhal (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Tento API token nemá povolený rozsah „Maskovaný e-mail“. Vytvořte ve službě Fastmail token s přístupem k maskovaným e-mailům."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Chyba sítě při komunikaci se službou Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Ověření selhalo. Váš Fastmail API token mohl být odvolán."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Chyba Fastmail API (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Neočekávaná odpověď JMAP ze služby Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Chyba Fastmail JMAP: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Prázdná odpověď JMAP při načítání seznamu maskovaných e-mailů."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Prázdná odpověď JMAP při vytváření maskovaného e-mailu."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Prázdná odpověď JMAP při aktualizaci maskovaného e-mailu."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Prázdná odpověď JMAP při trvalém mazání maskovaného e-mailu."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Nepodařilo se vytvořit maskovaný e-mail ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail nevrátil vytvořený maskovaný e-mail."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Nepodařilo se aktualizovat maskovaný e-mail ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Nepodařilo se trvale smazat maskovaný e-mail ($1)."
+  },
+  "unknownError": {
+    "message": "neznámá chyba"
+  }
+}

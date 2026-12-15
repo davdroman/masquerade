@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { MaskedEmail } from "./types";
 
 const IGNORED_PROTOCOLS = new Set([
@@ -138,10 +139,10 @@ export function validateEmailPrefix(prefix: string): string | null {
   const trimmed = prefix.trim();
   if (!trimmed) return null;
   if (trimmed.length > 64) {
-    return "Prefix must be 64 characters or fewer.";
+    return t("errorPrefixTooLong");
   }
   if (!PREFIX_REGEX.test(trimmed)) {
-    return "Prefix may only contain lowercase letters (a-z), numbers (0-9), and underscores (_).";
+    return t("errorPrefixInvalidChars");
   }
   return null;
 }

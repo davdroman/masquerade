@@ -5,6 +5,7 @@ import {
   getMonogramBadge,
   lookupLocalCachedFavicon,
 } from "../../lib/favicon";
+import { t } from "../../lib/i18n";
 
 interface SiteIconProps {
   domain: string | null;
@@ -65,9 +66,9 @@ export const SiteIcon = memo(function SiteIcon({
 
   const title = domain
     ? inferred
-      ? `${domain} (inferred from description)`
+      ? t("domainInferredLabel", [domain])
       : domain
-    : fallbackLabel || "Masked email";
+    : fallbackLabel || t("maskedEmailFallback");
 
   const sizeClass = size === "md" ? " site-icon-md" : "";
   const imgDim = size === "md" ? 20 : 16;

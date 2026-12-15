@@ -6,6 +6,7 @@ import {
   listMaskedEmails,
   updateMaskedEmail,
 } from "../lib/fastmail";
+import { t } from "../lib/i18n";
 import {
   resolveMaskDomain,
   suggestDescriptionForDomain,
@@ -47,6 +48,7 @@ import {
   SidePanelIcon,
 } from "./components/Icons";
 import { MaskItem } from "./components/MaskItem";
+import { renderLocalizedSlots } from "./components/LocalizedMessage";
 import { SiteIcon } from "./components/SiteIcon";
 
 type ViewMode = "masks" | "settings";
@@ -481,7 +483,7 @@ export function App({ surface }: AppProps) {
       } catch {
         // Mode is still persisted for the next toolbar click.
       }
-      setStatusNotice("Side panel mode enabled.");
+      setStatusNotice(t("statusSidePanelEnabled"));
     } else {
       try {
         if (chrome.sidePanel?.setPanelBehavior) {
@@ -496,7 +498,7 @@ export function App({ surface }: AppProps) {
       } catch {
         // Fallback notice when openPopup isn't supported in the browser.
       }
-      setStatusNotice("Floating popup mode enabled — click the toolbar icon to open as a popup.");
+      setStatusNotice(t("statusFloatingPopupEnabled"));
     }
   }
 
@@ -549,7 +551,7 @@ export function App({ surface }: AppProps) {
   async function handleCreateMask(accountId: string, input: CreateMaskedEmailInput) {
     const account = accounts.find((a) => a.id === accountId);
     if (!account) {
-      throw new Error("Selected account no longer exists.");
+      throw new Error(t("errorSelectedAccountMissing"));
     }
 
     const created = await createMaskedEmail(account, input);
@@ -581,7 +583,7 @@ export function App({ surface }: AppProps) {
   const handleUpdateMask = useCallback(
     async (accountId: string, maskId: string, patch: UpdateMaskedEmailInput) => {
       const account = accountsRef.current.find((a) => a.id === accountId);
-      if (!account) throw new Error("Account not found.");
+      if (!account) throw new Error(t("errorAccountNotFound"));
 
       await updateMaskedEmail(account, maskId, patch);
       commitMasksByAccount((prev) => {
@@ -609,7 +611,7 @@ export function App({ surface }: AppProps) {
   const handleDestroyMask = useCallback(
     async (accountId: string, maskId: string) => {
       const account = accountsRef.current.find((a) => a.id === accountId);
-      if (!account) throw new Error("Account not found.");
+      if (!account) throw new Error(t("errorAccountNotFound"));
 
       await destroyMaskedEmail(account, maskId);
       commitMasksByAccount((prev) => {
@@ -757,7 +759,7 @@ export function App({ surface }: AppProps) {
   if (!initialized) {
     return (
       <div className="app">
-        <div className="empty-state">Loading…</div>
+        <div className="empty-state">{t("loading")}</div>
       </div>
     );
   }
@@ -765,7 +767,7 @@ export function App({ surface }: AppProps) {
   return (
     <div className="app">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {copiedEmail ? `Copied ${copiedEmail}` : ""}
+        {copiedEmail ? t("copiedAddressAnnouncement", [copiedEmail]) : ""}
       </div>
 
       <header className="header">
@@ -785,12 +787,14 @@ export function App({ surface }: AppProps) {
             <>
               <select
                 className="account-select"
-                aria-label="Filter by Fastmail account"
+                aria-label={t("filterByAccountAria")}
                 value={selectedAccountId ?? accounts[0]!.id}
                 onChange={(e) => void handleSelectAccount(e.target.value)}
               >
                 {accounts.length > 1 && (
-                  <option value={ALL_ACCOUNTS_FILTER}>All accounts ({accounts.length})</option>
+                  <option value={ALL_ACCOUNTS_FILTER}>
+                    {t("allAccountsOption", [String(accounts.length)])}
+                  </option>
                 )}
                 {accounts.map((acc) => (
                   <option key={acc.id} value={acc.id}>
@@ -802,8 +806,8 @@ export function App({ surface }: AppProps) {
               <button
                 type="button"
                 className="icon-btn"
-                title="Refresh masked emails"
-                aria-label={loading ? "Refreshing masked emails" : "Refresh masked emails"}
+                title={t("refreshMaskedEmails")}
+                aria-label={loading ? t("refreshingMaskedEmails") : t("refreshMaskedEmails")}
                 aria-busy={loading}
                 onClick={() => void fetchAllMasks(accountsRef.current)}
                 disabled={loading}
@@ -818,13 +822,13 @@ export function App({ surface }: AppProps) {
             className="icon-btn"
             title={
               settings.displayMode === "sidepanel"
-                ? "Switch to floating popup"
-                : "Dock to side panel"
+                ? t("switchToFloatingPopup")
+                : t("dockToSidePanel")
             }
             aria-label={
               settings.displayMode === "sidepanel"
-                ? "Switch to floating popup"
-                : "Dock to side panel"
+                ? t("switchToFloatingPopup")
+                : t("dockToSidePanel")
             }
             onClick={() =>
               void handleSwitchDisplayMode(
@@ -839,8 +843,8 @@ export function App({ surface }: AppProps) {
             <button
               type="button"
               className={`icon-btn${view === "settings" ? " active" : ""}`}
-              title="Settings & accounts"
-              aria-label="Settings"
+              title={t("settingsAndAccountsTooltip")}
+              aria-label={t("settings")}
               aria-pressed={view === "settings"}
               onClick={() => setView((v) => (v === "settings" ? "masks" : "settings"))}
             >
@@ -858,7 +862,7 @@ export function App({ surface }: AppProps) {
               type="button"
               className="btn-ghost"
               onClick={() => setStatusNotice(null)}
-              aria-label="Dismiss"
+              aria-label={t("dismiss")}
             >
               <CloseIcon size={14} />
             </button>
@@ -882,7 +886,7 @@ export function App({ surface }: AppProps) {
             {recentlyCreated && (
               <div className="banner success" role="status">
                 <div className="banner-body">
-                  <span>Created &amp; copied ({recentlyCreated.accountLabel}):</span>
+                  <span>{t("createdAndCopiedBanner", [recentlyCreated.accountLabel])}</span>
                   <span className="banner-mono">{recentlyCreated.email}</span>
                 </div>
                 <div className="mask-actions-right">
@@ -896,13 +900,13 @@ export function App({ surface }: AppProps) {
                     ) : (
                       <CopyIcon size={13} />
                     )}
-                    <span>{copiedEmail === recentlyCreated.email ? "Copied" : "Copy"}</span>
+                    <span>{copiedEmail === recentlyCreated.email ? t("copied") : t("copy")}</span>
                   </button>
                   <button
                     type="button"
                     className="btn-ghost"
                     onClick={() => setRecentlyCreated(null)}
-                    aria-label="Dismiss"
+                    aria-label={t("dismiss")}
                   >
                     <CloseIcon size={14} />
                   </button>
@@ -924,14 +928,14 @@ export function App({ surface }: AppProps) {
                     onClick={() => void fetchAllMasks(accountsRef.current)}
                     disabled={loading}
                   >
-                    Retry
+                    {t("retry")}
                   </button>
                   <button
                     type="button"
                     className="btn-ghost"
                     onClick={() => setView("settings")}
                   >
-                    Settings
+                    {t("settings")}
                   </button>
                 </div>
               </div>
@@ -953,8 +957,8 @@ export function App({ surface }: AppProps) {
                     ref={searchInputRef}
                     className="search-input"
                     type="search"
-                    aria-label="Search masked emails"
-                    placeholder="Search Masked Email… ( / )"
+                    aria-label={t("searchMaskedEmailsAria")}
+                    placeholder={t("searchPlaceholder")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
@@ -963,17 +967,17 @@ export function App({ surface }: AppProps) {
                     className={showUnmatchedCurrentSitePrompt ? "btn-secondary" : "btn-primary"}
                     onClick={() => setShowCreateForm(true)}
                   >
-                    + New
+                    {t("newMaskButton")}
                   </button>
                 </div>
 
-                <div className="filter-pills" role="group" aria-label="Filter by state">
+                <div className="filter-pills" role="group" aria-label={t("filterByStateAria")}>
                   {(
                     [
-                      ["active", `Active (${stateCounts.active})`],
-                      ["disabled", `Disabled (${stateCounts.disabled})`],
-                      ["deleted", `Deleted (${stateCounts.deleted})`],
-                      ["all", `All (${stateCounts.all})`],
+                      ["active", t("filterActiveCount", [String(stateCounts.active)])],
+                      ["disabled", t("filterDisabledCount", [String(stateCounts.disabled)])],
+                      ["deleted", t("filterDeletedCount", [String(stateCounts.deleted)])],
+                      ["all", t("filterAllCount", [String(stateCounts.all)])],
                     ] as const
                   ).map(([value, label]) => (
                     <button
@@ -994,7 +998,7 @@ export function App({ surface }: AppProps) {
               currentSiteMasks.length > 0 ? (
                 <section
                   className="site-section"
-                  aria-label={`Masked emails for ${currentSite.domain}`}
+                  aria-label={t("maskedEmailsForSiteAria", [currentSite.domain])}
                 >
                   <div className="mask-list">
                     {currentSiteMasks.map((entry) => (
@@ -1016,7 +1020,7 @@ export function App({ surface }: AppProps) {
               ) : showUnmatchedCurrentSitePrompt ? (
                 <section
                   className="card-highlight"
-                  aria-label={`Create masked email for ${currentSite.domain}`}
+                  aria-label={t("createMaskForSiteAria", [currentSite.domain])}
                 >
                   <div className="current-site-empty">
                     <div className="current-site-empty-row">
@@ -1026,17 +1030,19 @@ export function App({ surface }: AppProps) {
                         remoteFallbackEnabled={settings.remoteFaviconFallback}
                       />
                       <div className="current-site-empty-text">
-                        No masked email for <strong>{currentSite.domain}</strong> yet.
+                        {renderLocalizedSlots("noMaskForSite", [
+                          <strong>{currentSite.domain}</strong>,
+                        ])}
                       </div>
                     </div>
                     <button
                       type="button"
                       className="btn-primary site-create-btn"
-                      title={`Create for ${currentSite.domain}`}
+                      title={t("createForSite", [currentSite.domain])}
                       onClick={() => setShowCreateForm(true)}
                     >
                       <span className="site-create-btn-label">
-                        Create for {currentSite.domain}
+                        {t("createForSite", [currentSite.domain])}
                       </span>
                     </button>
                   </div>
@@ -1045,7 +1051,7 @@ export function App({ surface }: AppProps) {
             )}
 
             {visibleMasks.length === 0 && loading && !hasLoadedOnce ? (
-              <div className="mask-list" role="status" aria-label="Loading masked emails">
+              <div className="mask-list" role="status" aria-label={t("loadingMaskedEmailsAria")}>
                 {[0, 1, 2].map((idx) => (
                   <div key={idx} className="mask-card skeleton-card" aria-hidden="true">
                     <div className="mask-header">
@@ -1087,7 +1093,7 @@ export function App({ surface }: AppProps) {
                       className="btn-secondary"
                       onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
                     >
-                      Show more ({hiddenRemainingCount} remaining)
+                      {t("showMoreRemaining", [String(hiddenRemainingCount)])}
                     </button>
                   </div>
                 )}
@@ -1095,8 +1101,14 @@ export function App({ surface }: AppProps) {
             ) : currentSiteMasks.length === 0 ? (
               <div className="empty-state">
                 {searchQuery.trim()
-                  ? `No masked emails match "${searchQuery.trim()}".`
-                  : `No ${stateFilter === "all" ? "" : `${stateFilter} `}masked emails found.`}
+                  ? t("emptySearchResults", [searchQuery.trim()])
+                  : stateFilter === "active"
+                    ? t("emptyMasksActive")
+                    : stateFilter === "disabled"
+                      ? t("emptyMasksDisabled")
+                      : stateFilter === "deleted"
+                        ? t("emptyMasksDeleted")
+                        : t("emptyMasksAll")}
               </div>
             ) : null}
           </>

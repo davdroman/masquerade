@@ -1,5 +1,6 @@
 import { extractTabSiteInfo } from "../lib/domain";
 import { createMaskedEmail, listMaskedEmails } from "../lib/fastmail";
+import { t } from "../lib/i18n";
 import { hasInlineHostPermission, syncInlineContentScript } from "../lib/inlineHelper";
 import {
   buildInlineExistingMasks,
@@ -270,7 +271,7 @@ async function handleGetInlineContext(
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "Failed to load Fastmail context.",
+      error: error instanceof Error ? error.message : t("errorLoadFastmailContext"),
     };
   }
 }
@@ -284,7 +285,7 @@ async function handleCreateMaskedEmailMessage(
     if (!account) {
       return {
         ok: false,
-        error: "Selected Fastmail account was not found. Open the extension to check your accounts.",
+        error: t("errorInlineAccountNotFound"),
       };
     }
 
@@ -313,9 +314,19 @@ async function handleCreateMaskedEmailMessage(
   } catch (error) {
     return {
       ok: false,
-      error: error instanceof Error ? error.message : "Unexpected error creating masked email.",
+      error: error instanceof Error ? error.message : t("errorUnexpectedCreateMask"),
     };
   }
+}
+
+interface InjectToastLabels {
+  copy: string;
+  copied: string;
+  failed: string;
+  dismiss: string;
+  defaultError: string;
+  filledTitle: string;
+  createdTitle: string;
 }
 
 /**
@@ -324,8 +335,8 @@ async function handleCreateMaskedEmailMessage(
  */
 function injectEmailAndToast(
   email: string | null,
-  accountLabel: string | null,
   errorMessage: string | null,
+  labels: InjectToastLabels,
 ): void {
   const TOAST_HOST_ID = "fme-extension-toast-host";
 
@@ -437,14 +448,14 @@ function injectEmailAndToast(
     if (copyValue) {
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
-      copyBtn.textContent = "Copy";
+      copyBtn.textContent = labels.copy;
       copyBtn.addEventListener("click", () => {
         navigator.clipboard?.writeText(copyValue).then(
           () => {
-            copyBtn.textContent = "Copied";
+            copyBtn.textContent = labels.copied;
           },
           () => {
-            copyBtn.textContent = "Failed";
+            copyBtn.textContent = labels.failed;
           },
         );
       });
@@ -486,8 +497,8 @@ function injectEmailAndToast(
     const dismissBtn = document.createElement("button");
     dismissBtn.type = "button";
     dismissBtn.className = "dismiss-btn";
-    dismissBtn.setAttribute("aria-label", "Dismiss");
-    dismissBtn.title = "Dismiss";
+    dismissBtn.setAttribute("aria-label", labels.dismiss);
+    dismissBtn.title = labels.dismiss;
     dismissBtn.textContent = "×";
     dismissBtn.addEventListener("click", dismiss);
     actions.appendChild(dismissBtn);
@@ -527,7 +538,7 @@ function injectEmailAndToast(
   };
 
   if (errorMessage || !email) {
-    showToast("Masquerade", errorMessage || "Failed to create masked email.", true);
+    showToast("Masquerade", errorMessage || labels.defaultError, true);
     return;
   }
 
@@ -563,15 +574,31 @@ function injectEmailAndToast(
 
   void navigator.clipboard?.writeText(email).catch(() => {});
 
-  const prefix = filled ? "Masked email filled" : "Masked email created";
-  const labelSuffix = accountLabel ? ` (${accountLabel})` : "";
-  showToast(`${prefix}${labelSuffix}`, email, false, email);
+  showToast(filled ? labels.filledTitle : labels.createdTitle, email, false, email);
+}
+
+function buildInjectToastLabels(accountLabel: string | null): InjectToastLabels {
+  return {
+    copy: t("copy"),
+    copied: t("copied"),
+    failed: t("failed"),
+    dismiss: t("dismiss"),
+    defaultError: t("errorCreateMaskedEmailFailed"),
+    filledTitle: accountLabel
+      ? t("toastMaskedEmailFilledAccount", [accountLabel])
+      : t("toastMaskedEmailFilled"),
+    createdTitle: accountLabel
+      ? t("toastMaskedEmailCreatedAccount", [accountLabel])
+      : t("toastMaskedEmailCreated"),
+  };
 }
 
 async function runInject(
   tabId: number,
   frameId: number | undefined,
-  args: [string | null, string | null, string | null],
+  email: string | null,
+  accountLabel: string | null,
+  errorMessage: string | null,
 ): Promise<void> {
   const target: chrome.scripting.InjectionTarget =
     frameId !== undefined ? { tabId, frameIds: [frameId] } : { tabId };
@@ -579,7 +606,7 @@ async function runInject(
   await chrome.scripting.executeScript({
     target,
     func: injectEmailAndToast,
-    args,
+    args: [email, errorMessage, buildInjectToastLabels(accountLabel)],
   });
 }
 
@@ -681,11 +708,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
           // Fall through to toast.
         }
       }
-      await runInject(tabId, info.frameId, [
-        null,
-        null,
-        "Click the Masquerade toolbar icon to add your Fastmail API token.",
-      ]);
+      await runInject(tabId, info.frameId, null, null, t("toastClickToolbarToAddToken"));
     })();
     return;
   }
@@ -700,11 +723,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       const { accounts } = await loadStorage();
       const account = accounts.find((a) => a.id === accountId);
       if (!account) {
-        await runInject(tabId, info.frameId, [
-          null,
-          null,
-          "Selected Fastmail account was not found. Re-open the extension to check your accounts.",
-        ]);
+        await runInject(tabId, info.frameId, null, null, t("errorContextMenuAccountNotFound"));
         return;
       }
 
@@ -721,11 +740,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         void updateAccountMaskDomains({ [account.id]: createdDomain }).catch(() => {});
       }
 
-      await runInject(tabId, info.frameId, [created.email, account.label, null]);
+      await runInject(tabId, info.frameId, created.email, account.label, null);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Unexpected error creating masked email.";
-      await runInject(tabId, info.frameId, [null, null, message]).catch((injectErr) => {
+        error instanceof Error ? error.message : t("errorUnexpectedCreateMask");
+      await runInject(tabId, info.frameId, null, null, message).catch((injectErr) => {
         console.error("[masquerade] Could not show error toast:", injectErr);
       });
     }

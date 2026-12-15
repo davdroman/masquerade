@@ -1,14 +1,23 @@
 import { memo, useEffect, useState, type FormEvent } from "react";
+import { t } from "../../lib/i18n";
 import { resolveMaskDomain, type ResolvedDomain } from "../../lib/serviceDomains";
 import type {
   MaskedEmailState,
   MaskedEmailWithAccount,
   UpdateMaskedEmailInput,
 } from "../../lib/types";
-import { CheckIcon, CopyIcon } from "./Icons";
+import {
+  CheckIcon,
+  CopyIcon,
+  EditIcon,
+  PauseIcon,
+  PlayIcon,
+  RestoreIcon,
+  TrashIcon,
+} from "./Icons";
 import { SiteIcon } from "./SiteIcon";
 
-type BusyAction = "toggle" | "delete" | "destroy" | "edit" | null;
+type BusyAction = "disable" | "enable" | "restore" | "delete" | "destroy" | "edit" | null;
 
 interface MaskItemProps {
   mask: MaskedEmailWithAccount;
@@ -87,6 +96,7 @@ export const MaskItem = memo(function MaskItem({
   const resolved = resolvedDomain !== undefined ? resolvedDomain : resolveMaskDomain(mask);
   const isMuted = mask.state === "disabled" || mask.state === "deleted";
   const isEnabledOrPending = mask.state === "enabled" || mask.state === "pending";
+  const canDelete = mask.state !== "deleted";
   const canDestroy = mask.lastMessageAt === null;
 
   const trimmedDescription = mask.description.trim();
@@ -101,7 +111,7 @@ export const MaskItem = memo(function MaskItem({
     try {
       await action();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Action failed.");
+      setError(err instanceof Error ? err.message : t("errorActionFailed"));
     } finally {
       setBusyAction(null);
     }
@@ -109,7 +119,12 @@ export const MaskItem = memo(function MaskItem({
 
   function handleToggleState() {
     const nextState: MaskedEmailState = isEnabledOrPending ? "disabled" : "enabled";
-    void runAction("toggle", () => onUpdate(mask.accountId, mask.id, { state: nextState }));
+    const actionKind: NonNullable<BusyAction> = isEnabledOrPending
+      ? "disable"
+      : mask.state === "deleted"
+        ? "restore"
+        : "enable";
+    void runAction(actionKind, () => onUpdate(mask.accountId, mask.id, { state: nextState }));
   }
 
   function handleSaveEdit(event: FormEvent) {
@@ -143,7 +158,9 @@ export const MaskItem = memo(function MaskItem({
             </span>
             {showAccountBadge && <span className="badge account">{mask.accountLabel}</span>}
             {(mask.state === "disabled" || mask.state === "deleted") && (
-              <span className={`badge state-${mask.state}`}>{mask.state}</span>
+              <span className={`badge state-${mask.state}`}>
+                {mask.state === "disabled" ? t("stateDisabled") : t("stateDeleted")}
+              </span>
             )}
           </div>
 
@@ -151,7 +168,7 @@ export const MaskItem = memo(function MaskItem({
             <div className="mask-subtitle">
               <span
                 className={`mask-domain${resolved.inferred ? " inferred" : ""}`}
-                title={resolved.inferred ? "Domain inferred from description" : resolved.domain}
+                title={resolved.inferred ? t("domainInferredTooltip") : resolved.domain}
               >
                 {resolved.domain}
               </span>
@@ -163,21 +180,25 @@ export const MaskItem = memo(function MaskItem({
       <button
         type="button"
         className={`mask-address-row${isCopied ? " copied" : ""}`}
-        title={isCopied ? "Copied to clipboard" : "Click to copy masked email"}
-        aria-label={isCopied ? `Copied ${mask.email}` : `Copy ${mask.email}`}
+        title={isCopied ? t("copiedToClipboard") : t("clickToCopyMaskedEmail")}
+        aria-label={
+          isCopied
+            ? t("copiedAddressAnnouncement", [mask.email])
+            : t("copyAddressAria", [mask.email])
+        }
         onClick={() => onCopy(mask.email)}
       >
         <span className="mask-address">{mask.email}</span>
         <span className="mask-copy-indicator" aria-hidden="true">
           {isCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-          <span>{isCopied ? "Copied" : "Copy"}</span>
+          <span>{isCopied ? t("copied") : t("copy")}</span>
         </span>
       </button>
 
       {editing && (
         <form className="form" onSubmit={handleSaveEdit}>
           <div className="field">
-            <label htmlFor={`domain-${mask.id}`}>For Domain</label>
+            <label htmlFor={`domain-${mask.id}`}>{t("fieldForDomain")}</label>
             <input
               id={`domain-${mask.id}`}
               className="input"
@@ -188,13 +209,13 @@ export const MaskItem = memo(function MaskItem({
             />
           </div>
           <div className="field">
-            <label htmlFor={`desc-${mask.id}`}>Description</label>
+            <label htmlFor={`desc-${mask.id}`}>{t("fieldDescription")}</label>
             <input
               id={`desc-${mask.id}`}
               className="input"
               value={draftDescription}
               onChange={(e) => setDraftDescription(e.target.value)}
-              placeholder="What is this address for?"
+              placeholder={t("placeholderEditDescription")}
               disabled={busy}
               autoFocus
             />
@@ -210,10 +231,10 @@ export const MaskItem = memo(function MaskItem({
               }}
               disabled={busy}
             >
-              Cancel
+              {t("cancel")}
             </button>
             <button type="submit" className="btn-primary" disabled={busy}>
-              {busyAction === "edit" ? "Saving…" : "Save"}
+              {busyAction === "edit" ? t("saving") : t("save")}
             </button>
           </div>
         </form>
@@ -223,8 +244,8 @@ export const MaskItem = memo(function MaskItem({
         <div className="confirm-bar">
           <span>
             {confirmMode === "destroy"
-              ? "Permanently remove this unused address?"
-              : "Mark deleted? Incoming mail will bounce."}
+              ? t("confirmDestroyMask")
+              : t("confirmDeleteMask")}
           </span>
           <div className="mask-actions-right">
             <button
@@ -233,7 +254,7 @@ export const MaskItem = memo(function MaskItem({
               onClick={() => setConfirmMode(null)}
               disabled={busy}
             >
-              Cancel
+              {t("cancel")}
             </button>
             <button
               type="button"
@@ -266,68 +287,84 @@ export const MaskItem = memo(function MaskItem({
       <div className="mask-actions">
         <span className="mask-date">
           {mask.lastMessageAt
-            ? `Last mail ${formatDate(mask.lastMessageAt)}`
+            ? t("lastMailDate", [formatDate(mask.lastMessageAt)])
             : mask.createdAt
-              ? `Created ${formatDate(mask.createdAt)}`
+              ? t("createdDate", [formatDate(mask.createdAt)])
               : ""}
         </span>
         <div className="mask-actions-right">
+          {!editing && (
+            <button
+              type="button"
+              className="btn-icon-action"
+              title={t("edit")}
+              aria-label={t("editItemAria", [primaryTitle])}
+              disabled={busy}
+              onClick={() => {
+                setEditing(true);
+                setDraftDomain(mask.forDomain);
+                setDraftDescription(mask.description);
+                setConfirmMode(null);
+              }}
+            >
+              <EditIcon size={14} />
+            </button>
+          )}
           <button
             type="button"
-            className="btn-ghost"
-            disabled={busy}
-            onClick={() => {
-              setEditing((v) => !v);
-              setDraftDomain(mask.forDomain);
-              setDraftDescription(mask.description);
-              setConfirmMode(null);
-            }}
-          >
-            Edit
-          </button>
-          <button
-            type="button"
-            className="btn-ghost"
+            className="btn-icon-action"
+            title={
+              isEnabledOrPending
+                ? t("disable")
+                : mask.state === "deleted"
+                  ? t("restore")
+                  : t("enable")
+            }
+            aria-label={
+              isEnabledOrPending
+                ? t("disableItemAria", [primaryTitle])
+                : mask.state === "deleted"
+                  ? t("restoreItemAria", [primaryTitle])
+                  : t("enableItemAria", [primaryTitle])
+            }
+            aria-busy={
+              isEnabledOrPending
+                ? busyAction === "disable"
+                : mask.state === "deleted"
+                  ? busyAction === "restore"
+                  : busyAction === "enable"
+            }
             disabled={busy}
             onClick={handleToggleState}
           >
-            {busyAction === "toggle"
-              ? isEnabledOrPending
-                ? "Disabling…"
-                : "Enabling…"
-              : isEnabledOrPending
-                ? "Disable"
-                : "Enable"}
+            {isEnabledOrPending ? (
+              <PauseIcon size={14} />
+            ) : mask.state === "deleted" ? (
+              <RestoreIcon size={14} />
+            ) : (
+              <PlayIcon size={14} />
+            )}
           </button>
-          {mask.state !== "deleted" ? (
+          {(canDelete || canDestroy) && (
             <button
               type="button"
-              className="btn-ghost danger"
+              className="btn-icon-action danger"
+              title={mask.state === "deleted" ? t("deletePermanently") : t("delete")}
+              aria-label={
+                mask.state === "deleted"
+                  ? t("deleteItemPermanentlyAria", [primaryTitle])
+                  : t("deleteItemAria", [primaryTitle])
+              }
+              aria-busy={busyAction === "delete" || busyAction === "destroy"}
               disabled={busy}
               onClick={() => {
                 setEditing(false);
                 setConfirmMode(canDestroy ? "destroy" : "delete");
               }}
             >
-              {busyAction === "delete"
-                ? "Deleting…"
-                : busyAction === "destroy"
-                  ? "Purging…"
-                  : "Delete"}
+              <TrashIcon size={14} />
             </button>
-          ) : canDestroy ? (
-            <button
-              type="button"
-              className="btn-ghost danger"
-              disabled={busy}
-              onClick={() => {
-                setEditing(false);
-                setConfirmMode("destroy");
-              }}
-            >
-              {busyAction === "destroy" ? "Purging…" : "Purge"}
-            </button>
-          ) : null}
+          )}
         </div>
       </div>
     </div>
@@ -335,5 +372,5 @@ export const MaskItem = memo(function MaskItem({
 });
 
 function modeLabel(mode: "delete" | "destroy"): string {
-  return mode === "destroy" ? "Delete Forever" : "Delete";
+  return mode === "destroy" ? t("deleteForever") : t("delete");
 }

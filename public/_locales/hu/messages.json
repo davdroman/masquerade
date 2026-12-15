@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Hozz létre, keress és kezelj Fastmail maszkolt e-maileket több fiókban."
+  },
+  "commandToggle": {
+    "message": "Masquerade megnyitása vagy bezárása"
+  },
+  "loading": {
+    "message": "Betöltés…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Másolva: $1"
+  },
+  "copyAddressAria": {
+    "message": "$1 másolása"
+  },
+  "filterByAccountAria": {
+    "message": "Szűrés Fastmail-fiók szerint"
+  },
+  "allAccountsOption": {
+    "message": "Összes fiók ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Maszkolt e-mailek frissítése"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Maszkolt e-mailek frissítése folyamatban"
+  },
+  "switchToFloatingPopup": {
+    "message": "Váltás lebegő ablakra"
+  },
+  "dockToSidePanel": {
+    "message": "Rögzítés az oldalsávra"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Beállítások és fiókok"
+  },
+  "settings": {
+    "message": "Beállítások"
+  },
+  "dismiss": {
+    "message": "Bezárás"
+  },
+  "dismissNotificationAria": {
+    "message": "Értesítés bezárása"
+  },
+  "copy": {
+    "message": "Másolás"
+  },
+  "copied": {
+    "message": "Másolva"
+  },
+  "failed": {
+    "message": "Sikertelen"
+  },
+  "retry": {
+    "message": "Újra"
+  },
+  "cancel": {
+    "message": "Mégse"
+  },
+  "save": {
+    "message": "Mentés"
+  },
+  "saving": {
+    "message": "Mentés…"
+  },
+  "done": {
+    "message": "Kész"
+  },
+  "back": {
+    "message": "Vissza"
+  },
+  "edit": {
+    "message": "Szerkesztés"
+  },
+  "rename": {
+    "message": "Átnevezés"
+  },
+  "remove": {
+    "message": "Eltávolítás"
+  },
+  "delete": {
+    "message": "Törlés"
+  },
+  "deleteForever": {
+    "message": "Végleges törlés"
+  },
+  "deletePermanently": {
+    "message": "Végleges törlés"
+  },
+  "disable": {
+    "message": "Letiltás"
+  },
+  "enable": {
+    "message": "Engedélyezés"
+  },
+  "restore": {
+    "message": "Visszaállítás"
+  },
+  "show": {
+    "message": "Mutat"
+  },
+  "hide": {
+    "message": "Elrejt"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Oldalsáv mód bekapcsolva."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Lebegő ablak mód bekapcsolva — kattints az eszköztár ikonjára a felugró ablak megnyitásához."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Létrehozva és másolva ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Maszkolt e-mailek keresése"
+  },
+  "searchPlaceholder": {
+    "message": "Maszkolt e-mail keresése… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Új"
+  },
+  "filterByStateAria": {
+    "message": "Szűrés állapot szerint"
+  },
+  "filterActiveCount": {
+    "message": "Aktív ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Tiltott ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Törölt ($1)"
+  },
+  "filterAllCount": {
+    "message": "Összes ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Maszkolt e-mailek ehhez: $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Maszkolt e-mail létrehozása ehhez: $1"
+  },
+  "noMaskForSite": {
+    "message": "Még nincs maszkolt e-mail ehhez: $1."
+  },
+  "createForSite": {
+    "message": "Létrehozás ehhez: $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Maszkolt e-mailek betöltése"
+  },
+  "showMoreRemaining": {
+    "message": "Továbbiak megjelenítése (még $1)"
+  },
+  "emptySearchResults": {
+    "message": "Egyetlen maszkolt e-mail sem egyezik ezzel: „$1”."
+  },
+  "emptyMasksAll": {
+    "message": "Nem találhatók maszkolt e-mailek."
+  },
+  "emptyMasksActive": {
+    "message": "Nem találhatók aktív maszkolt e-mailek."
+  },
+  "emptyMasksDisabled": {
+    "message": "Nem találhatók tiltott maszkolt e-mailek."
+  },
+  "emptyMasksDeleted": {
+    "message": "Nem találhatók törölt maszkolt e-mailek."
+  },
+  "stateDisabled": {
+    "message": "Tiltva"
+  },
+  "stateDeleted": {
+    "message": "Törölve"
+  },
+  "domainInferredTooltip": {
+    "message": "A domain a leírásból lett kikövetkeztetve"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (leírásból kikövetkeztetve)"
+  },
+  "maskedEmailFallback": {
+    "message": "Maszkolt e-mail"
+  },
+  "copiedToClipboard": {
+    "message": "Vágólapra másolva"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Kattints a maszkolt e-mail másolásához"
+  },
+  "fieldForDomain": {
+    "message": "Domainhez"
+  },
+  "fieldDescription": {
+    "message": "Leírás"
+  },
+  "placeholderEditDescription": {
+    "message": "Mire használod ezt a címet?"
+  },
+  "confirmDestroyMask": {
+    "message": "Véglegesen eltávolítod ezt a nem használt címet?"
+  },
+  "confirmDeleteMask": {
+    "message": "Megjelölöd töröltként? A bejövő levelek visszapattannak."
+  },
+  "lastMailDate": {
+    "message": "Utolsó levél: $1"
+  },
+  "createdDate": {
+    "message": "Létrehozva: $1"
+  },
+  "editItemAria": {
+    "message": "$1 szerkesztése"
+  },
+  "disableItemAria": {
+    "message": "$1 letiltása"
+  },
+  "enableItemAria": {
+    "message": "$1 engedélyezése"
+  },
+  "restoreItemAria": {
+    "message": "$1 visszaállítása"
+  },
+  "deleteItemAria": {
+    "message": "$1 törlése"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "$1 végleges törlése"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Új maszkolt e-mail"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Fiók és maszkolt domain"
+  },
+  "fieldForDomainOptional": {
+    "message": "Domainhez (opcionális)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Leírás (opcionális)"
+  },
+  "placeholderDescription": {
+    "message": "pl. Hírlevél, webáruház"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Egyéni előtag (opcionális)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (üresen hagyva véletlenszerű)"
+  },
+  "prefixPreview": {
+    "message": "Előnézet: $1"
+  },
+  "creating": {
+    "message": "Létrehozás…"
+  },
+  "createAndCopy": {
+    "message": "Létrehozás és másolás"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Beállítások és fiókok"
+  },
+  "settingAppearanceTitle": {
+    "message": "Megjelenés"
+  },
+  "settingAppearanceDesc": {
+    "message": "Követi a rendszer témáját, vagy rögzítheted a világos vagy sötét módot."
+  },
+  "settingAppearanceAria": {
+    "message": "Megjelenési téma"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Világos"
+  },
+  "themeDark": {
+    "message": "Sötét"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Megjelenítési mód"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Megnyitás rögzített oldalsávként vagy lebegő ablakként."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Bővítmény megjelenítési módja"
+  },
+  "displayModeSidePanel": {
+    "message": "Oldalsáv"
+  },
+  "displayModeFloating": {
+    "message": "Lebegő"
+  },
+  "settingShortcutTitle": {
+    "message": "Billentyűparancs"
+  },
+  "settingShortcutDesc": {
+    "message": "Rendelj billentyűparancsot a bővítmény megnyitásához és bezárásához."
+  },
+  "editShortcutAria": {
+    "message": "Billentyűparancs szerkesztése ($1)"
+  },
+  "setShortcut": {
+    "message": "Parancs beállítása"
+  },
+  "settingInlineHelperTitle": {
+    "message": "E-mail mező segéd"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Javaslat megjelenítése a weboldalak e-mail mezői alatt maszkolt e-mail létrehozásához vagy kitöltéséhez. Bekapcsoláskor webhely-hozzáférést kér."
+  },
+  "siteAccessNotGranted": {
+    "message": "A webhely-hozzáférés nem lett megadva."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Meglévő címek megjelenítése"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Az adott webhelyhez már meglévő maszkolt e-maileket is mutatja, így egy kattintással kitöltheted őket."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Webhelyikonok a DuckDuckGo segítségével"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Valódi webhelylogók lekérése a még meg nem látogatott oldalakhoz betűjelvények helyett. Bekapcsoláskor a bővítmény elküldi a listádban szereplő domaineket a DuckDuckGo szolgáltatásnak."
+  },
+  "privacySecurityTitle": {
+    "message": "Adatvédelem és biztonság"
+  },
+  "privacyTokenNote": {
+    "message": "Az API-tokened ezen az eszközön marad — soha nem szinkronizálódik a felhőbe, és kizárólag a Fastmail hivatalos szervereire küldjük el. Csak a maszkolt e-mail jogosultsággal ez a bővítmény nem tudja olvasni vagy küldeni a leveleidet."
+  },
+  "privacyOpenSource": {
+    "message": "Ez a bővítmény nyílt forráskódú, így minden kódsorát megtekintheted a $1 felületén."
+  },
+  "connectFastmailHeading": {
+    "message": "Fastmail-fiók összekapcsolása"
+  },
+  "connectFastmailButton": {
+    "message": "Fastmail csatlakoztatása"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Megjelenítési és adatvédelmi beállítások"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail-fiókok ($1)"
+  },
+  "reorderHint": {
+    "message": "Húzd vagy használd a nyilakat az átrendezéshez"
+  },
+  "accountNameAria": {
+    "message": "Fióknév ehhez: $1"
+  },
+  "dragToReorder": {
+    "message": "Húzd az átrendezéshez"
+  },
+  "moveUp": {
+    "message": "Feljebb"
+  },
+  "moveDown": {
+    "message": "Lejjebb"
+  },
+  "moveAccountUpAria": {
+    "message": "$1 mozgatása feljebb"
+  },
+  "moveAccountDownAria": {
+    "message": "$1 mozgatása lejjebb"
+  },
+  "confirmRemoveAccount": {
+    "message": "Eltávolítod ezt a fiókot a bővítményből?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "További fiók hozzáadása"
+  },
+  "addAccountButton": {
+    "message": "Fiók hozzáadása"
+  },
+  "connectAccountButton": {
+    "message": "Fiók csatlakoztatása"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Fiók címkéje (opcionális)"
+  },
+  "placeholderAccountLabel": {
+    "message": "pl. Személyes vagy Munkahelyi"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API-token"
+  },
+  "showApiTokenAria": {
+    "message": "API-token megjelenítése"
+  },
+  "hideApiTokenAria": {
+    "message": "API-token elrejtése"
+  },
+  "accountTokenInstructions": {
+    "message": "A $1 oldalon hozz létre egy tokent: legyen kiválasztva a $2, legyen kikapcsolva a $3, és csak a $4 hatókör legyen bejelölve."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail Beállítások → Adatvédelem és biztonság → API-tokenek"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protokoll: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Csak olvasható hozzáférés"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Maszkolt e-mail"
+  },
+  "verifying": {
+    "message": "Ellenőrzés…"
+  },
+  "contextMenuConfigure": {
+    "message": "Maszkolt e-mail létrehozása (Fastmail-fiók hozzáadása…)"
+  },
+  "contextMenuCreate": {
+    "message": "Maszkolt e-mail létrehozása"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Kattints a Masquerade eszköztár-ikonjára a Fastmail API-token hozzáadásához."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Maszkolt e-mail kitöltve"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Maszkolt e-mail kitöltve ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Maszkolt e-mail létrehozva"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Maszkolt e-mail létrehozva ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Maszkolt e-mail létrehozva és kitöltve"
+  },
+  "inlineFillAction": {
+    "message": "Kitöltés"
+  },
+  "inlineCreateNewAction": {
+    "message": "Új maszkolt e-mail létrehozása"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Maszkolt e-mail létrehozása"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Vissza a meglévő maszkolt e-mailekhez"
+  },
+  "inlineCloseAria": {
+    "message": "Masquerade bezárása"
+  },
+  "inlineCloseTooltip": {
+    "message": "Bezárás (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Fiók"
+  },
+  "fieldPrefixOptional": {
+    "message": "Előtag (opcionális)"
+  },
+  "placeholderPrefixShort": {
+    "message": "pl. hirlevel"
+  },
+  "inlineCreateAndFill": {
+    "message": "Létrehozás és kitöltés"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Létrehozás és kitöltés @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "A kiválasztott fiók már nem létezik."
+  },
+  "errorAccountNotFound": {
+    "message": "A fiók nem található."
+  },
+  "errorActionFailed": {
+    "message": "A művelet sikertelen."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Nem sikerült létrehozni a maszkolt e-mailt."
+  },
+  "errorEnterApiToken": {
+    "message": "Adj meg egy Fastmail API-tokent."
+  },
+  "errorConnectFastmail": {
+    "message": "Nem sikerült csatlakozni a Fastmail szolgáltatáshoz."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Nem sikerült betölteni a Fastmail-adatokat."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "A kiválasztott Fastmail-fiók nem található. Nyisd meg a bővítményt a fiókok ellenőrzéséhez."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "A kiválasztott Fastmail-fiók nem található. Nyisd meg újra a bővítményt a fiókok ellenőrzéséhez."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Váratlan hiba a maszkolt e-mail létrehozásakor."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "A Fastmail bővítmény nem érhető el. Próbáld újra vagy töltsd újra az oldalt."
+  },
+  "errorPrefixTooLong": {
+    "message": "Az előtag legfeljebb 64 karakter hosszú lehet."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Az előtag csak kisbetűket (a-z), számokat (0-9) és aláhúzásokat (_) tartalmazhat."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "A munkamenet érvénytelen Fastmail API URL-t adott vissza."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "A Fastmail API URL-jének HTTPS protokollt kell használnia."
+  },
+  "errorNonFastmailHost": {
+    "message": "A token nem küldhető el nem Fastmail-kiszolgálóra: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Kérlek, adj meg egy Fastmail API-tokent."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Nem sikerült elérni a Fastmail szolgáltatást: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Érvénytelen vagy lejárt API-token. Ellenőrizd a tokent itt: Fastmail Beállítások → Adatvédelem és biztonság → API-tokenek."
+  },
+  "errorSessionRequestFailed": {
+    "message": "A Fastmail munkamenet-kérés sikertelen (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Ehhez az API-tokenhez nincs engedélyezve a „Maszkolt e-mail” hatókör. Hozz létre egy tokent maszkolt e-mail hozzáféréssel a Fastmail felületén."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Hálózati hiba a Fastmail elérésekor: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Sikertelen hitelesítés. Előfordulhat, hogy a Fastmail API-tokenedet visszavonták."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API-hiba (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Váratlan JMAP-válasz a Fastmail szerverétől."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP-hiba: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Üres JMAP-válasz a maszkolt e-mailek listázásakor."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Üres JMAP-válasz a maszkolt e-mail létrehozásakor."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Üres JMAP-válasz a maszkolt e-mail frissítésekor."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Üres JMAP-válasz a maszkolt e-mail végleges törlésekor."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Nem sikerült létrehozni a maszkolt e-mailt ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "A Fastmail nem adta vissza a létrehozott maszkolt e-mailt."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Nem sikerült frissíteni a maszkolt e-mailt ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Nem sikerült véglegesen törölni a maszkolt e-mailt ($1)."
+  },
+  "unknownError": {
+    "message": "ismeretlen hiba"
+  }
+}

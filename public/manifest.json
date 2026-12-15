@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
+  "default_locale": "en",
   "name": "Masquerade",
   "version": "1.0.0",
   "homepage_url": "https://github.com/davdroman/masquerade",
-  "description": "Create, search, and manage Fastmail Masked Emails across multiple accounts.",
+  "description": "__MSG_extDescription__",
   "permissions": [
     "storage",
     "activeTab",
@@ -23,7 +24,7 @@
   ],
   "commands": {
     "_execute_action": {
-      "description": "Open or close Masquerade"
+      "description": "__MSG_commandToggle__"
     }
   },
   "action": {

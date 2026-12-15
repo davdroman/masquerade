@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Opprett, søk i og administrer maskerte e-poster fra Fastmail på tvers av flere kontoer."
+  },
+  "commandToggle": {
+    "message": "Åpne eller lukk Masquerade"
+  },
+  "loading": {
+    "message": "Laster…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Kopierte $1"
+  },
+  "copyAddressAria": {
+    "message": "Kopier $1"
+  },
+  "filterByAccountAria": {
+    "message": "Filtrer etter Fastmail-konto"
+  },
+  "allAccountsOption": {
+    "message": "Alle kontoer ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Oppdater maskerte e-poster"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Oppdaterer maskerte e-poster"
+  },
+  "switchToFloatingPopup": {
+    "message": "Bytt til flytende popup"
+  },
+  "dockToSidePanel": {
+    "message": "Fest til sidepanel"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Innstillinger og kontoer"
+  },
+  "settings": {
+    "message": "Innstillinger"
+  },
+  "dismiss": {
+    "message": "Lukk"
+  },
+  "dismissNotificationAria": {
+    "message": "Lukk varsel"
+  },
+  "copy": {
+    "message": "Kopier"
+  },
+  "copied": {
+    "message": "Kopiert"
+  },
+  "failed": {
+    "message": "Feil"
+  },
+  "retry": {
+    "message": "Prøv igjen"
+  },
+  "cancel": {
+    "message": "Avbryt"
+  },
+  "save": {
+    "message": "Lagre"
+  },
+  "saving": {
+    "message": "Lagrer…"
+  },
+  "done": {
+    "message": "Ferdig"
+  },
+  "back": {
+    "message": "Tilbake"
+  },
+  "edit": {
+    "message": "Rediger"
+  },
+  "rename": {
+    "message": "Gi nytt navn"
+  },
+  "remove": {
+    "message": "Fjern"
+  },
+  "delete": {
+    "message": "Slett"
+  },
+  "deleteForever": {
+    "message": "Slett permanent"
+  },
+  "deletePermanently": {
+    "message": "Slett permanent"
+  },
+  "disable": {
+    "message": "Deaktiver"
+  },
+  "enable": {
+    "message": "Aktiver"
+  },
+  "restore": {
+    "message": "Gjenopprett"
+  },
+  "show": {
+    "message": "Vis"
+  },
+  "hide": {
+    "message": "Skjul"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Sidepanelmodus aktivert."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Flytende popup-modus aktivert — klikk på verktøylinjeikonet for å åpne som popup."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Opprettet og kopiert ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Søk i maskerte e-poster"
+  },
+  "searchPlaceholder": {
+    "message": "Søk i maskert e-post… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Ny"
+  },
+  "filterByStateAria": {
+    "message": "Filtrer etter status"
+  },
+  "filterActiveCount": {
+    "message": "Aktive ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Deaktiverte ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Slettede ($1)"
+  },
+  "filterAllCount": {
+    "message": "Alle ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Maskerte e-poster for $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Opprett maskert e-post for $1"
+  },
+  "noMaskForSite": {
+    "message": "Ingen maskert e-post for $1 ennå."
+  },
+  "createForSite": {
+    "message": "Opprett for $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Laster maskerte e-poster"
+  },
+  "showMoreRemaining": {
+    "message": "Vis flere ($1 gjenstår)"
+  },
+  "emptySearchResults": {
+    "message": "Ingen maskerte e-poster samsvarer med «$1»."
+  },
+  "emptyMasksAll": {
+    "message": "Ingen maskerte e-poster funnet."
+  },
+  "emptyMasksActive": {
+    "message": "Ingen aktive maskerte e-poster funnet."
+  },
+  "emptyMasksDisabled": {
+    "message": "Ingen deaktiverte maskerte e-poster funnet."
+  },
+  "emptyMasksDeleted": {
+    "message": "Ingen slettede maskerte e-poster funnet."
+  },
+  "stateDisabled": {
+    "message": "Deaktivert"
+  },
+  "stateDeleted": {
+    "message": "Slettet"
+  },
+  "domainInferredTooltip": {
+    "message": "Domene utledet fra beskrivelsen"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (utledet fra beskrivelsen)"
+  },
+  "maskedEmailFallback": {
+    "message": "Maskert e-post"
+  },
+  "copiedToClipboard": {
+    "message": "Kopiert til utklippstavlen"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Klikk for å kopiere maskert e-post"
+  },
+  "fieldForDomain": {
+    "message": "For domene"
+  },
+  "fieldDescription": {
+    "message": "Beskrivelse"
+  },
+  "placeholderEditDescription": {
+    "message": "Hva er denne adressen til?"
+  },
+  "confirmDestroyMask": {
+    "message": "Fjerne denne ubrukte adressen permanent?"
+  },
+  "confirmDeleteMask": {
+    "message": "Merke som slettet? Innkommende e-post avvises."
+  },
+  "lastMailDate": {
+    "message": "Siste e-post $1"
+  },
+  "createdDate": {
+    "message": "Opprettet $1"
+  },
+  "editItemAria": {
+    "message": "Rediger $1"
+  },
+  "disableItemAria": {
+    "message": "Deaktiver $1"
+  },
+  "enableItemAria": {
+    "message": "Aktiver $1"
+  },
+  "restoreItemAria": {
+    "message": "Gjenopprett $1"
+  },
+  "deleteItemAria": {
+    "message": "Slett $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Slett $1 permanent"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Ny maskert e-post"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Konto og maskert domene"
+  },
+  "fieldForDomainOptional": {
+    "message": "For domene (valgfritt)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Beskrivelse (valgfritt)"
+  },
+  "placeholderDescription": {
+    "message": "f.eks. Nyhetsbrev, nettbutikk"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Egendefinert prefiks (valgfritt)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (la stå tomt for tilfeldig)"
+  },
+  "prefixPreview": {
+    "message": "Forhåndsvisning: $1"
+  },
+  "creating": {
+    "message": "Oppretter…"
+  },
+  "createAndCopy": {
+    "message": "Opprett og kopier"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Innstillinger og kontoer"
+  },
+  "settingAppearanceTitle": {
+    "message": "Utseende"
+  },
+  "settingAppearanceDesc": {
+    "message": "Følger systemtemaet, eller velg Lys eller Mørk."
+  },
+  "settingAppearanceAria": {
+    "message": "Fargetema"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Lys"
+  },
+  "themeDark": {
+    "message": "Mørk"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Visningsstil"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Åpne som festet sidepanel eller flytende popup."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Utvidelsens visningsstil"
+  },
+  "displayModeSidePanel": {
+    "message": "Sidepanel"
+  },
+  "displayModeFloating": {
+    "message": "Flytende"
+  },
+  "settingShortcutTitle": {
+    "message": "Tastatursnarvei"
+  },
+  "settingShortcutDesc": {
+    "message": "Angi en snarvei for å åpne og lukke utvidelsen."
+  },
+  "editShortcutAria": {
+    "message": "Rediger tastatursnarvei ($1)"
+  },
+  "setShortcut": {
+    "message": "Angi snarvei"
+  },
+  "settingInlineHelperTitle": {
+    "message": "E-postfelthjelper"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Vis et valg under e-postfelt på nettsider for å opprette eller fylle inn en maskert e-post. Ber om nettstedstilgang når den slås på."
+  },
+  "siteAccessNotGranted": {
+    "message": "Nettstedstilgang ble ikke gitt."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Inkluder eksisterende adresser"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Vis også maskerte e-poster du allerede har for det nettstedet, slik at du kan fylle dem inn med ett klikk."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Nettstedsikoner via DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Hent ekte nettstedslogoer for sider du ikke har besøkt ennå, i stedet for bokstavmerker. Når dette slås på, sendes domenene i listen din til DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Personvern og sikkerhet"
+  },
+  "privacyTokenNote": {
+    "message": "API-tokenet ditt blir på denne enheten — det synkroniseres aldri til skyen og sendes aldri noe annet sted enn til Fastmails offisielle servere. Med bare tilgangen Maskert e-post kan denne utvidelsen verken lese eller sende e-posten din."
+  },
+  "privacyOpenSource": {
+    "message": "Denne utvidelsen er åpen kildekode, så du kan gå gjennom hver eneste kodelinje på $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Koble til Fastmail-kontoen din"
+  },
+  "connectFastmailButton": {
+    "message": "Koble til Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Visnings- og personvernvalg"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail-kontoer ($1)"
+  },
+  "reorderHint": {
+    "message": "Dra eller bruk piler"
+  },
+  "accountNameAria": {
+    "message": "Kontonavn for $1"
+  },
+  "dragToReorder": {
+    "message": "Dra for å endre rekkefølge"
+  },
+  "moveUp": {
+    "message": "Flytt opp"
+  },
+  "moveDown": {
+    "message": "Flytt ned"
+  },
+  "moveAccountUpAria": {
+    "message": "Flytt $1 opp"
+  },
+  "moveAccountDownAria": {
+    "message": "Flytt $1 ned"
+  },
+  "confirmRemoveAccount": {
+    "message": "Fjerne denne kontoen fra utvidelsen?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Legg til en konto til"
+  },
+  "addAccountButton": {
+    "message": "Legg til konto"
+  },
+  "connectAccountButton": {
+    "message": "Koble til konto"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Kontonavn (valgfritt)"
+  },
+  "placeholderAccountLabel": {
+    "message": "f.eks. Privat eller Jobb"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API-token"
+  },
+  "showApiTokenAria": {
+    "message": "Vis API-token"
+  },
+  "hideApiTokenAria": {
+    "message": "Skjul API-token"
+  },
+  "accountTokenInstructions": {
+    "message": "Opprett et token i $1 med $2, $3 slått av og bare området $4 avkrysset."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail-innstillinger → Personvern og sikkerhet → API-tokener"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protokoll: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Skrivebeskyttet tilgang"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Maskert e-post"
+  },
+  "verifying": {
+    "message": "Bekrefter…"
+  },
+  "contextMenuConfigure": {
+    "message": "Opprett maskert e-post (Legg til Fastmail-konto…)"
+  },
+  "contextMenuCreate": {
+    "message": "Opprett maskert e-post"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Klikk på Masquerade-ikonet i verktøylinjen for å legge til Fastmail API-tokenet ditt."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Maskert e-post fylt inn"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Maskert e-post fylt inn ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Maskert e-post opprettet"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Maskert e-post opprettet ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Maskert e-post opprettet og fylt inn"
+  },
+  "inlineFillAction": {
+    "message": "Fyll inn"
+  },
+  "inlineCreateNewAction": {
+    "message": "Opprett ny maskert e-post"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Opprett maskert e-post"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Tilbake til eksisterende maskerte e-poster"
+  },
+  "inlineCloseAria": {
+    "message": "Lukk Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Lukk (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Konto"
+  },
+  "fieldPrefixOptional": {
+    "message": "Prefiks (valgfritt)"
+  },
+  "placeholderPrefixShort": {
+    "message": "f.eks. nyhetsbrev"
+  },
+  "inlineCreateAndFill": {
+    "message": "Opprett og fyll inn"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Opprett og fyll inn @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Den valgte kontoen finnes ikke lenger."
+  },
+  "errorAccountNotFound": {
+    "message": "Konto ikke funnet."
+  },
+  "errorActionFailed": {
+    "message": "Handlingen mislyktes."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Kunne ikke opprette maskert e-post."
+  },
+  "errorEnterApiToken": {
+    "message": "Skriv inn et Fastmail API-token."
+  },
+  "errorConnectFastmail": {
+    "message": "Kunne ikke koble til Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Kunne ikke laste Fastmail-kontekst."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Den valgte Fastmail-kontoen ble ikke funnet. Åpne utvidelsen for å sjekke kontoene dine."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Den valgte Fastmail-kontoen ble ikke funnet. Åpne utvidelsen på nytt for å sjekke kontoene dine."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Uventet feil ved oppretting av maskert e-post."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Kunne ikke nå Fastmail-utvidelsen. Prøv igjen eller last inn siden på nytt."
+  },
+  "errorPrefixTooLong": {
+    "message": "Prefikset kan være maksimalt 64 tegn."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Prefikset kan bare inneholde små bokstaver (a-z), tall (0-9) og understreker (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Ugyldig Fastmail API-URL returnert av økten."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API-URL må bruke HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Nekter å sende token til en vert utenfor Fastmail: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Skriv inn et Fastmail API-token."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Kunne ikke nå Fastmail: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Ugyldig eller utløpt API-token. Sjekk tokenet ditt i Fastmail-innstillinger → Personvern og sikkerhet → API-tokener."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail-øktforespørsel mislyktes (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Dette API-tokenet har ikke området «Maskert e-post» aktivert. Opprett et token med tilgang til maskert e-post i Fastmail."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Nettverksfeil ved kontakt med Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Autentisering mislyktes. Fastmail API-tokenet ditt kan ha blitt tilbakekalt."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API-feil (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Uventet JMAP-svar fra Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP-feil: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Tomt JMAP-svar ved henting av maskerte e-poster."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Tomt JMAP-svar ved oppretting av maskert e-post."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Tomt JMAP-svar ved oppdatering av maskert e-post."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Tomt JMAP-svar ved permanent sletting av maskert e-post."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Kunne ikke opprette maskert e-post ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail returnerte ikke den opprettede maskerte e-posten."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Kunne ikke oppdatere maskert e-post ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Kunne ikke slette maskert e-post permanent ($1)."
+  },
+  "unknownError": {
+    "message": "ukjent feil"
+  }
+}

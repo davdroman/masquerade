@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "複数のアカウントにわたって Fastmail マスクメールの作成・検索・管理ができます。"
+  },
+  "commandToggle": {
+    "message": "Masquerade を開く／閉じる"
+  },
+  "loading": {
+    "message": "読み込み中…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "$1 をコピーしました"
+  },
+  "copyAddressAria": {
+    "message": "$1 をコピー"
+  },
+  "filterByAccountAria": {
+    "message": "Fastmail アカウントで絞り込む"
+  },
+  "allAccountsOption": {
+    "message": "すべてのアカウント ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "マスクメールを更新"
+  },
+  "refreshingMaskedEmails": {
+    "message": "マスクメールを更新中"
+  },
+  "switchToFloatingPopup": {
+    "message": "フローティングポップアップに切り替え"
+  },
+  "dockToSidePanel": {
+    "message": "サイドパネルに固定"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "設定とアカウント"
+  },
+  "settings": {
+    "message": "設定"
+  },
+  "dismiss": {
+    "message": "閉じる"
+  },
+  "dismissNotificationAria": {
+    "message": "通知を閉じる"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "copied": {
+    "message": "コピー済み"
+  },
+  "failed": {
+    "message": "失敗"
+  },
+  "retry": {
+    "message": "再試行"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "saving": {
+    "message": "保存中…"
+  },
+  "done": {
+    "message": "完了"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "edit": {
+    "message": "編集"
+  },
+  "rename": {
+    "message": "名前を変更"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "delete": {
+    "message": "削除"
+  },
+  "deleteForever": {
+    "message": "完全に削除"
+  },
+  "deletePermanently": {
+    "message": "完全に削除"
+  },
+  "disable": {
+    "message": "無効化"
+  },
+  "enable": {
+    "message": "有効化"
+  },
+  "restore": {
+    "message": "復元"
+  },
+  "show": {
+    "message": "表示"
+  },
+  "hide": {
+    "message": "非表示"
+  },
+  "statusSidePanelEnabled": {
+    "message": "サイドパネルモードを有効にしました。"
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "フローティングポップアップモードを有効にしました。ツールバーのアイコンをクリックして開きます。"
+  },
+  "createdAndCopiedBanner": {
+    "message": "作成してコピーしました ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "マスクメールを検索"
+  },
+  "searchPlaceholder": {
+    "message": "マスクメールを検索… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ 新規"
+  },
+  "filterByStateAria": {
+    "message": "ステータスで絞り込む"
+  },
+  "filterActiveCount": {
+    "message": "有効 ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "無効 ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "削除済み ($1)"
+  },
+  "filterAllCount": {
+    "message": "すべて ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "$1 のマスクメール"
+  },
+  "createMaskForSiteAria": {
+    "message": "$1 のマスクメールを作成"
+  },
+  "noMaskForSite": {
+    "message": "$1 のマスクメールはまだありません。"
+  },
+  "createForSite": {
+    "message": "$1 用に作成"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "マスクメールを読み込み中"
+  },
+  "showMoreRemaining": {
+    "message": "さらに表示（残り $1 件）"
+  },
+  "emptySearchResults": {
+    "message": "「$1」に一致するマスクメールはありません。"
+  },
+  "emptyMasksAll": {
+    "message": "マスクメールが見つかりません。"
+  },
+  "emptyMasksActive": {
+    "message": "有効なマスクメールが見つかりません。"
+  },
+  "emptyMasksDisabled": {
+    "message": "無効なマスクメールが見つかりません。"
+  },
+  "emptyMasksDeleted": {
+    "message": "削除済みのマスクメールが見つかりません。"
+  },
+  "stateDisabled": {
+    "message": "無効"
+  },
+  "stateDeleted": {
+    "message": "削除済み"
+  },
+  "domainInferredTooltip": {
+    "message": "説明から推測されたドメイン"
+  },
+  "domainInferredLabel": {
+    "message": "$1（説明から推測）"
+  },
+  "maskedEmailFallback": {
+    "message": "マスクメール"
+  },
+  "copiedToClipboard": {
+    "message": "クリップボードにコピーしました"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "クリックしてマスクメールをコピー"
+  },
+  "fieldForDomain": {
+    "message": "対象ドメイン"
+  },
+  "fieldDescription": {
+    "message": "説明"
+  },
+  "placeholderEditDescription": {
+    "message": "このアドレスの用途は？"
+  },
+  "confirmDestroyMask": {
+    "message": "この未使用のアドレスを完全に削除しますか？"
+  },
+  "confirmDeleteMask": {
+    "message": "削除済みにしますか？受信メールはバウンスされます。"
+  },
+  "lastMailDate": {
+    "message": "最終受信 $1"
+  },
+  "createdDate": {
+    "message": "作成日 $1"
+  },
+  "editItemAria": {
+    "message": "$1 を編集"
+  },
+  "disableItemAria": {
+    "message": "$1 を無効化"
+  },
+  "enableItemAria": {
+    "message": "$1 を有効化"
+  },
+  "restoreItemAria": {
+    "message": "$1 を復元"
+  },
+  "deleteItemAria": {
+    "message": "$1 を削除"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "$1 を完全に削除"
+  },
+  "newMaskedEmailTitle": {
+    "message": "新規マスクメール"
+  },
+  "fieldAccountAndDomain": {
+    "message": "アカウントとマスクドメイン"
+  },
+  "fieldForDomainOptional": {
+    "message": "対象ドメイン（任意）"
+  },
+  "fieldDescriptionOptional": {
+    "message": "説明（任意）"
+  },
+  "placeholderDescription": {
+    "message": "例: ニュースレター、ショッピング用"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "カスタムプレフィックス（任意）"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _（空欄でランダム生成）"
+  },
+  "prefixPreview": {
+    "message": "プレビュー: $1"
+  },
+  "creating": {
+    "message": "作成中…"
+  },
+  "createAndCopy": {
+    "message": "作成してコピー"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "設定とアカウント"
+  },
+  "settingAppearanceTitle": {
+    "message": "外観"
+  },
+  "settingAppearanceDesc": {
+    "message": "システムテーマに合わせるか、ライト／ダークに固定します。"
+  },
+  "settingAppearanceAria": {
+    "message": "外観テーマ"
+  },
+  "themeAuto": {
+    "message": "自動"
+  },
+  "themeLight": {
+    "message": "ライト"
+  },
+  "themeDark": {
+    "message": "ダーク"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "表示スタイル"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "固定サイドパネルまたはフローティングポップアップで開きます。"
+  },
+  "settingDisplayStyleAria": {
+    "message": "拡張機能の表示スタイル"
+  },
+  "displayModeSidePanel": {
+    "message": "サイドパネル"
+  },
+  "displayModeFloating": {
+    "message": "フローティング"
+  },
+  "settingShortcutTitle": {
+    "message": "キーボードショートカット"
+  },
+  "settingShortcutDesc": {
+    "message": "拡張機能を開閉するショートカットを割り当てます。"
+  },
+  "editShortcutAria": {
+    "message": "キーボードショートカットを編集 ($1)"
+  },
+  "setShortcut": {
+    "message": "ショートカットを設定"
+  },
+  "settingInlineHelperTitle": {
+    "message": "メール入力欄ヘルパー"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Web ページのメール入力欄の下に、マスクメールの作成・入力ガイドを表示します。オンにするとサイトへのアクセス権限を求めます。"
+  },
+  "siteAccessNotGranted": {
+    "message": "サイトへのアクセスが許可されませんでした。"
+  },
+  "settingInlineExistingTitle": {
+    "message": "既存のアドレスを表示"
+  },
+  "settingInlineExistingDesc": {
+    "message": "そのサイト用に作成済みのマスクメールも表示し、ワンクリックで入力できるようにします。"
+  },
+  "settingSiteIconsTitle": {
+    "message": "DuckDuckGo 経由のサイトアイコン"
+  },
+  "settingSiteIconsDesc": {
+    "message": "未訪問のサイトでも文字バッジの代わりに実際のロゴを表示します。オンにすると、リスト内のサイトドメインが DuckDuckGo に送信されます。"
+  },
+  "privacySecurityTitle": {
+    "message": "プライバシーとセキュリティ"
+  },
+  "privacyTokenNote": {
+    "message": "API トークンはこのデバイス内にのみ保存され、クラウドへの同期や Fastmail 公式サーバー以外への送信は一切行われません。マスクメール権限のみの場合、この拡張機能がメールの閲覧や送信を行うことはできません。"
+  },
+  "privacyOpenSource": {
+    "message": "この拡張機能はオープンソースです。$1 ですべてのコードを確認できます。"
+  },
+  "connectFastmailHeading": {
+    "message": "Fastmail アカウントを連携"
+  },
+  "connectFastmailButton": {
+    "message": "Fastmail を連携"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "表示とプライバシーの設定"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail アカウント ($1)"
+  },
+  "reorderHint": {
+    "message": "ドラッグまたは矢印で並び替え"
+  },
+  "accountNameAria": {
+    "message": "$1 のアカウント名"
+  },
+  "dragToReorder": {
+    "message": "ドラッグして並び替え"
+  },
+  "moveUp": {
+    "message": "上に移動"
+  },
+  "moveDown": {
+    "message": "下に移動"
+  },
+  "moveAccountUpAria": {
+    "message": "$1 を上に移動"
+  },
+  "moveAccountDownAria": {
+    "message": "$1 を下に移動"
+  },
+  "confirmRemoveAccount": {
+    "message": "このアカウントを拡張機能から削除しますか？"
+  },
+  "addAnotherAccountHeading": {
+    "message": "別のアカウントを追加"
+  },
+  "addAccountButton": {
+    "message": "アカウントを追加"
+  },
+  "connectAccountButton": {
+    "message": "アカウントを連携"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "アカウントラベル（任意）"
+  },
+  "placeholderAccountLabel": {
+    "message": "例: 個人用、仕事用"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API トークン"
+  },
+  "showApiTokenAria": {
+    "message": "API トークンを表示"
+  },
+  "hideApiTokenAria": {
+    "message": "API トークンを非表示"
+  },
+  "accountTokenInstructions": {
+    "message": "$1 で、$2 を選択し、$3 をオフにして、$4 スコープのみにチェックを入れてトークンを作成してください。"
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail 設定 → プライバシーとセキュリティ → API トークン"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "プロトコル: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "読み取り専用アクセス"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "マスクメール"
+  },
+  "verifying": {
+    "message": "確認中…"
+  },
+  "contextMenuConfigure": {
+    "message": "マスクメールを作成（Fastmail アカウントを追加…）"
+  },
+  "contextMenuCreate": {
+    "message": "マスクメールを作成"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "ツールバーの Masquerade アイコンをクリックして Fastmail API トークンを追加してください。"
+  },
+  "toastMaskedEmailFilled": {
+    "message": "マスクメールを入力しました"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "マスクメールを入力しました ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "マスクメールを作成しました"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "マスクメールを作成しました ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "マスクメールを作成して入力しました"
+  },
+  "inlineFillAction": {
+    "message": "入力"
+  },
+  "inlineCreateNewAction": {
+    "message": "新しいマスクメールを作成"
+  },
+  "inlineCreatePillLabel": {
+    "message": "マスクメールを作成"
+  },
+  "inlineBackToExistingAria": {
+    "message": "既存のマスクメールに戻る"
+  },
+  "inlineCloseAria": {
+    "message": "Masquerade を閉じる"
+  },
+  "inlineCloseTooltip": {
+    "message": "閉じる (Esc)"
+  },
+  "fieldAccount": {
+    "message": "アカウント"
+  },
+  "fieldPrefixOptional": {
+    "message": "プレフィックス（任意）"
+  },
+  "placeholderPrefixShort": {
+    "message": "例: newsletter"
+  },
+  "inlineCreateAndFill": {
+    "message": "作成して入力"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "@$1 を作成して入力"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "選択されたアカウントは既に存在しません。"
+  },
+  "errorAccountNotFound": {
+    "message": "アカウントが見つかりません。"
+  },
+  "errorActionFailed": {
+    "message": "操作に失敗しました。"
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "マスクメールの作成に失敗しました。"
+  },
+  "errorEnterApiToken": {
+    "message": "Fastmail API トークンを入力してください。"
+  },
+  "errorConnectFastmail": {
+    "message": "Fastmail に接続できませんでした。"
+  },
+  "errorLoadFastmailContext": {
+    "message": "Fastmail のコンテキストを読み込めませんでした。"
+  },
+  "errorInlineAccountNotFound": {
+    "message": "選択された Fastmail アカウントが見つかりませんでした。拡張機能を開いてアカウントを確認してください。"
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "選択された Fastmail アカウントが見つかりませんでした。拡張機能を開き直してアカウントを確認してください。"
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "マスクメールの作成中に予期しないエラーが発生しました。"
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Fastmail 拡張機能に接続できませんでした。もう一度試すか、ページを再読み込みしてください。"
+  },
+  "errorPrefixTooLong": {
+    "message": "プレフィックスは 64 文字以内にしてください。"
+  },
+  "errorPrefixInvalidChars": {
+    "message": "プレフィックスには小文字の英字 (a-z)、数字 (0-9)、アンダースコア (_) のみ使用できます。"
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "セッションから無効な Fastmail API URL が返されました。"
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API URL には HTTPS を使用する必要があります。"
+  },
+  "errorNonFastmailHost": {
+    "message": "Fastmail 以外のホストへのトークン送信を拒否しました: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Fastmail API トークンを入力してください。"
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Fastmail に接続できませんでした: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "API トークンが無効または期限切れです。Fastmail 設定 → プライバシーとセキュリティ → API トークン で確認してください。"
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail セッションのリクエストに失敗しました (HTTP $1)。"
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "この API トークンには「マスクメール」スコープが有効になっていません。Fastmail でマスクメールへのアクセス権を持つトークンを作成してください。"
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Fastmail への接続中にネットワークエラーが発生しました: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "認証に失敗しました。Fastmail API トークンが無効化されている可能性があります。"
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API エラー (HTTP $1)。"
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Fastmail から予期しない JMAP レスポンスが返されました。"
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP エラー: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "マスクメール一覧の取得時に空の JMAP レスポンスが返されました。"
+  },
+  "errorEmptyJmapCreate": {
+    "message": "マスクメールの作成時に空の JMAP レスポンスが返されました。"
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "マスクメールの更新時に空の JMAP レスポンスが返されました。"
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "マスクメールの完全削除時に空の JMAP レスポンスが返されました。"
+  },
+  "errorCreateMaskJmap": {
+    "message": "マスクメールを作成できませんでした ($1)。"
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail から作成されたマスクメールが返されませんでした。"
+  },
+  "errorUpdateMaskJmap": {
+    "message": "マスクメールを更新できませんでした ($1)。"
+  },
+  "errorDestroyMaskJmap": {
+    "message": "マスクメールを完全に削除できませんでした ($1)。"
+  },
+  "unknownError": {
+    "message": "不明なエラー"
+  }
+}

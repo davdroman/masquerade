@@ -1,3 +1,4 @@
+import { t } from "../lib/i18n";
 import type { FastmailAccount } from "../lib/types";
 
 export const MENU_ROOT_ID = "fme:root";
@@ -29,7 +30,7 @@ export function buildContextMenuEntries(accounts: FastmailAccount[]): ContextMen
     return [
       {
         id: MENU_CONFIGURE_ID,
-        title: "Create Masked Email (Add Fastmail account…)",
+        title: t("contextMenuConfigure"),
         contexts: ["editable"],
       },
     ];
@@ -40,7 +41,7 @@ export function buildContextMenuEntries(accounts: FastmailAccount[]): ContextMen
     return [
       {
         id: `${MENU_CREATE_PREFIX}${onlyAccount.id}`,
-        title: "Create Masked Email",
+        title: t("contextMenuCreate"),
         contexts: ["editable"],
       },
     ];
@@ -49,7 +50,7 @@ export function buildContextMenuEntries(accounts: FastmailAccount[]): ContextMen
   return [
     {
       id: MENU_ROOT_ID,
-      title: "Create Masked Email",
+      title: t("contextMenuCreate"),
       contexts: ["editable"],
     },
     ...accounts.map((account) => ({

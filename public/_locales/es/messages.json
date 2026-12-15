@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Crea, busca y gestiona correos enmascarados de Fastmail en varias cuentas."
+  },
+  "commandToggle": {
+    "message": "Abrir o cerrar Masquerade"
+  },
+  "loading": {
+    "message": "Cargando…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "$1 copiado"
+  },
+  "copyAddressAria": {
+    "message": "Copiar $1"
+  },
+  "filterByAccountAria": {
+    "message": "Filtrar por cuenta de Fastmail"
+  },
+  "allAccountsOption": {
+    "message": "Todas las cuentas ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Actualizar correos enmascarados"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Actualizando correos enmascarados"
+  },
+  "switchToFloatingPopup": {
+    "message": "Cambiar a ventana emergente"
+  },
+  "dockToSidePanel": {
+    "message": "Acoplar al panel lateral"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Ajustes y cuentas"
+  },
+  "settings": {
+    "message": "Ajustes"
+  },
+  "dismiss": {
+    "message": "Cerrar"
+  },
+  "dismissNotificationAria": {
+    "message": "Cerrar notificación"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "failed": {
+    "message": "Error"
+  },
+  "retry": {
+    "message": "Reintentar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "saving": {
+    "message": "Guardando…"
+  },
+  "done": {
+    "message": "Listo"
+  },
+  "back": {
+    "message": "Volver"
+  },
+  "edit": {
+    "message": "Editar"
+  },
+  "rename": {
+    "message": "Renombrar"
+  },
+  "remove": {
+    "message": "Quitar"
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "deleteForever": {
+    "message": "Eliminar para siempre"
+  },
+  "deletePermanently": {
+    "message": "Eliminar permanentemente"
+  },
+  "disable": {
+    "message": "Desactivar"
+  },
+  "enable": {
+    "message": "Activar"
+  },
+  "restore": {
+    "message": "Restaurar"
+  },
+  "show": {
+    "message": "Mostrar"
+  },
+  "hide": {
+    "message": "Ocultar"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Modo de panel lateral activado."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Modo emergente activado: haz clic en el icono de la barra para abrirlo."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Creado y copiado ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Buscar correos enmascarados"
+  },
+  "searchPlaceholder": {
+    "message": "Buscar correo enmascarado… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Nuevo"
+  },
+  "filterByStateAria": {
+    "message": "Filtrar por estado"
+  },
+  "filterActiveCount": {
+    "message": "Activos ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Desactivados ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Eliminados ($1)"
+  },
+  "filterAllCount": {
+    "message": "Todos ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Correos enmascarados para $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Crear correo enmascarado para $1"
+  },
+  "noMaskForSite": {
+    "message": "Aún no hay ningún correo enmascarado para $1."
+  },
+  "createForSite": {
+    "message": "Crear para $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Cargando correos enmascarados"
+  },
+  "showMoreRemaining": {
+    "message": "Mostrar más ($1 restantes)"
+  },
+  "emptySearchResults": {
+    "message": "No hay correos enmascarados que coincidan con \"$1\"."
+  },
+  "emptyMasksAll": {
+    "message": "No se encontraron correos enmascarados."
+  },
+  "emptyMasksActive": {
+    "message": "No se encontraron correos enmascarados activos."
+  },
+  "emptyMasksDisabled": {
+    "message": "No se encontraron correos enmascarados desactivados."
+  },
+  "emptyMasksDeleted": {
+    "message": "No se encontraron correos enmascarados eliminados."
+  },
+  "stateDisabled": {
+    "message": "Desactivado"
+  },
+  "stateDeleted": {
+    "message": "Eliminado"
+  },
+  "domainInferredTooltip": {
+    "message": "Dominio deducido de la descripción"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (deducido de la descripción)"
+  },
+  "maskedEmailFallback": {
+    "message": "Correo enmascarado"
+  },
+  "copiedToClipboard": {
+    "message": "Copiado al portapapeles"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Haz clic para copiar el correo enmascarado"
+  },
+  "fieldForDomain": {
+    "message": "Para el dominio"
+  },
+  "fieldDescription": {
+    "message": "Descripción"
+  },
+  "placeholderEditDescription": {
+    "message": "¿Para qué sirve esta dirección?"
+  },
+  "confirmDestroyMask": {
+    "message": "¿Eliminar permanentemente esta dirección sin usar?"
+  },
+  "confirmDeleteMask": {
+    "message": "¿Marcar como eliminado? Los correos entrantes serán rechazados."
+  },
+  "lastMailDate": {
+    "message": "Último correo $1"
+  },
+  "createdDate": {
+    "message": "Creado $1"
+  },
+  "editItemAria": {
+    "message": "Editar $1"
+  },
+  "disableItemAria": {
+    "message": "Desactivar $1"
+  },
+  "enableItemAria": {
+    "message": "Activar $1"
+  },
+  "restoreItemAria": {
+    "message": "Restaurar $1"
+  },
+  "deleteItemAria": {
+    "message": "Eliminar $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Eliminar $1 permanentemente"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Nuevo correo enmascarado"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Cuenta y dominio enmascarado"
+  },
+  "fieldForDomainOptional": {
+    "message": "Para el dominio (opcional)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Descripción (opcional)"
+  },
+  "placeholderDescription": {
+    "message": "p. ej., Boletín, tienda online"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Prefijo personalizado (opcional)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (vacío para aleatorio)"
+  },
+  "prefixPreview": {
+    "message": "Vista previa: $1"
+  },
+  "creating": {
+    "message": "Creando…"
+  },
+  "createAndCopy": {
+    "message": "Crear y copiar"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Ajustes y cuentas"
+  },
+  "settingAppearanceTitle": {
+    "message": "Apariencia"
+  },
+  "settingAppearanceDesc": {
+    "message": "Usa el tema del sistema o fija el modo Claro u Oscuro."
+  },
+  "settingAppearanceAria": {
+    "message": "Tema de apariencia"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeDark": {
+    "message": "Oscuro"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Estilo de vista"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Ábrela como panel lateral acoplado o ventana emergente."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Estilo de vista de la extensión"
+  },
+  "displayModeSidePanel": {
+    "message": "Panel lateral"
+  },
+  "displayModeFloating": {
+    "message": "Flotante"
+  },
+  "settingShortcutTitle": {
+    "message": "Atajo de teclado"
+  },
+  "settingShortcutDesc": {
+    "message": "Asigna un atajo para abrir y cerrar la extensión."
+  },
+  "editShortcutAria": {
+    "message": "Editar atajo de teclado ($1)"
+  },
+  "setShortcut": {
+    "message": "Definir atajo"
+  },
+  "settingInlineHelperTitle": {
+    "message": "Asistente en campos de correo"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Muestra una sugerencia bajo los campos de correo en páginas web para crear o rellenar un correo enmascarado. Solicita acceso a los sitios al activarlo."
+  },
+  "siteAccessNotGranted": {
+    "message": "No se concedió acceso a los sitios."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Incluir direcciones existentes"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Muestra también los correos enmascarados que ya tienes para ese sitio web para rellenarlos con un clic."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Iconos de sitios con DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Busca logotipos reales de sitios que aún no has visitado en lugar de mostrar iniciales. Al activar esto se envían los dominios de tu lista a DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Privacidad y seguridad"
+  },
+  "privacyTokenNote": {
+    "message": "Tu token de API permanece en este dispositivo: nunca se sincroniza en la nube ni se envía a ningún lugar salvo a los servidores oficiales de Fastmail. Con solo el permiso de Correo enmascarado, esta extensión no puede leer ni enviar tus correos."
+  },
+  "privacyOpenSource": {
+    "message": "Esta extensión es de código abierto, así que puedes revisar cada línea de código en $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Conecta tu cuenta de Fastmail"
+  },
+  "connectFastmailButton": {
+    "message": "Conectar Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Preferencias de vista y privacidad"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Cuentas de Fastmail ($1)"
+  },
+  "reorderHint": {
+    "message": "Arrastra o usa las flechas para reordenar"
+  },
+  "accountNameAria": {
+    "message": "Nombre de cuenta para $1"
+  },
+  "dragToReorder": {
+    "message": "Arrastra para reordenar"
+  },
+  "moveUp": {
+    "message": "Subir"
+  },
+  "moveDown": {
+    "message": "Bajar"
+  },
+  "moveAccountUpAria": {
+    "message": "Subir $1"
+  },
+  "moveAccountDownAria": {
+    "message": "Bajar $1"
+  },
+  "confirmRemoveAccount": {
+    "message": "¿Quitar esta cuenta de la extensión?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Añadir otra cuenta"
+  },
+  "addAccountButton": {
+    "message": "Añadir cuenta"
+  },
+  "connectAccountButton": {
+    "message": "Conectar cuenta"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Etiqueta de la cuenta (opcional)"
+  },
+  "placeholderAccountLabel": {
+    "message": "p. ej., Personal o Trabajo"
+  },
+  "fieldApiToken": {
+    "message": "Token de API de Fastmail"
+  },
+  "showApiTokenAria": {
+    "message": "Mostrar token de API"
+  },
+  "hideApiTokenAria": {
+    "message": "Ocultar token de API"
+  },
+  "accountTokenInstructions": {
+    "message": "En $1, crea un token con $2, $3 desactivado y solo el permiso $4 marcado."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Configuración de Fastmail → Privacidad y seguridad → Tokens de API"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protocolo: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Acceso de solo lectura"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Correo enmascarado"
+  },
+  "verifying": {
+    "message": "Verificando…"
+  },
+  "contextMenuConfigure": {
+    "message": "Crear correo enmascarado (Añadir cuenta de Fastmail…)"
+  },
+  "contextMenuCreate": {
+    "message": "Crear correo enmascarado"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Haz clic en el icono de Masquerade en la barra para añadir tu token de API de Fastmail."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Correo enmascarado rellenado"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Correo enmascarado rellenado ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Correo enmascarado creado"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Correo enmascarado creado ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Correo enmascarado creado y rellenado"
+  },
+  "inlineFillAction": {
+    "message": "Rellenar"
+  },
+  "inlineCreateNewAction": {
+    "message": "Crear nuevo correo enmascarado"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Crear correo enmascarado"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Volver a los correos enmascarados existentes"
+  },
+  "inlineCloseAria": {
+    "message": "Cerrar Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Cerrar (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Cuenta"
+  },
+  "fieldPrefixOptional": {
+    "message": "Prefijo (opcional)"
+  },
+  "placeholderPrefixShort": {
+    "message": "p. ej., boletin"
+  },
+  "inlineCreateAndFill": {
+    "message": "Crear y rellenar"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Crear y rellenar @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "La cuenta seleccionada ya no existe."
+  },
+  "errorAccountNotFound": {
+    "message": "No se encontró la cuenta."
+  },
+  "errorActionFailed": {
+    "message": "Error al realizar la acción."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "No se pudo crear el correo enmascarado."
+  },
+  "errorEnterApiToken": {
+    "message": "Introduce un token de API de Fastmail."
+  },
+  "errorConnectFastmail": {
+    "message": "No se pudo conectar con Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "No se pudo cargar el contexto de Fastmail."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "No se encontró la cuenta de Fastmail seleccionada. Abre la extensión para revisar tus cuentas."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "No se encontró la cuenta de Fastmail seleccionada. Vuelve a abrir la extensión para revisar tus cuentas."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Error inesperado al crear el correo enmascarado."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "No se pudo conectar con la extensión de Fastmail. Inténtalo de nuevo o recarga la página."
+  },
+  "errorPrefixTooLong": {
+    "message": "El prefijo debe tener 64 caracteres o menos."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "El prefijo solo puede contener letras minúsculas (a-z), números (0-9) y guiones bajos (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "La sesión devolvió una URL de API de Fastmail no válida."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "La URL de la API de Fastmail debe usar HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Se rechazó el envío del token a un servidor que no es de Fastmail: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Introduce un token de API de Fastmail."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "No se pudo conectar con Fastmail: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Token de API no válido o caducado. Compruébalo en Configuración de Fastmail → Privacidad y seguridad → Tokens de API."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Error en la solicitud de sesión de Fastmail (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Este token de API no tiene activado el permiso \"Correo enmascarado\". Crea un token con acceso a Correo enmascarado en Fastmail."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Error de red al contactar con Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Error de autenticación. Es posible que tu token de API de Fastmail haya sido revocado."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Error de la API de Fastmail (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Respuesta JMAP inesperada de Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Error JMAP de Fastmail: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Respuesta JMAP vacía al listar los correos enmascarados."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Respuesta JMAP vacía al crear el correo enmascarado."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Respuesta JMAP vacía al actualizar el correo enmascarado."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Respuesta JMAP vacía al eliminar permanentemente el correo enmascarado."
+  },
+  "errorCreateMaskJmap": {
+    "message": "No se pudo crear el correo enmascarado ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail no devolvió el correo enmascarado creado."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "No se pudo actualizar el correo enmascarado ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "No se pudo eliminar permanentemente el correo enmascarado ($1)."
+  },
+  "unknownError": {
+    "message": "error desconocido"
+  }
+}

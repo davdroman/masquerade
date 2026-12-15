@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Skapa, sök bland och hantera maskerade e-postadresser från Fastmail över flera konton."
+  },
+  "commandToggle": {
+    "message": "Öppna eller stäng Masquerade"
+  },
+  "loading": {
+    "message": "Laddar…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Kopierade $1"
+  },
+  "copyAddressAria": {
+    "message": "Kopiera $1"
+  },
+  "filterByAccountAria": {
+    "message": "Filtrera efter Fastmail-konto"
+  },
+  "allAccountsOption": {
+    "message": "Alla konton ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Uppdatera maskerade e-postadresser"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Uppdaterar maskerade e-postadresser"
+  },
+  "switchToFloatingPopup": {
+    "message": "Byt till flytande popup"
+  },
+  "dockToSidePanel": {
+    "message": "Fäst i sidopanelen"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Inställningar och konton"
+  },
+  "settings": {
+    "message": "Inställningar"
+  },
+  "dismiss": {
+    "message": "Stäng"
+  },
+  "dismissNotificationAria": {
+    "message": "Stäng avisering"
+  },
+  "copy": {
+    "message": "Kopiera"
+  },
+  "copied": {
+    "message": "Kopierad"
+  },
+  "failed": {
+    "message": "Fel"
+  },
+  "retry": {
+    "message": "Försök igen"
+  },
+  "cancel": {
+    "message": "Avbryt"
+  },
+  "save": {
+    "message": "Spara"
+  },
+  "saving": {
+    "message": "Sparar…"
+  },
+  "done": {
+    "message": "Klar"
+  },
+  "back": {
+    "message": "Tillbaka"
+  },
+  "edit": {
+    "message": "Redigera"
+  },
+  "rename": {
+    "message": "Byt namn"
+  },
+  "remove": {
+    "message": "Ta bort"
+  },
+  "delete": {
+    "message": "Radera"
+  },
+  "deleteForever": {
+    "message": "Radera permanent"
+  },
+  "deletePermanently": {
+    "message": "Radera permanent"
+  },
+  "disable": {
+    "message": "Inaktivera"
+  },
+  "enable": {
+    "message": "Aktivera"
+  },
+  "restore": {
+    "message": "Återställ"
+  },
+  "show": {
+    "message": "Visa"
+  },
+  "hide": {
+    "message": "Dölj"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Sidopanelsläge aktiverat."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Flytande popup-läge aktiverat — klicka på verktygsfältsikonen för att öppna som popup."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Skapad och kopierad ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Sök maskerade e-postadresser"
+  },
+  "searchPlaceholder": {
+    "message": "Sök maskerad e-post… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Ny"
+  },
+  "filterByStateAria": {
+    "message": "Filtrera efter status"
+  },
+  "filterActiveCount": {
+    "message": "Aktiva ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Inaktiverade ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Raderade ($1)"
+  },
+  "filterAllCount": {
+    "message": "Alla ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Maskerade e-postadresser för $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Skapa maskerad e-post för $1"
+  },
+  "noMaskForSite": {
+    "message": "Ingen maskerad e-post för $1 ännu."
+  },
+  "createForSite": {
+    "message": "Skapa för $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Laddar maskerade e-postadresser"
+  },
+  "showMoreRemaining": {
+    "message": "Visa fler ($1 kvar)"
+  },
+  "emptySearchResults": {
+    "message": "Inga maskerade e-postadresser matchar \"$1\"."
+  },
+  "emptyMasksAll": {
+    "message": "Inga maskerade e-postadresser hittades."
+  },
+  "emptyMasksActive": {
+    "message": "Inga aktiva maskerade e-postadresser hittades."
+  },
+  "emptyMasksDisabled": {
+    "message": "Inga inaktiverade maskerade e-postadresser hittades."
+  },
+  "emptyMasksDeleted": {
+    "message": "Inga raderade maskerade e-postadresser hittades."
+  },
+  "stateDisabled": {
+    "message": "Inaktiverad"
+  },
+  "stateDeleted": {
+    "message": "Raderad"
+  },
+  "domainInferredTooltip": {
+    "message": "Domän härledd från beskrivningen"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (härledd från beskrivningen)"
+  },
+  "maskedEmailFallback": {
+    "message": "Maskerad e-post"
+  },
+  "copiedToClipboard": {
+    "message": "Kopierad till urklipp"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Klicka för att kopiera maskerad e-post"
+  },
+  "fieldForDomain": {
+    "message": "För domän"
+  },
+  "fieldDescription": {
+    "message": "Beskrivning"
+  },
+  "placeholderEditDescription": {
+    "message": "Vad används den här adressen till?"
+  },
+  "confirmDestroyMask": {
+    "message": "Ta bort den här oanvända adressen permanent?"
+  },
+  "confirmDeleteMask": {
+    "message": "Markera som raderad? Inkommande e-post kommer att studsa."
+  },
+  "lastMailDate": {
+    "message": "Senaste mejl $1"
+  },
+  "createdDate": {
+    "message": "Skapad $1"
+  },
+  "editItemAria": {
+    "message": "Redigera $1"
+  },
+  "disableItemAria": {
+    "message": "Inaktivera $1"
+  },
+  "enableItemAria": {
+    "message": "Aktivera $1"
+  },
+  "restoreItemAria": {
+    "message": "Återställ $1"
+  },
+  "deleteItemAria": {
+    "message": "Radera $1"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "Radera $1 permanent"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Ny maskerad e-post"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Konto och maskerad domän"
+  },
+  "fieldForDomainOptional": {
+    "message": "För domän (valfritt)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Beskrivning (valfritt)"
+  },
+  "placeholderDescription": {
+    "message": "t.ex. Nyhetsbrev, webbshop"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Eget prefix (valfritt)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (lämna tomt för slumpmässigt)"
+  },
+  "prefixPreview": {
+    "message": "Förhandsvisning: $1"
+  },
+  "creating": {
+    "message": "Skapar…"
+  },
+  "createAndCopy": {
+    "message": "Skapa och kopiera"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Inställningar och konton"
+  },
+  "settingAppearanceTitle": {
+    "message": "Utseende"
+  },
+  "settingAppearanceDesc": {
+    "message": "Följer ditt systemtema, eller välj Ljust eller Mörkt."
+  },
+  "settingAppearanceAria": {
+    "message": "Färgtema"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Ljust"
+  },
+  "themeDark": {
+    "message": "Mörkt"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Visningsläge"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Öppna som fäst sidopanel eller flytande popup."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Tilläggets visningsläge"
+  },
+  "displayModeSidePanel": {
+    "message": "Sidopanel"
+  },
+  "displayModeFloating": {
+    "message": "Flytande"
+  },
+  "settingShortcutTitle": {
+    "message": "Kortkommando"
+  },
+  "settingShortcutDesc": {
+    "message": "Ange ett kortkommando för att öppna och stänga tillägget."
+  },
+  "editShortcutAria": {
+    "message": "Redigera kortkommando ($1)"
+  },
+  "setShortcut": {
+    "message": "Ange genväg"
+  },
+  "settingInlineHelperTitle": {
+    "message": "E-postfältshjälpare"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Visa ett förslag under e-postfält på webbsidor för att skapa eller fylla i en maskerad e-post. Frågar om webbplatsåtkomst när det slås på."
+  },
+  "siteAccessNotGranted": {
+    "message": "Webbplatsåtkomst beviljades inte."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Inkludera befintliga adresser"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Visa även maskerade e-postadresser som du redan har för webbplatsen så att du kan fylla i dem med ett klick."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Webbplatsikoner via DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Hämta riktiga webbplatslogotyper för sidor du inte har besökt ännu i stället för bokstavsmärken. När detta slås på skickas domänerna i din lista till DuckDuckGo."
+  },
+  "privacySecurityTitle": {
+    "message": "Integritet och säkerhet"
+  },
+  "privacyTokenNote": {
+    "message": "Din API-token stannar på den här enheten — den synkroniseras aldrig till molnet och skickas aldrig någon annanstans än till Fastmails officiella servrar. Med enbart behörigheten Maskerad e-post kan tillägget varken läsa eller skicka din e-post."
+  },
+  "privacyOpenSource": {
+    "message": "Det här tillägget har öppen källkod, så du kan granska varenda rad kod på $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Anslut ditt Fastmail-konto"
+  },
+  "connectFastmailButton": {
+    "message": "Anslut Fastmail"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Visnings- och integritetsval"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail-konton ($1)"
+  },
+  "reorderHint": {
+    "message": "Dra eller använd pilar"
+  },
+  "accountNameAria": {
+    "message": "Kontonamn för $1"
+  },
+  "dragToReorder": {
+    "message": "Dra för att ändra ordning"
+  },
+  "moveUp": {
+    "message": "Flytta upp"
+  },
+  "moveDown": {
+    "message": "Flytta ned"
+  },
+  "moveAccountUpAria": {
+    "message": "Flytta upp $1"
+  },
+  "moveAccountDownAria": {
+    "message": "Flytta ned $1"
+  },
+  "confirmRemoveAccount": {
+    "message": "Ta bort det här kontot från tillägget?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Lägg till ett till konto"
+  },
+  "addAccountButton": {
+    "message": "Lägg till konto"
+  },
+  "connectAccountButton": {
+    "message": "Anslut konto"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Kontonamn (valfritt)"
+  },
+  "placeholderAccountLabel": {
+    "message": "t.ex. Privat eller Arbete"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API-token"
+  },
+  "showApiTokenAria": {
+    "message": "Visa API-token"
+  },
+  "hideApiTokenAria": {
+    "message": "Dölj API-token"
+  },
+  "accountTokenInstructions": {
+    "message": "Skapa en token i $1 med $2, $3 avstängd och endast behörigheten $4 markerad."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail-inställningar → Integritet och säkerhet → API-token"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protokoll: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Skrivskyddad åtkomst"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Maskerad e-post"
+  },
+  "verifying": {
+    "message": "Verifierar…"
+  },
+  "contextMenuConfigure": {
+    "message": "Skapa maskerad e-post (Lägg till Fastmail-konto…)"
+  },
+  "contextMenuCreate": {
+    "message": "Skapa maskerad e-post"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Klicka på Masquerade-ikonen i verktygsfältet för att lägga till din Fastmail API-token."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Maskerad e-post ifylld"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Maskerad e-post ifylld ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Maskerad e-post skapad"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Maskerad e-post skapad ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Maskerad e-post skapad och ifylld"
+  },
+  "inlineFillAction": {
+    "message": "Fyll i"
+  },
+  "inlineCreateNewAction": {
+    "message": "Skapa ny maskerad e-post"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Skapa maskerad e-post"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Tillbaka till befintliga maskerade e-postadresser"
+  },
+  "inlineCloseAria": {
+    "message": "Stäng Masquerade"
+  },
+  "inlineCloseTooltip": {
+    "message": "Stäng (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Konto"
+  },
+  "fieldPrefixOptional": {
+    "message": "Prefix (valfritt)"
+  },
+  "placeholderPrefixShort": {
+    "message": "t.ex. nyhetsbrev"
+  },
+  "inlineCreateAndFill": {
+    "message": "Skapa och fyll i"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Skapa och fyll i @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Det valda kontot finns inte längre."
+  },
+  "errorAccountNotFound": {
+    "message": "Kontot hittades inte."
+  },
+  "errorActionFailed": {
+    "message": "Åtgärden misslyckades."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Kunde inte skapa maskerad e-post."
+  },
+  "errorEnterApiToken": {
+    "message": "Ange en Fastmail API-token."
+  },
+  "errorConnectFastmail": {
+    "message": "Kunde inte ansluta till Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Kunde inte ladda Fastmail-kontext."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Det valda Fastmail-kontot hittades inte. Öppna tillägget för att kontrollera dina konton."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Det valda Fastmail-kontot hittades inte. Öppna tillägget igen för att kontrollera dina konton."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Oväntat fel vid skapande av maskerad e-post."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Kunde inte nå Fastmail-tillägget. Försök igen eller ladda om sidan."
+  },
+  "errorPrefixTooLong": {
+    "message": "Prefixet får vara högst 64 tecken."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Prefixet får bara innehålla små bokstäver (a-z), siffror (0-9) och understreck (_)."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Ogiltig Fastmail API-URL returnerades av sessionen."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API-URL måste använda HTTPS."
+  },
+  "errorNonFastmailHost": {
+    "message": "Vägrar skicka token till en värd utanför Fastmail: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Ange en Fastmail API-token."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Kunde inte nå Fastmail: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Ogiltig eller utgången API-token. Kontrollera din token i Fastmail-inställningar → Integritet och säkerhet → API-token."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail-sessionsbegäran misslyckades (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Den här API-token har inte behörigheten \"Maskerad e-post\" aktiverad. Skapa en token med åtkomst till maskerad e-post i Fastmail."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Nätverksfel vid kontakt med Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Autentiseringen misslyckades. Din Fastmail API-token kan ha återkallats."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API-fel (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Oväntat JMAP-svar från Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP-fel: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Tomt JMAP-svar vid hämtning av maskerade e-postadresser."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Tomt JMAP-svar vid skapande av maskerad e-post."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Tomt JMAP-svar vid uppdatering av maskerad e-post."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Tomt JMAP-svar vid permanent radering av maskerad e-post."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Kunde inte skapa maskerad e-post ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail returnerade inte den skapade maskerade e-postadressen."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Kunde inte uppdatera maskerad e-post ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Kunde inte radera maskerad e-post permanent ($1)."
+  },
+  "unknownError": {
+    "message": "okänt fel"
+  }
+}

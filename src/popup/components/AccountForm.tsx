@@ -1,13 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { fetchFastmailSession } from "../../lib/fastmail";
+import { t } from "../../lib/i18n";
 import type { FastmailAccount } from "../../lib/types";
+import { renderLocalizedSlots } from "./LocalizedMessage";
 
 interface AccountFormProps {
   onAdded: (account: Omit<FastmailAccount, "id" | "addedAt">) => Promise<void>;
   submitLabel?: string;
 }
 
-export function AccountForm({ onAdded, submitLabel = "Connect Account" }: AccountFormProps) {
+export function AccountForm({ onAdded, submitLabel }: AccountFormProps) {
+  const effectiveSubmitLabel = submitLabel ?? t("connectAccountButton");
   const [label, setLabel] = useState("");
   const [apiToken, setApiToken] = useState("");
   const [showToken, setShowToken] = useState(false);
@@ -20,7 +23,7 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
 
     const token = apiToken.trim();
     if (!token) {
-      setError("Enter a Fastmail API token.");
+      setError(t("errorEnterApiToken"));
       return;
     }
 
@@ -37,7 +40,7 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
       setLabel("");
       setApiToken("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not connect to Fastmail.");
+      setError(err instanceof Error ? err.message : t("errorConnectFastmail"));
     } finally {
       setSubmitting(false);
     }
@@ -46,12 +49,12 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
   return (
     <form className="form" onSubmit={handleSubmit}>
       <div className="field">
-        <label htmlFor="fme-account-label">Account Label (optional)</label>
+        <label htmlFor="fme-account-label">{t("fieldAccountLabelOptional")}</label>
         <input
           id="fme-account-label"
           className="input"
           type="text"
-          placeholder="e.g. Personal or Work"
+          placeholder={t("placeholderAccountLabel")}
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           disabled={submitting}
@@ -59,7 +62,7 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
       </div>
 
       <div className="field">
-        <label htmlFor="fme-api-token">Fastmail API Token</label>
+        <label htmlFor="fme-api-token">{t("fieldApiToken")}</label>
         <div className="input-row">
           <input
             id="fme-api-token"
@@ -76,25 +79,27 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
             type="button"
             className="btn-secondary"
             aria-pressed={showToken}
-            aria-label={showToken ? "Hide API token" : "Show API token"}
+            aria-label={showToken ? t("hideApiTokenAria") : t("showApiTokenAria")}
             onClick={() => setShowToken((v) => !v)}
             disabled={submitting}
           >
-            {showToken ? "Hide" : "Show"}
+            {showToken ? t("hide") : t("show")}
           </button>
         </div>
         <span className="field-hint">
-          In{" "}
-          <a
-            className="inline-link"
-            href="https://app.fastmail.com/settings/security/tokens"
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            Fastmail Settings → Privacy &amp; Security → API tokens
-          </a>
-          , create a token with <strong>Protocol: JMAP</strong>, <strong>Read-only access</strong>{" "}
-          off, and only the <strong>Masked Email</strong> scope checked.
+          {renderLocalizedSlots("accountTokenInstructions", [
+            <a
+              className="inline-link"
+              href="https://app.fastmail.com/settings/security/tokens"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {t("accountTokenSettingsLink")}
+            </a>,
+            <strong>{t("accountTokenProtocolJmap")}</strong>,
+            <strong>{t("accountTokenReadOnlyAccess")}</strong>,
+            <strong>{t("accountTokenMaskedEmailScope")}</strong>,
+          ])}
         </span>
       </div>
 
@@ -106,7 +111,7 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
 
       <div className="form-actions">
         <button type="submit" className="btn-primary" disabled={submitting || !apiToken.trim()}>
-          {submitting ? "Verifying…" : submitLabel}
+          {submitting ? t("verifying") : effectiveSubmitLabel}
         </button>
       </div>
     </form>

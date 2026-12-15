@@ -1,4 +1,5 @@
 import { validateEmailPrefix } from "./domain";
+import { t } from "./i18n";
 import type {
   CreateMaskedEmailInput,
   FastmailAccount,
@@ -56,16 +57,16 @@ export function assertValidFastmailUrl(url: string): string {
   try {
     parsed = new URL(url);
   } catch {
-    throw new FastmailApiError("Invalid Fastmail API URL returned by session.");
+    throw new FastmailApiError(t("errorInvalidFastmailApiUrl"));
   }
 
   if (parsed.protocol !== "https:") {
-    throw new FastmailApiError("Fastmail API URL must use HTTPS.");
+    throw new FastmailApiError(t("errorFastmailApiUrlHttps"));
   }
 
   const host = parsed.hostname.toLowerCase();
   if (host !== "fastmail.com" && !host.endsWith(".fastmail.com")) {
-    throw new FastmailApiError(`Refusing to send token to non-Fastmail host: ${host}`);
+    throw new FastmailApiError(t("errorNonFastmailHost", [host]));
   }
 
   return parsed.toString();
@@ -108,7 +109,7 @@ export async function fetchFastmailSession(
 ): Promise<FastmailSessionInfo> {
   const token = apiToken.trim();
   if (!token) {
-    throw new FastmailApiError("Please enter a Fastmail API token.");
+    throw new FastmailApiError(t("errorEnterFastmailApiToken"));
   }
 
   let response: Response;
@@ -119,19 +120,19 @@ export async function fetchFastmailSession(
     });
   } catch (error) {
     throw new FastmailApiError(
-      `Could not reach Fastmail: ${error instanceof Error ? error.message : String(error)}`,
+      t("errorCouldNotReachFastmail", [error instanceof Error ? error.message : String(error)]),
     );
   }
 
   if (response.status === 401 || response.status === 403) {
-    throw new FastmailApiError(
-      "Invalid or expired API token. Check your token in Fastmail Settings → Privacy & Security → API tokens.",
-      { status: response.status, code: "unauthorized" },
-    );
+    throw new FastmailApiError(t("errorInvalidOrExpiredToken"), {
+      status: response.status,
+      code: "unauthorized",
+    });
   }
 
   if (!response.ok) {
-    throw new FastmailApiError(`Fastmail session request failed (HTTP ${response.status}).`, {
+    throw new FastmailApiError(t("errorSessionRequestFailed", [String(response.status)]), {
       status: response.status,
     });
   }
@@ -141,10 +142,7 @@ export async function fetchFastmailSession(
   const jmapAccountId = data.primaryAccounts?.[MASKED_EMAIL_CAPABILITY];
 
   if (!jmapAccountId) {
-    throw new FastmailApiError(
-      'This API token does not have the "Masked Email" scope enabled. Create a token with Masked Email access in Fastmail.',
-      { code: "missing_scope" },
-    );
+    throw new FastmailApiError(t("errorMissingMaskedEmailScope"), { code: "missing_scope" });
   }
 
   const accountEntry = data.accounts?.[jmapAccountId];
@@ -178,26 +176,26 @@ async function executeJmapCall(
     });
   } catch (error) {
     throw new FastmailApiError(
-      `Network error contacting Fastmail: ${error instanceof Error ? error.message : String(error)}`,
+      t("errorNetworkContactingFastmail", [error instanceof Error ? error.message : String(error)]),
     );
   }
 
   if (response.status === 401 || response.status === 403) {
-    throw new FastmailApiError(
-      "Authentication failed. Your Fastmail API token may have been revoked.",
-      { status: response.status, code: "unauthorized" },
-    );
+    throw new FastmailApiError(t("errorAuthenticationFailed"), {
+      status: response.status,
+      code: "unauthorized",
+    });
   }
 
   if (!response.ok) {
-    throw new FastmailApiError(`Fastmail API error (HTTP ${response.status}).`, {
+    throw new FastmailApiError(t("errorFastmailApiHttp", [String(response.status)]), {
       status: response.status,
     });
   }
 
   const payload = (await response.json()) as JmapMethodResponse;
   if (!Array.isArray(payload.methodResponses)) {
-    throw new FastmailApiError("Unexpected JMAP response from Fastmail.");
+    throw new FastmailApiError(t("errorUnexpectedJmapResponse"));
   }
 
   return payload.methodResponses;
@@ -208,7 +206,7 @@ function extractJmapError(response: [string, Record<string, unknown>, string]): 
   if (name === "error") {
     const type = typeof args.type === "string" ? args.type : "unknown";
     const description =
-      typeof args.description === "string" ? args.description : `Fastmail JMAP error: ${type}`;
+      typeof args.description === "string" ? args.description : t("errorFastmailJmap", [type]);
     return new FastmailApiError(description, { code: type });
   }
   return null;
@@ -238,7 +236,7 @@ export async function listMaskedEmails(
 
   const first = responses[0];
   if (!first) {
-    throw new FastmailApiError("Empty JMAP response while listing masked emails.");
+    throw new FastmailApiError(t("errorEmptyJmapList"));
   }
 
   const jmapError = extractJmapError(first);
@@ -296,7 +294,7 @@ export async function createMaskedEmail(
 
   const first = responses[0];
   if (!first) {
-    throw new FastmailApiError("Empty JMAP response while creating masked email.");
+    throw new FastmailApiError(t("errorEmptyJmapCreate"));
   }
 
   const jmapError = extractJmapError(first);
@@ -307,7 +305,7 @@ export async function createMaskedEmail(
   const failure = notCreated?.[clientId];
   if (failure) {
     throw new FastmailApiError(
-      failure.description || `Could not create masked email (${failure.type ?? "unknown error"}).`,
+      failure.description || t("errorCreateMaskJmap", [failure.type ?? t("unknownError")]),
       { code: failure.type },
     );
   }
@@ -315,7 +313,7 @@ export async function createMaskedEmail(
   const createdMap = args.created as Record<string, Record<string, unknown>> | undefined;
   const created = createdMap?.[clientId];
   if (!created) {
-    throw new FastmailApiError("Fastmail did not return the created masked email.");
+    throw new FastmailApiError(t("errorFastmailNoCreatedMask"));
   }
 
   // Fastmail returns server-generated fields (id, email, createdAt, etc.) in `created[clientId]`,
@@ -361,7 +359,7 @@ export async function updateMaskedEmail(
 
   const first = responses[0];
   if (!first) {
-    throw new FastmailApiError("Empty JMAP response while updating masked email.");
+    throw new FastmailApiError(t("errorEmptyJmapUpdate"));
   }
 
   const jmapError = extractJmapError(first);
@@ -372,7 +370,7 @@ export async function updateMaskedEmail(
   const failure = notUpdated?.[maskedEmailId];
   if (failure) {
     throw new FastmailApiError(
-      failure.description || `Could not update masked email (${failure.type ?? "unknown error"}).`,
+      failure.description || t("errorUpdateMaskJmap", [failure.type ?? t("unknownError")]),
       { code: failure.type },
     );
   }
@@ -404,7 +402,7 @@ export async function destroyMaskedEmail(
 
   const first = responses[0];
   if (!first) {
-    throw new FastmailApiError("Empty JMAP response while destroying masked email.");
+    throw new FastmailApiError(t("errorEmptyJmapDestroy"));
   }
 
   const jmapError = extractJmapError(first);
@@ -417,7 +415,7 @@ export async function destroyMaskedEmail(
   const failure = notDestroyed?.[maskedEmailId];
   if (failure) {
     throw new FastmailApiError(
-      failure.description || `Could not permanently delete masked email (${failure.type ?? "unknown error"}).`,
+      failure.description || t("errorDestroyMaskJmap", [failure.type ?? t("unknownError")]),
       { code: failure.type },
     );
   }

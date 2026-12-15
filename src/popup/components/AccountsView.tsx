@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../../lib/i18n";
 import {
   hasInlineHostPermission,
   injectInlineHelperIntoActiveTab,
@@ -10,6 +11,7 @@ import { parseShortcutKeys } from "../../lib/shortcut";
 import type { DisplayMode, ExtensionSettings, FastmailAccount } from "../../lib/types";
 import { AccountForm } from "./AccountForm";
 import { ArrowDownIcon, ArrowUpIcon, DragGripIcon } from "./Icons";
+import { renderLocalizedSlots } from "./LocalizedMessage";
 
 interface AccountsViewProps {
   accounts: FastmailAccount[];
@@ -107,7 +109,7 @@ export function AccountsView({
       if (checked) {
         const granted = await requestInlineHostPermission();
         if (!granted) {
-          setInlinePermissionNote("Site access was not granted.");
+          setInlinePermissionNote(t("siteAccessNotGranted"));
           if (settings.inlineEmailHelper) {
             await onUpdateSettings({ inlineEmailHelper: false });
           }
@@ -150,15 +152,15 @@ export function AccountsView({
     <>
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-title">Appearance</div>
-          <div className="setting-desc">Matches your system theme, or pin Light or Dark.</div>
+          <div className="setting-title">{t("settingAppearanceTitle")}</div>
+          <div className="setting-desc">{t("settingAppearanceDesc")}</div>
         </div>
-        <div className="segmented" role="group" aria-label="Appearance theme">
+        <div className="segmented" role="group" aria-label={t("settingAppearanceAria")}>
           {(
             [
-              ["system", "Auto"],
-              ["light", "Light"],
-              ["dark", "Dark"],
+              ["system", t("themeAuto")],
+              ["light", t("themeLight")],
+              ["dark", t("themeDark")],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -178,17 +180,17 @@ export function AccountsView({
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-title">Display Style</div>
-          <div className="setting-desc">Open as a docked side panel or floating popup.</div>
+          <div className="setting-title">{t("settingDisplayStyleTitle")}</div>
+          <div className="setting-desc">{t("settingDisplayStyleDesc")}</div>
         </div>
-        <div className="segmented" role="group" aria-label="Extension display style">
+        <div className="segmented" role="group" aria-label={t("settingDisplayStyleAria")}>
           <button
             type="button"
             aria-pressed={settings.displayMode === "sidepanel"}
             className={`segmented-btn${settings.displayMode === "sidepanel" ? " active" : ""}`}
             onClick={() => void onSwitchDisplayMode("sidepanel")}
           >
-            Side panel
+            {t("displayModeSidePanel")}
           </button>
           <button
             type="button"
@@ -196,7 +198,7 @@ export function AccountsView({
             className={`segmented-btn${settings.displayMode === "popup" ? " active" : ""}`}
             onClick={() => void onSwitchDisplayMode("popup")}
           >
-            Floating
+            {t("displayModeFloating")}
           </button>
         </div>
       </div>
@@ -205,8 +207,8 @@ export function AccountsView({
 
       <div className="setting-row">
         <div className="setting-info">
-          <div className="setting-title">Keyboard Shortcut</div>
-          <div className="setting-desc">Assign a shortcut to open and close the extension.</div>
+          <div className="setting-title">{t("settingShortcutTitle")}</div>
+          <div className="setting-desc">{t("settingShortcutDesc")}</div>
         </div>
         <div className="shortcut-controls">
           {shortcut ? (
@@ -221,10 +223,10 @@ export function AccountsView({
               <button
                 type="button"
                 className="btn-ghost shortcut-edit-btn"
-                aria-label={`Edit keyboard shortcut (${shortcut})`}
+                aria-label={t("editShortcutAria", [shortcut])}
                 onClick={handleOpenShortcuts}
               >
-                Edit
+                {t("edit")}
               </button>
             </>
           ) : (
@@ -233,7 +235,7 @@ export function AccountsView({
               className="btn-secondary shortcut-btn"
               onClick={handleOpenShortcuts}
             >
-              Set shortcut
+              {t("setShortcut")}
             </button>
           )}
         </div>
@@ -244,11 +246,8 @@ export function AccountsView({
       <div className="setting-group">
         <label className="setting-row toggle-row">
           <div className="setting-info">
-            <div className="setting-title">Email Field Helper</div>
-            <div className="setting-desc">
-              Show a prompt below email fields on webpages to create or fill a masked email. Asks
-              for site access when turned on.
-            </div>
+            <div className="setting-title">{t("settingInlineHelperTitle")}</div>
+            <div className="setting-desc">{t("settingInlineHelperDesc")}</div>
             {inlinePermissionNote && (
               <div className="setting-status-note" role="status">
                 {inlinePermissionNote}
@@ -268,11 +267,8 @@ export function AccountsView({
         {settings.inlineEmailHelper && (
           <label className="setting-row toggle-row setting-subrow">
             <div className="setting-info">
-              <div className="setting-title">Include Existing Addresses</div>
-              <div className="setting-desc">
-                Also show masked emails you already have for that website so you can fill them in
-                one click.
-              </div>
+              <div className="setting-title">{t("settingInlineExistingTitle")}</div>
+              <div className="setting-desc">{t("settingInlineExistingDesc")}</div>
             </div>
             <input
               type="checkbox"
@@ -289,11 +285,8 @@ export function AccountsView({
 
       <label className="setting-row toggle-row">
         <div className="setting-info">
-          <div className="setting-title">Site Icons via DuckDuckGo</div>
-          <div className="setting-desc">
-            Look up real website logos for sites you haven&apos;t visited yet instead of showing
-            letter badges. Turning this on sends the website domains in your list to DuckDuckGo.
-          </div>
+          <div className="setting-title">{t("settingSiteIconsTitle")}</div>
+          <div className="setting-desc">{t("settingSiteIconsDesc")}</div>
         </div>
         <input
           type="checkbox"
@@ -308,24 +301,20 @@ export function AccountsView({
 
   const privacyNote = (
     <details className="privacy-disclosure">
-      <summary className="privacy-summary">Privacy &amp; security</summary>
+      <summary className="privacy-summary">{t("privacySecurityTitle")}</summary>
       <div className="privacy-disclosure-body">
+        <p>{t("privacyTokenNote")}</p>
         <p>
-          Your API token stays on this device — it is never synced to the cloud or sent anywhere
-          except Fastmail&apos;s official servers. With only the Masked Email permission, this
-          extension cannot read or send your mail.
-        </p>
-        <p>
-          This extension is open source, so you can inspect every line of code on{" "}
-          <a
-            className="inline-link"
-            href="https://github.com/davdroman/masquerade"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub
-          </a>
-          .
+          {renderLocalizedSlots("privacyOpenSource", [
+            <a
+              className="inline-link"
+              href="https://github.com/davdroman/masquerade"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>,
+          ])}
         </p>
       </div>
     </details>
@@ -336,13 +325,13 @@ export function AccountsView({
       <>
         <div className="card">
           <h2 className="section-title" style={{ marginBottom: 8 }}>
-            Connect Your Fastmail Account
+            {t("connectFastmailHeading")}
           </h2>
-          <AccountForm onAdded={onAddAccount} submitLabel="Connect Fastmail" />
+          <AccountForm onAdded={onAddAccount} submitLabel={t("connectFastmailButton")} />
         </div>
 
         <details className="card prefs-disclosure">
-          <summary className="prefs-summary">Display &amp; privacy preferences</summary>
+          <summary className="prefs-summary">{t("displayPrivacyPrefsSummary")}</summary>
           <div className="settings-card prefs-disclosure-body">{preferencesContent}</div>
         </details>
 
@@ -354,17 +343,17 @@ export function AccountsView({
   return (
     <>
       <div className="section-header">
-        <h2 className="section-title">Settings &amp; Accounts</h2>
+        <h2 className="section-title">{t("settingsAndAccountsHeading")}</h2>
         <button type="button" className="btn-secondary" onClick={onBack}>
-          Done
+          {t("done")}
         </button>
       </div>
 
       <div className="card settings-card">{preferencesContent}</div>
 
       <div className="section-header">
-        <h2 className="section-title">Fastmail Accounts ({accounts.length})</h2>
-        {accounts.length > 1 && <span className="field-hint">Drag or use arrows to reorder</span>}
+        <h2 className="section-title">{t("fastmailAccountsHeading", [String(accounts.length)])}</h2>
+        {accounts.length > 1 && <span className="field-hint">{t("reorderHint")}</span>}
       </div>
       <div className="mask-list">
         {accounts.map((account, index) => {
@@ -409,7 +398,7 @@ export function AccountsView({
                 <div className="input-row">
                   <input
                     className="input"
-                    aria-label={`Account name for ${account.username}`}
+                    aria-label={t("accountNameAria", [account.username])}
                     value={draftLabel}
                     onChange={(e) => setDraftLabel(e.target.value)}
                     onKeyDown={(e) => {
@@ -427,21 +416,21 @@ export function AccountsView({
                     className="btn-primary"
                     onClick={() => void saveRename(account.id)}
                   >
-                    Save
+                    {t("save")}
                   </button>
                   <button
                     type="button"
                     className="btn-secondary"
                     onClick={() => setEditingId(null)}
                   >
-                    Cancel
+                    {t("cancel")}
                   </button>
                 </div>
               ) : (
                 <div className="account-row-top">
                   <div className="account-identity">
                     {accounts.length > 1 && (
-                      <span className="drag-handle" title="Drag to reorder" aria-hidden="true">
+                      <span className="drag-handle" title={t("dragToReorder")} aria-hidden="true">
                         <DragGripIcon size={14} />
                       </span>
                     )}
@@ -460,8 +449,8 @@ export function AccountsView({
                         <button
                           type="button"
                           className="btn-ghost"
-                          title="Move up"
-                          aria-label={`Move ${account.label} up`}
+                          title={t("moveUp")}
+                          aria-label={t("moveAccountUpAria", [account.label])}
                           disabled={index === 0}
                           onClick={() => void onReorderAccounts(index, index - 1)}
                         >
@@ -470,8 +459,8 @@ export function AccountsView({
                         <button
                           type="button"
                           className="btn-ghost"
-                          title="Move down"
-                          aria-label={`Move ${account.label} down`}
+                          title={t("moveDown")}
+                          aria-label={t("moveAccountDownAria", [account.label])}
                           disabled={index === accounts.length - 1}
                           onClick={() => void onReorderAccounts(index, index + 1)}
                         >
@@ -488,14 +477,14 @@ export function AccountsView({
                         setConfirmRemoveId(null);
                       }}
                     >
-                      Rename
+                      {t("rename")}
                     </button>
                     <button
                       type="button"
                       className="btn-ghost danger"
                       onClick={() => setConfirmRemoveId(account.id)}
                     >
-                      Remove
+                      {t("remove")}
                     </button>
                   </div>
                 </div>
@@ -503,14 +492,14 @@ export function AccountsView({
 
               {isConfirming && (
                 <div className="confirm-bar">
-                  <span>Remove this account from the extension?</span>
+                  <span>{t("confirmRemoveAccount")}</span>
                   <div className="mask-actions-right">
                     <button
                       type="button"
                       className="btn-ghost"
                       onClick={() => setConfirmRemoveId(null)}
                     >
-                      Cancel
+                      {t("cancel")}
                     </button>
                     <button
                       type="button"
@@ -520,7 +509,7 @@ export function AccountsView({
                         void onRemoveAccount(account.id);
                       }}
                     >
-                      Remove
+                      {t("remove")}
                     </button>
                   </div>
                 </div>
@@ -532,9 +521,9 @@ export function AccountsView({
 
       <div className="card">
         <h2 className="section-title" style={{ marginBottom: 8 }}>
-          Add Another Account
+          {t("addAnotherAccountHeading")}
         </h2>
-        <AccountForm onAdded={onAddAccount} submitLabel="Add Account" />
+        <AccountForm onAdded={onAddAccount} submitLabel={t("addAccountButton")} />
       </div>
 
       {privacyNote}

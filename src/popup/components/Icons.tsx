@@ -105,3 +105,47 @@ export function CheckIcon({ size = 14, className }: IconProps) {
     </svg>
   );
 }
+
+export function EditIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} className={className} {...baseProps}>
+      <path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+    </svg>
+  );
+}
+
+export function PauseIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} className={className} {...baseProps}>
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+    </svg>
+  );
+}
+
+export function PlayIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} className={className} {...baseProps}>
+      <polygon points="7 4.5 19.5 12 7 19.5 7 4.5" />
+    </svg>
+  );
+}
+
+export function RestoreIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} className={className} {...baseProps}>
+      <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8" />
+      <path d="M3 3v5h5" />
+    </svg>
+  );
+}
+
+export function TrashIcon({ size = 14, className }: IconProps) {
+  return (
+    <svg width={size} height={size} className={className} {...baseProps}>
+      <path d="M3 6h18" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+    </svg>
+  );
+}

@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Birden fazla hesapta Fastmail maskelenmiş e-postaları oluşturun, arayın ve yönetin."
+  },
+  "commandToggle": {
+    "message": "Masquerade'i aç veya kapat"
+  },
+  "loading": {
+    "message": "Yükleniyor…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "Kopyalandı: $1"
+  },
+  "copyAddressAria": {
+    "message": "$1 adresini kopyala"
+  },
+  "filterByAccountAria": {
+    "message": "Fastmail hesabına göre filtrele"
+  },
+  "allAccountsOption": {
+    "message": "Tüm hesaplar ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Maskelenmiş e-postaları yenile"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Maskelenmiş e-postalar yenileniyor"
+  },
+  "switchToFloatingPopup": {
+    "message": "Yüzen pencereye geç"
+  },
+  "dockToSidePanel": {
+    "message": "Yan panele sabitle"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Ayarlar ve hesaplar"
+  },
+  "settings": {
+    "message": "Ayarlar"
+  },
+  "dismiss": {
+    "message": "Kapat"
+  },
+  "dismissNotificationAria": {
+    "message": "Bildirimi kapat"
+  },
+  "copy": {
+    "message": "Kopyala"
+  },
+  "copied": {
+    "message": "Kopyalandı"
+  },
+  "failed": {
+    "message": "Başarısız"
+  },
+  "retry": {
+    "message": "Tekrar dene"
+  },
+  "cancel": {
+    "message": "İptal"
+  },
+  "save": {
+    "message": "Kaydet"
+  },
+  "saving": {
+    "message": "Kaydediliyor…"
+  },
+  "done": {
+    "message": "Bitti"
+  },
+  "back": {
+    "message": "Geri"
+  },
+  "edit": {
+    "message": "Düzenle"
+  },
+  "rename": {
+    "message": "Yeniden adlandır"
+  },
+  "remove": {
+    "message": "Kaldır"
+  },
+  "delete": {
+    "message": "Sil"
+  },
+  "deleteForever": {
+    "message": "Kalıcı olarak sil"
+  },
+  "deletePermanently": {
+    "message": "Kalıcı olarak sil"
+  },
+  "disable": {
+    "message": "Devre dışı bırak"
+  },
+  "enable": {
+    "message": "Etkinleştir"
+  },
+  "restore": {
+    "message": "Geri yükle"
+  },
+  "show": {
+    "message": "Göster"
+  },
+  "hide": {
+    "message": "Gizle"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Yan panel modu etkinleştirildi."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Yüzen pencere modu etkinleştirildi — açılır pencere olarak açmak için araç çubuğu simgesine tıklayın."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Oluşturuldu ve kopyalandı ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Maskelenmiş e-postalarda ara"
+  },
+  "searchPlaceholder": {
+    "message": "Maskelenmiş e-posta ara… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Yeni"
+  },
+  "filterByStateAria": {
+    "message": "Duruma göre filtrele"
+  },
+  "filterActiveCount": {
+    "message": "Aktif ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Devre dışı ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Silinen ($1)"
+  },
+  "filterAllCount": {
+    "message": "Tümü ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "$1 için maskelenmiş e-postalar"
+  },
+  "createMaskForSiteAria": {
+    "message": "$1 için maskelenmiş e-posta oluştur"
+  },
+  "noMaskForSite": {
+    "message": "$1 için henüz maskelenmiş e-posta yok."
+  },
+  "createForSite": {
+    "message": "$1 için oluştur"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Maskelenmiş e-postalar yükleniyor"
+  },
+  "showMoreRemaining": {
+    "message": "Daha fazla göster ($1 kaldı)"
+  },
+  "emptySearchResults": {
+    "message": "\"$1\" ile eşleşen maskelenmiş e-posta yok."
+  },
+  "emptyMasksAll": {
+    "message": "Maskelenmiş e-posta bulunamadı."
+  },
+  "emptyMasksActive": {
+    "message": "Aktif maskelenmiş e-posta bulunamadı."
+  },
+  "emptyMasksDisabled": {
+    "message": "Devre dışı maskelenmiş e-posta bulunamadı."
+  },
+  "emptyMasksDeleted": {
+    "message": "Silinmiş maskelenmiş e-posta bulunamadı."
+  },
+  "stateDisabled": {
+    "message": "Devre dışı"
+  },
+  "stateDeleted": {
+    "message": "Silindi"
+  },
+  "domainInferredTooltip": {
+    "message": "Alan adı açıklamadan çıkarıldı"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (açıklamadan çıkarıldı)"
+  },
+  "maskedEmailFallback": {
+    "message": "Maskelenmiş e-posta"
+  },
+  "copiedToClipboard": {
+    "message": "Panoya kopyalandı"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Maskelenmiş e-postayı kopyalamak için tıklayın"
+  },
+  "fieldForDomain": {
+    "message": "Alan Adı"
+  },
+  "fieldDescription": {
+    "message": "Açıklama"
+  },
+  "placeholderEditDescription": {
+    "message": "Bu adres ne için kullanılıyor?"
+  },
+  "confirmDestroyMask": {
+    "message": "Bu kullanılmayan adres kalıcı olarak kaldırılsın mı?"
+  },
+  "confirmDeleteMask": {
+    "message": "Silindi olarak işaretlensin mi? Gelen e-postalar geri dönecektir."
+  },
+  "lastMailDate": {
+    "message": "Son e-posta: $1"
+  },
+  "createdDate": {
+    "message": "Oluşturuldu: $1"
+  },
+  "editItemAria": {
+    "message": "$1 öğesini düzenle"
+  },
+  "disableItemAria": {
+    "message": "$1 öğesini devre dışı bırak"
+  },
+  "enableItemAria": {
+    "message": "$1 öğesini etkinleştir"
+  },
+  "restoreItemAria": {
+    "message": "$1 öğesini geri yükle"
+  },
+  "deleteItemAria": {
+    "message": "$1 öğesini sil"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "$1 öğesini kalıcı olarak sil"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Yeni Maskelenmiş E-posta"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Hesap ve Maske Alan Adı"
+  },
+  "fieldForDomainOptional": {
+    "message": "Alan Adı (isteğe bağlı)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Açıklama (isteğe bağlı)"
+  },
+  "placeholderDescription": {
+    "message": "örn. Bülten, alışveriş hesabı"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Özel Ön Ek (isteğe bağlı)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (rastgele için boş bırakın)"
+  },
+  "prefixPreview": {
+    "message": "Önizleme: $1"
+  },
+  "creating": {
+    "message": "Oluşturuluyor…"
+  },
+  "createAndCopy": {
+    "message": "Oluştur ve Kopyala"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Ayarlar ve Hesaplar"
+  },
+  "settingAppearanceTitle": {
+    "message": "Görünüm"
+  },
+  "settingAppearanceDesc": {
+    "message": "Sistem temanızı takip eder veya Açık ya da Koyu olarak sabitler."
+  },
+  "settingAppearanceAria": {
+    "message": "Görünüm teması"
+  },
+  "themeAuto": {
+    "message": "Otomatik"
+  },
+  "themeLight": {
+    "message": "Açık"
+  },
+  "themeDark": {
+    "message": "Koyu"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Görünüm Stili"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Sabitlenmiş yan panel veya yüzen pencere olarak açın."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Uzantı görünüm stili"
+  },
+  "displayModeSidePanel": {
+    "message": "Yan panel"
+  },
+  "displayModeFloating": {
+    "message": "Yüzen"
+  },
+  "settingShortcutTitle": {
+    "message": "Klavye Kısayolu"
+  },
+  "settingShortcutDesc": {
+    "message": "Uzantıyı açıp kapatmak için bir kısayol atayın."
+  },
+  "editShortcutAria": {
+    "message": "Klavye kısayolunu düzenle ($1)"
+  },
+  "setShortcut": {
+    "message": "Kısayol ayarla"
+  },
+  "settingInlineHelperTitle": {
+    "message": "E-posta Alanı Yardımcısı"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Maskelenmiş e-posta oluşturmak veya doldurmak için web sayfalarındaki e-posta alanlarının altında bir istem gösterin. Açıldığında site erişim izni ister."
+  },
+  "siteAccessNotGranted": {
+    "message": "Site erişim izni verilmedi."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Mevcut Adresleri Dahil Et"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Tek tıkla doldurabilmeniz için o web sitesine ait mevcut maskelenmiş e-postalarınızı da gösterin."
+  },
+  "settingSiteIconsTitle": {
+    "message": "DuckDuckGo ile Site Simgeleri"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Henüz ziyaret etmediğiniz siteler için harf rozetleri yerine gerçek site logolarını getirin. Bunu açmak, listenizdeki site alan adlarını DuckDuckGo'ya gönderir."
+  },
+  "privacySecurityTitle": {
+    "message": "Gizlilik ve güvenlik"
+  },
+  "privacyTokenNote": {
+    "message": "API belirteciniz bu cihazda kalır — asla buluta eşitlenmez veya Fastmail'in resmi sunucuları dışında hiçbir yere gönderilmez. Yalnızca Maskelenmiş E-posta izniyle bu uzantı e-postalarınızı okuyamaz veya gönderemez."
+  },
+  "privacyOpenSource": {
+    "message": "Bu uzantı açık kaynaklıdır; her kod satırını $1 üzerinden inceleyebilirsiniz."
+  },
+  "connectFastmailHeading": {
+    "message": "Fastmail Hesabınızı Bağlayın"
+  },
+  "connectFastmailButton": {
+    "message": "Fastmail'i Bağla"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Görünüm ve gizlilik tercihleri"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail Hesapları ($1)"
+  },
+  "reorderHint": {
+    "message": "Sıralamak için sürükleyin veya okları kullanın"
+  },
+  "accountNameAria": {
+    "message": "$1 için hesap adı"
+  },
+  "dragToReorder": {
+    "message": "Sıralamak için sürükleyin"
+  },
+  "moveUp": {
+    "message": "Yukarı taşı"
+  },
+  "moveDown": {
+    "message": "Aşağı taşı"
+  },
+  "moveAccountUpAria": {
+    "message": "$1 hesabını yukarı taşı"
+  },
+  "moveAccountDownAria": {
+    "message": "$1 hesabını aşağı taşı"
+  },
+  "confirmRemoveAccount": {
+    "message": "Bu hesap uzantıdan kaldırılsın mı?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Başka Hesap Ekle"
+  },
+  "addAccountButton": {
+    "message": "Hesap Ekle"
+  },
+  "connectAccountButton": {
+    "message": "Hesabı Bağla"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Hesap Etiketi (isteğe bağlı)"
+  },
+  "placeholderAccountLabel": {
+    "message": "örn. Kişisel veya İş"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API Belirteci"
+  },
+  "showApiTokenAria": {
+    "message": "API belirtecini göster"
+  },
+  "hideApiTokenAria": {
+    "message": "API belirtecini gizle"
+  },
+  "accountTokenInstructions": {
+    "message": "$1 bölümünde $2 seçili, $3 kapalı ve yalnızca $4 kapsamı işaretli olacak şekilde bir belirteç oluşturun."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail Ayarları → Gizlilik ve Güvenlik → API belirteçleri"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protokol: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Salt okunur erişim"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Maskelenmiş E-posta"
+  },
+  "verifying": {
+    "message": "Doğrulanıyor…"
+  },
+  "contextMenuConfigure": {
+    "message": "Maskelenmiş E-posta Oluştur (Fastmail hesabı ekle…)"
+  },
+  "contextMenuCreate": {
+    "message": "Maskelenmiş E-posta Oluştur"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Fastmail API belirtecinizi eklemek için araç çubuğundaki Masquerade simgesine tıklayın."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Maskelenmiş e-posta dolduruldu"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Maskelenmiş e-posta dolduruldu ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Maskelenmiş e-posta oluşturuldu"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Maskelenmiş e-posta oluşturuldu ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Maskelenmiş e-posta oluşturuldu ve dolduruldu"
+  },
+  "inlineFillAction": {
+    "message": "Doldur"
+  },
+  "inlineCreateNewAction": {
+    "message": "Yeni maskelenmiş e-posta oluştur"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Maskelenmiş E-posta Oluştur"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Mevcut maskelenmiş e-postalara dön"
+  },
+  "inlineCloseAria": {
+    "message": "Masquerade'i kapat"
+  },
+  "inlineCloseTooltip": {
+    "message": "Kapat (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Hesap"
+  },
+  "fieldPrefixOptional": {
+    "message": "Ön Ek (isteğe bağlı)"
+  },
+  "placeholderPrefixShort": {
+    "message": "örn. bulten"
+  },
+  "inlineCreateAndFill": {
+    "message": "Oluştur ve Doldur"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Oluştur ve Doldur @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Seçili hesap artık mevcut değil."
+  },
+  "errorAccountNotFound": {
+    "message": "Hesap bulunamadı."
+  },
+  "errorActionFailed": {
+    "message": "İşlem başarısız oldu."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Maskelenmiş e-posta oluşturulamadı."
+  },
+  "errorEnterApiToken": {
+    "message": "Bir Fastmail API belirteci girin."
+  },
+  "errorConnectFastmail": {
+    "message": "Fastmail'e bağlanılamadı."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Fastmail verileri yüklenemedi."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Seçili Fastmail hesabı bulunamadı. Hesaplarınızı kontrol etmek için uzantıyı açın."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Seçili Fastmail hesabı bulunamadı. Hesaplarınızı kontrol etmek için uzantıyı yeniden açın."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Maskelenmiş e-posta oluşturulurken beklenmeyen bir hata oluştu."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Fastmail uzantısına ulaşılamadı. Tekrar deneyin veya sayfayı yenileyin."
+  },
+  "errorPrefixTooLong": {
+    "message": "Ön ek en fazla 64 karakter olabilir."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Ön ek yalnızca küçük harfler (a-z), rakamlar (0-9) ve alt çizgi (_) içerebilir."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Oturum geçersiz bir Fastmail API URL'si döndürdü."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "Fastmail API URL'si HTTPS kullanmalıdır."
+  },
+  "errorNonFastmailHost": {
+    "message": "Fastmail dışındaki bir sunucuya belirteç gönderilmesi reddedildi: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Lütfen bir Fastmail API belirteci girin."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Fastmail'e ulaşılamadı: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Geçersiz veya süresi dolmuş API belirteci. Belirtecinizi Fastmail Ayarları → Gizlilik ve Güvenlik → API belirteçleri bölümünden kontrol edin."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail oturum isteği başarısız oldu (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Bu API belirtecinde \"Maskelenmiş E-posta\" kapsamı etkin değil. Fastmail'de Maskelenmiş E-posta erişimine sahip bir belirteç oluşturun."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Fastmail ile iletişimde ağ hatası: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Kimlik doğrulama başarısız oldu. Fastmail API belirteciniz iptal edilmiş olabilir."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API hatası (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Fastmail'den beklenmeyen JMAP yanıtı."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP hatası: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Maskelenmiş e-postalar listelenirken boş JMAP yanıtı alındı."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Maskelenmiş e-posta oluşturulurken boş JMAP yanıtı alındı."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Maskelenmiş e-posta güncellenirken boş JMAP yanıtı alındı."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Maskelenmiş e-posta kalıcı olarak silinirken boş JMAP yanıtı alındı."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Maskelenmiş e-posta oluşturulamadı ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail oluşturulan maskelenmiş e-postayı döndürmedi."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Maskelenmiş e-posta güncellenemedi ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Maskelenmiş e-posta kalıcı olarak silinemedi ($1)."
+  },
+  "unknownError": {
+    "message": "bilinmeyen hata"
+  }
+}

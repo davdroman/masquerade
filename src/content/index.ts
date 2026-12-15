@@ -1,4 +1,5 @@
 import { validateEmailPrefix } from "../lib/domain";
+import { parseMessageSlots, t } from "../lib/i18n";
 import type {
   InlineAccountSummary,
   InlineContextResponse,
@@ -1093,14 +1094,14 @@ function installInlineHelper(): void {
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "fme-toast-copy";
-    copyBtn.textContent = "Copy";
+    copyBtn.textContent = t("copy");
     copyBtn.addEventListener("click", () => {
       navigator.clipboard?.writeText(email).then(
         () => {
-          copyBtn.textContent = "Copied";
+          copyBtn.textContent = t("copied");
         },
         () => {
-          copyBtn.textContent = "Failed";
+          copyBtn.textContent = t("failed");
         },
       );
     });
@@ -1144,7 +1145,7 @@ function installInlineHelper(): void {
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "fme-close-btn";
-    closeBtn.setAttribute("aria-label", "Dismiss notification");
+    closeBtn.setAttribute("aria-label", t("dismissNotificationAria"));
     closeBtn.appendChild(createCloseSvg(12));
     closeBtn.addEventListener("click", dismissToast);
 
@@ -1373,7 +1374,7 @@ function installInlineHelper(): void {
       menu.setAttribute("role", "menu");
       menu.setAttribute(
         "aria-label",
-        context.siteDomain ? `Masked emails for ${context.siteDomain}` : "Masquerade",
+        context.siteDomain ? t("maskedEmailsForSiteAria", [context.siteDomain]) : "Masquerade",
       );
 
       const list = document.createElement("div");
@@ -1388,7 +1389,7 @@ function installInlineHelper(): void {
           event.preventDefault();
         });
         row.addEventListener("click", () => {
-          completeFill(targetInput, mask.email, "Masked email filled");
+          completeFill(targetInput, mask.email, t("toastMaskedEmailFilled"));
         });
 
         const iconWrap = document.createElement("span");
@@ -1424,7 +1425,7 @@ function installInlineHelper(): void {
 
         const fillHint = document.createElement("span");
         fillHint.className = "fme-fill-hint";
-        fillHint.textContent = "Fill";
+        fillHint.textContent = t("inlineFillAction");
 
         row.appendChild(iconWrap);
         row.appendChild(main);
@@ -1454,7 +1455,7 @@ function installInlineHelper(): void {
 
       const createLabel = document.createElement("span");
       createLabel.className = "fme-menu-create-label";
-      createLabel.textContent = "Create new masked email";
+      createLabel.textContent = t("inlineCreateNewAction");
 
       const chevron = document.createElement("span");
       chevron.className = "fme-menu-chevron";
@@ -1498,7 +1499,7 @@ function installInlineHelper(): void {
     trigger.appendChild(iconWrap);
 
     const label = document.createElement("span");
-    label.textContent = "Create Masked Email";
+    label.textContent = t("inlineCreatePillLabel");
     trigger.appendChild(label);
 
     if (context.accounts.length === 1 && context.accounts[0]?.defaultMaskDomain) {
@@ -1540,7 +1541,7 @@ function installInlineHelper(): void {
     popover.className = "fme-popover";
     popover.tabIndex = -1;
     popover.setAttribute("role", "dialog");
-    popover.setAttribute("aria-label", "Create Masked Email");
+    popover.setAttribute("aria-label", t("inlineCreatePillLabel"));
 
     // Header
     const header = document.createElement("div");
@@ -1553,8 +1554,8 @@ function installInlineHelper(): void {
       const backBtn = document.createElement("button");
       backBtn.type = "button";
       backBtn.className = "fme-icon-btn fme-back-btn";
-      backBtn.setAttribute("aria-label", "Back to existing masked emails");
-      backBtn.title = "Back";
+      backBtn.setAttribute("aria-label", t("inlineBackToExistingAria"));
+      backBtn.title = t("back");
       backBtn.appendChild(createArrowLeftSvg(13));
       backBtn.addEventListener("click", (event) => {
         const viaKeyboard = event.detail === 0;
@@ -1591,8 +1592,8 @@ function installInlineHelper(): void {
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "fme-icon-btn fme-close-btn";
-    closeBtn.setAttribute("aria-label", "Close Masquerade");
-    closeBtn.title = "Close (Esc)";
+    closeBtn.setAttribute("aria-label", t("inlineCloseAria"));
+    closeBtn.title = t("inlineCloseTooltip");
     closeBtn.appendChild(createCloseSvg(13));
     closeBtn.addEventListener("click", (event) => {
       hideOverlay();
@@ -1630,7 +1631,7 @@ function installInlineHelper(): void {
       const accountLabel = document.createElement("label");
       accountLabel.className = "fme-label";
       accountLabel.htmlFor = "fme-inline-account";
-      accountLabel.textContent = "Account";
+      accountLabel.textContent = t("fieldAccount");
 
       accountSelect = document.createElement("select");
       accountSelect.id = "fme-inline-account";
@@ -1656,13 +1657,13 @@ function installInlineHelper(): void {
     const descLabel = document.createElement("label");
     descLabel.className = "fme-label";
     descLabel.htmlFor = "fme-inline-desc";
-    descLabel.textContent = "Description (optional)";
+    descLabel.textContent = t("fieldDescriptionOptional");
 
     const descInput = document.createElement("input");
     descInput.id = "fme-inline-desc";
     descInput.className = "fme-input";
     descInput.type = "text";
-    descInput.placeholder = "e.g. Newsletter, shopping account";
+    descInput.placeholder = t("placeholderDescription");
     descInput.value = context.suggestedDescription;
     descInput.autocomplete = "off";
 
@@ -1677,13 +1678,13 @@ function installInlineHelper(): void {
     const prefixLabel = document.createElement("label");
     prefixLabel.className = "fme-label";
     prefixLabel.htmlFor = "fme-inline-prefix";
-    prefixLabel.textContent = "Prefix (optional)";
+    prefixLabel.textContent = t("fieldPrefixOptional");
 
     const prefixInput = document.createElement("input");
     prefixInput.id = "fme-inline-prefix";
     prefixInput.className = "fme-input";
     prefixInput.type = "text";
-    prefixInput.placeholder = "e.g. newsletter";
+    prefixInput.placeholder = t("placeholderPrefixShort");
     prefixInput.autocomplete = "off";
     prefixInput.spellcheck = false;
 
@@ -1735,12 +1736,17 @@ function installInlineHelper(): void {
         prefixFeedback.className = "fme-hint";
         prefixFeedback.removeAttribute("role");
         prefixFeedback.textContent = "";
-        prefixFeedback.append("Preview: ");
         const code = document.createElement("code");
         code.textContent = previewDomain
           ? `${prefixValue}.1234@${previewDomain}`
           : `${prefixValue}.1234`;
-        prefixFeedback.appendChild(code);
+        for (const part of parseMessageSlots("prefixPreview", 1)) {
+          if (part.type === "text") {
+            prefixFeedback.append(part.text);
+          } else {
+            prefixFeedback.appendChild(code);
+          }
+        }
       } else {
         prefixInput.setAttribute("aria-invalid", "false");
         prefixInput.removeAttribute("aria-describedby");
@@ -1749,12 +1755,14 @@ function installInlineHelper(): void {
       }
 
       if (submitting) {
-        submitLabel.textContent = "Creating…";
+        submitLabel.textContent = t("creating");
         submitBtn.removeAttribute("title");
         submitBtn.disabled = true;
       } else {
         const knownDomain = account?.defaultMaskDomain;
-        const labelText = knownDomain ? `Create & Fill @${knownDomain}` : "Create & Fill";
+        const labelText = knownDomain
+          ? t("inlineCreateAndFillDomain", [knownDomain])
+          : t("inlineCreateAndFill");
         submitLabel.textContent = labelText;
         submitBtn.title = labelText;
         submitBtn.disabled = Boolean(prefixError);
@@ -1816,7 +1824,7 @@ function installInlineHelper(): void {
           return;
         }
         if (response && response.ok) {
-          completeFill(targetInput, response.email, "Masked email created & filled");
+          completeFill(targetInput, response.email, t("toastMaskedEmailCreatedAndFilled"));
           return;
         }
         submitting = false;
@@ -1826,7 +1834,7 @@ function installInlineHelper(): void {
         errorBanner.textContent =
           response && !response.ok
             ? response.error
-            : "Could not reach Fastmail extension. Try again or reload the page.";
+            : t("errorInlineExtensionUnreachable");
         errorBanner.hidden = false;
         syncDynamicUi();
         scheduleReposition();

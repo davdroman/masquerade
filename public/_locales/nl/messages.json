@@ -1,0 +1,581 @@
+{
+  "extDescription": {
+    "message": "Maak, doorzoek en beheer gemaskeerde e-mails van Fastmail voor meerdere accounts."
+  },
+  "commandToggle": {
+    "message": "Masquerade openen of sluiten"
+  },
+  "loading": {
+    "message": "Laden…"
+  },
+  "copiedAddressAnnouncement": {
+    "message": "$1 gekopieerd"
+  },
+  "copyAddressAria": {
+    "message": "$1 kopiëren"
+  },
+  "filterByAccountAria": {
+    "message": "Filteren op Fastmail-account"
+  },
+  "allAccountsOption": {
+    "message": "Alle accounts ($1)"
+  },
+  "refreshMaskedEmails": {
+    "message": "Gemaskeerde e-mails vernieuwen"
+  },
+  "refreshingMaskedEmails": {
+    "message": "Gemaskeerde e-mails worden vernieuwd"
+  },
+  "switchToFloatingPopup": {
+    "message": "Overschakelen naar zwevende pop-up"
+  },
+  "dockToSidePanel": {
+    "message": "Vastzetten in zijpaneel"
+  },
+  "settingsAndAccountsTooltip": {
+    "message": "Instellingen & accounts"
+  },
+  "settings": {
+    "message": "Instellingen"
+  },
+  "dismiss": {
+    "message": "Sluiten"
+  },
+  "dismissNotificationAria": {
+    "message": "Melding sluiten"
+  },
+  "copy": {
+    "message": "Kopiëren"
+  },
+  "copied": {
+    "message": "Gekopieerd"
+  },
+  "failed": {
+    "message": "Mislukt"
+  },
+  "retry": {
+    "message": "Opnieuw"
+  },
+  "cancel": {
+    "message": "Annuleren"
+  },
+  "save": {
+    "message": "Opslaan"
+  },
+  "saving": {
+    "message": "Opslaan…"
+  },
+  "done": {
+    "message": "Gereed"
+  },
+  "back": {
+    "message": "Terug"
+  },
+  "edit": {
+    "message": "Bewerken"
+  },
+  "rename": {
+    "message": "Hernoemen"
+  },
+  "remove": {
+    "message": "Verwijderen"
+  },
+  "delete": {
+    "message": "Verwijderen"
+  },
+  "deleteForever": {
+    "message": "Definitief verwijderen"
+  },
+  "deletePermanently": {
+    "message": "Definitief verwijderen"
+  },
+  "disable": {
+    "message": "Uitschakelen"
+  },
+  "enable": {
+    "message": "Inschakelen"
+  },
+  "restore": {
+    "message": "Herstellen"
+  },
+  "show": {
+    "message": "Tonen"
+  },
+  "hide": {
+    "message": "Verbergen"
+  },
+  "statusSidePanelEnabled": {
+    "message": "Zijpaneelmodus ingeschakeld."
+  },
+  "statusFloatingPopupEnabled": {
+    "message": "Zwevende pop-upmodus ingeschakeld — klik op het werkbalkpictogram om als pop-up te openen."
+  },
+  "createdAndCopiedBanner": {
+    "message": "Gemaakt & gekopieerd ($1):"
+  },
+  "searchMaskedEmailsAria": {
+    "message": "Gemaskeerde e-mails zoeken"
+  },
+  "searchPlaceholder": {
+    "message": "Zoek gemaskeerde e-mail… ( / )"
+  },
+  "newMaskButton": {
+    "message": "+ Nieuw"
+  },
+  "filterByStateAria": {
+    "message": "Filteren op status"
+  },
+  "filterActiveCount": {
+    "message": "Actief ($1)"
+  },
+  "filterDisabledCount": {
+    "message": "Uitgeschakeld ($1)"
+  },
+  "filterDeletedCount": {
+    "message": "Verwijderd ($1)"
+  },
+  "filterAllCount": {
+    "message": "Alle ($1)"
+  },
+  "maskedEmailsForSiteAria": {
+    "message": "Gemaskeerde e-mails voor $1"
+  },
+  "createMaskForSiteAria": {
+    "message": "Gemaskeerde e-mail voor $1 maken"
+  },
+  "noMaskForSite": {
+    "message": "Nog geen gemaskeerde e-mail voor $1."
+  },
+  "createForSite": {
+    "message": "Maken voor $1"
+  },
+  "loadingMaskedEmailsAria": {
+    "message": "Gemaskeerde e-mails worden geladen"
+  },
+  "showMoreRemaining": {
+    "message": "Meer tonen ($1 over)"
+  },
+  "emptySearchResults": {
+    "message": "Geen gemaskeerde e-mails gevonden voor \"$1\"."
+  },
+  "emptyMasksAll": {
+    "message": "Geen gemaskeerde e-mails gevonden."
+  },
+  "emptyMasksActive": {
+    "message": "Geen actieve gemaskeerde e-mails gevonden."
+  },
+  "emptyMasksDisabled": {
+    "message": "Geen uitgeschakelde gemaskeerde e-mails gevonden."
+  },
+  "emptyMasksDeleted": {
+    "message": "Geen verwijderde gemaskeerde e-mails gevonden."
+  },
+  "stateDisabled": {
+    "message": "Uitgeschakeld"
+  },
+  "stateDeleted": {
+    "message": "Verwijderd"
+  },
+  "domainInferredTooltip": {
+    "message": "Domein afgeleid uit beschrijving"
+  },
+  "domainInferredLabel": {
+    "message": "$1 (afgeleid uit beschrijving)"
+  },
+  "maskedEmailFallback": {
+    "message": "Gemaskeerde e-mail"
+  },
+  "copiedToClipboard": {
+    "message": "Gekopieerd naar klembord"
+  },
+  "clickToCopyMaskedEmail": {
+    "message": "Klik om gemaskeerde e-mail te kopiëren"
+  },
+  "fieldForDomain": {
+    "message": "Voor domein"
+  },
+  "fieldDescription": {
+    "message": "Beschrijving"
+  },
+  "placeholderEditDescription": {
+    "message": "Waarvoor is dit adres?"
+  },
+  "confirmDestroyMask": {
+    "message": "Dit ongebruikte adres definitief verwijderen?"
+  },
+  "confirmDeleteMask": {
+    "message": "Markeren als verwijderd? Binnenkomende e-mail wordt geweigerd."
+  },
+  "lastMailDate": {
+    "message": "Laatste mail $1"
+  },
+  "createdDate": {
+    "message": "Gemaakt $1"
+  },
+  "editItemAria": {
+    "message": "$1 bewerken"
+  },
+  "disableItemAria": {
+    "message": "$1 uitschakelen"
+  },
+  "enableItemAria": {
+    "message": "$1 inschakelen"
+  },
+  "restoreItemAria": {
+    "message": "$1 herstellen"
+  },
+  "deleteItemAria": {
+    "message": "$1 verwijderen"
+  },
+  "deleteItemPermanentlyAria": {
+    "message": "$1 definitief verwijderen"
+  },
+  "newMaskedEmailTitle": {
+    "message": "Nieuwe gemaskeerde e-mail"
+  },
+  "fieldAccountAndDomain": {
+    "message": "Account & gemaskeerd domein"
+  },
+  "fieldForDomainOptional": {
+    "message": "Voor domein (optioneel)"
+  },
+  "fieldDescriptionOptional": {
+    "message": "Beschrijving (optioneel)"
+  },
+  "placeholderDescription": {
+    "message": "bijv. Nieuwsbrief, webwinkel"
+  },
+  "fieldCustomPrefixOptional": {
+    "message": "Aangepast voorvoegsel (optioneel)"
+  },
+  "placeholderCustomPrefix": {
+    "message": "a-z, 0-9, _ (leeg laten voor willekeurig)"
+  },
+  "prefixPreview": {
+    "message": "Voorbeeld: $1"
+  },
+  "creating": {
+    "message": "Maken…"
+  },
+  "createAndCopy": {
+    "message": "Maken & kopiëren"
+  },
+  "settingsAndAccountsHeading": {
+    "message": "Instellingen & accounts"
+  },
+  "settingAppearanceTitle": {
+    "message": "Weergave"
+  },
+  "settingAppearanceDesc": {
+    "message": "Volgt je systeemthema, of kies vast Licht of Donker."
+  },
+  "settingAppearanceAria": {
+    "message": "Kleurthema"
+  },
+  "themeAuto": {
+    "message": "Auto"
+  },
+  "themeLight": {
+    "message": "Licht"
+  },
+  "themeDark": {
+    "message": "Donker"
+  },
+  "settingDisplayStyleTitle": {
+    "message": "Weergavestijl"
+  },
+  "settingDisplayStyleDesc": {
+    "message": "Openen als vastgezet zijpaneel of zwevende pop-up."
+  },
+  "settingDisplayStyleAria": {
+    "message": "Weergavestijl van extensie"
+  },
+  "displayModeSidePanel": {
+    "message": "Zijpaneel"
+  },
+  "displayModeFloating": {
+    "message": "Zwevend"
+  },
+  "settingShortcutTitle": {
+    "message": "Sneltoets"
+  },
+  "settingShortcutDesc": {
+    "message": "Stel een sneltoets in om de extensie te openen en sluiten."
+  },
+  "editShortcutAria": {
+    "message": "Sneltoets bewerken ($1)"
+  },
+  "setShortcut": {
+    "message": "Instellen"
+  },
+  "settingInlineHelperTitle": {
+    "message": "E-mailveldhulp"
+  },
+  "settingInlineHelperDesc": {
+    "message": "Toon een optie onder e-mailvelden op webpagina's om een gemaskeerde e-mail te maken of in te vullen. Vraagt bij inschakelen om sitetoegang."
+  },
+  "siteAccessNotGranted": {
+    "message": "Sitetoegang is niet verleend."
+  },
+  "settingInlineExistingTitle": {
+    "message": "Bestaande adressen tonen"
+  },
+  "settingInlineExistingDesc": {
+    "message": "Toon ook gemaskeerde e-mails die je al voor die website hebt, zodat je ze met één klik kunt invullen."
+  },
+  "settingSiteIconsTitle": {
+    "message": "Sitepictogrammen via DuckDuckGo"
+  },
+  "settingSiteIconsDesc": {
+    "message": "Haal echte websitelogo's op voor sites die je nog niet hebt bezocht in plaats van letterbadges. Bij inschakelen worden de domeinen in je lijst naar DuckDuckGo gestuurd."
+  },
+  "privacySecurityTitle": {
+    "message": "Privacy & beveiliging"
+  },
+  "privacyTokenNote": {
+    "message": "Je API-token blijft op dit apparaat — het wordt nooit naar de cloud gesynchroniseerd of ergens anders naartoe gestuurd dan naar de officiële servers van Fastmail. Met alleen de machtiging voor gemaskeerde e-mail kan deze extensie je e-mail niet lezen of verzenden."
+  },
+  "privacyOpenSource": {
+    "message": "Deze extensie is open source, dus je kunt elke regel code bekijken op $1."
+  },
+  "connectFastmailHeading": {
+    "message": "Koppel je Fastmail-account"
+  },
+  "connectFastmailButton": {
+    "message": "Fastmail koppelen"
+  },
+  "displayPrivacyPrefsSummary": {
+    "message": "Weergave- & privacyvoorkeuren"
+  },
+  "fastmailAccountsHeading": {
+    "message": "Fastmail-accounts ($1)"
+  },
+  "reorderHint": {
+    "message": "Sleep of gebruik de pijlen"
+  },
+  "accountNameAria": {
+    "message": "Accountnaam voor $1"
+  },
+  "dragToReorder": {
+    "message": "Sleep om te sorteren"
+  },
+  "moveUp": {
+    "message": "Omhoog"
+  },
+  "moveDown": {
+    "message": "Omlaag"
+  },
+  "moveAccountUpAria": {
+    "message": "$1 omhoog verplaatsen"
+  },
+  "moveAccountDownAria": {
+    "message": "$1 omlaag verplaatsen"
+  },
+  "confirmRemoveAccount": {
+    "message": "Dit account uit de extensie verwijderen?"
+  },
+  "addAnotherAccountHeading": {
+    "message": "Nog een account toevoegen"
+  },
+  "addAccountButton": {
+    "message": "Account toevoegen"
+  },
+  "connectAccountButton": {
+    "message": "Account koppelen"
+  },
+  "fieldAccountLabelOptional": {
+    "message": "Accountlabel (optioneel)"
+  },
+  "placeholderAccountLabel": {
+    "message": "bijv. Privé of Werk"
+  },
+  "fieldApiToken": {
+    "message": "Fastmail API-token"
+  },
+  "showApiTokenAria": {
+    "message": "API-token tonen"
+  },
+  "hideApiTokenAria": {
+    "message": "API-token verbergen"
+  },
+  "accountTokenInstructions": {
+    "message": "Maak in $1 een token aan met $2, $3 uitgeschakeld en alleen het bereik $4 aangevinkt."
+  },
+  "accountTokenSettingsLink": {
+    "message": "Fastmail-instellingen → Privacy & Beveiliging → API-tokens"
+  },
+  "accountTokenProtocolJmap": {
+    "message": "Protocol: JMAP"
+  },
+  "accountTokenReadOnlyAccess": {
+    "message": "Alleen-lezen toegang"
+  },
+  "accountTokenMaskedEmailScope": {
+    "message": "Gemaskeerde e-mail"
+  },
+  "verifying": {
+    "message": "Controleren…"
+  },
+  "contextMenuConfigure": {
+    "message": "Gemaskeerde e-mail maken (Fastmail-account toevoegen…)"
+  },
+  "contextMenuCreate": {
+    "message": "Gemaskeerde e-mail maken"
+  },
+  "toastClickToolbarToAddToken": {
+    "message": "Klik op het Masquerade-pictogram in de werkbalk om je Fastmail API-token toe te voegen."
+  },
+  "toastMaskedEmailFilled": {
+    "message": "Gemaskeerde e-mail ingevuld"
+  },
+  "toastMaskedEmailFilledAccount": {
+    "message": "Gemaskeerde e-mail ingevuld ($1)"
+  },
+  "toastMaskedEmailCreated": {
+    "message": "Gemaskeerde e-mail gemaakt"
+  },
+  "toastMaskedEmailCreatedAccount": {
+    "message": "Gemaskeerde e-mail gemaakt ($1)"
+  },
+  "toastMaskedEmailCreatedAndFilled": {
+    "message": "Gemaskeerde e-mail gemaakt & ingevuld"
+  },
+  "inlineFillAction": {
+    "message": "Invullen"
+  },
+  "inlineCreateNewAction": {
+    "message": "Nieuwe gemaskeerde e-mail maken"
+  },
+  "inlineCreatePillLabel": {
+    "message": "Gemaskeerde e-mail maken"
+  },
+  "inlineBackToExistingAria": {
+    "message": "Terug naar bestaande gemaskeerde e-mails"
+  },
+  "inlineCloseAria": {
+    "message": "Masquerade sluiten"
+  },
+  "inlineCloseTooltip": {
+    "message": "Sluiten (Esc)"
+  },
+  "fieldAccount": {
+    "message": "Account"
+  },
+  "fieldPrefixOptional": {
+    "message": "Voorvoegsel (optioneel)"
+  },
+  "placeholderPrefixShort": {
+    "message": "bijv. nieuwsbrief"
+  },
+  "inlineCreateAndFill": {
+    "message": "Maken & invullen"
+  },
+  "inlineCreateAndFillDomain": {
+    "message": "Maken & invullen @$1"
+  },
+  "errorSelectedAccountMissing": {
+    "message": "Het geselecteerde account bestaat niet meer."
+  },
+  "errorAccountNotFound": {
+    "message": "Account niet gevonden."
+  },
+  "errorActionFailed": {
+    "message": "Actie mislukt."
+  },
+  "errorCreateMaskedEmailFailed": {
+    "message": "Kan gemaskeerde e-mail niet maken."
+  },
+  "errorEnterApiToken": {
+    "message": "Voer een Fastmail API-token in."
+  },
+  "errorConnectFastmail": {
+    "message": "Kan geen verbinding maken met Fastmail."
+  },
+  "errorLoadFastmailContext": {
+    "message": "Kan Fastmail-context niet laden."
+  },
+  "errorInlineAccountNotFound": {
+    "message": "Het geselecteerde Fastmail-account is niet gevonden. Open de extensie om je accounts te controleren."
+  },
+  "errorContextMenuAccountNotFound": {
+    "message": "Het geselecteerde Fastmail-account is niet gevonden. Open de extensie opnieuw om je accounts te controleren."
+  },
+  "errorUnexpectedCreateMask": {
+    "message": "Onverwachte fout bij het maken van een gemaskeerde e-mail."
+  },
+  "errorInlineExtensionUnreachable": {
+    "message": "Kan de Fastmail-extensie niet bereiken. Probeer het opnieuw of herlaad de pagina."
+  },
+  "errorPrefixTooLong": {
+    "message": "Het voorvoegsel mag maximaal 64 tekens lang zijn."
+  },
+  "errorPrefixInvalidChars": {
+    "message": "Het voorvoegsel mag alleen kleine letters (a-z), cijfers (0-9) en liggende streepjes (_) bevatten."
+  },
+  "errorInvalidFastmailApiUrl": {
+    "message": "Ongeldige Fastmail API-URL ontvangen van sessie."
+  },
+  "errorFastmailApiUrlHttps": {
+    "message": "De Fastmail API-URL moet HTTPS gebruiken."
+  },
+  "errorNonFastmailHost": {
+    "message": "Weigering om token te verzenden naar niet-Fastmail-host: $1"
+  },
+  "errorEnterFastmailApiToken": {
+    "message": "Voer een Fastmail API-token in."
+  },
+  "errorCouldNotReachFastmail": {
+    "message": "Kan Fastmail niet bereiken: $1"
+  },
+  "errorInvalidOrExpiredToken": {
+    "message": "Ongeldig of verlopen API-token. Controleer je token in Fastmail-instellingen → Privacy & Beveiliging → API-tokens."
+  },
+  "errorSessionRequestFailed": {
+    "message": "Fastmail-sessieverzoek mislukt (HTTP $1)."
+  },
+  "errorMissingMaskedEmailScope": {
+    "message": "Dit API-token heeft het bereik \"Gemaskeerde e-mail\" niet ingeschakeld. Maak in Fastmail een token aan met toegang tot gemaskeerde e-mail."
+  },
+  "errorNetworkContactingFastmail": {
+    "message": "Netwerkfout bij verbinden met Fastmail: $1"
+  },
+  "errorAuthenticationFailed": {
+    "message": "Authenticatie mislukt. Je Fastmail API-token is mogelijk ingetrokken."
+  },
+  "errorFastmailApiHttp": {
+    "message": "Fastmail API-fout (HTTP $1)."
+  },
+  "errorUnexpectedJmapResponse": {
+    "message": "Onverwacht JMAP-antwoord van Fastmail."
+  },
+  "errorFastmailJmap": {
+    "message": "Fastmail JMAP-fout: $1"
+  },
+  "errorEmptyJmapList": {
+    "message": "Leeg JMAP-antwoord bij ophalen van gemaskeerde e-mails."
+  },
+  "errorEmptyJmapCreate": {
+    "message": "Leeg JMAP-antwoord bij maken van gemaskeerde e-mail."
+  },
+  "errorEmptyJmapUpdate": {
+    "message": "Leeg JMAP-antwoord bij bijwerken van gemaskeerde e-mail."
+  },
+  "errorEmptyJmapDestroy": {
+    "message": "Leeg JMAP-antwoord bij definitief verwijderen van gemaskeerde e-mail."
+  },
+  "errorCreateMaskJmap": {
+    "message": "Kan gemaskeerde e-mail niet maken ($1)."
+  },
+  "errorFastmailNoCreatedMask": {
+    "message": "Fastmail heeft de gemaakte gemaskeerde e-mail niet teruggegeven."
+  },
+  "errorUpdateMaskJmap": {
+    "message": "Kan gemaskeerde e-mail niet bijwerken ($1)."
+  },
+  "errorDestroyMaskJmap": {
+    "message": "Kan gemaskeerde e-mail niet definitief verwijderen ($1)."
+  },
+  "unknownError": {
+    "message": "onbekende fout"
+  }
+}
