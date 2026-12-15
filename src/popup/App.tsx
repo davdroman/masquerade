@@ -117,6 +117,7 @@ export function App({ surface }: AppProps) {
   const contentRef = useRef<HTMLElement>(null);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const clearSiteTimerRef = useRef<number | null>(null);
   const accountsRef = useRef<FastmailAccount[]>(accounts);
   accountsRef.current = accounts;
   const masksByAccountRef = useRef<Record<string, MaskedEmail[]>>({});
@@ -151,20 +152,54 @@ export function App({ surface }: AppProps) {
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
+      if (clearSiteTimerRef.current !== null) {
+        window.clearTimeout(clearSiteTimerRef.current);
+      }
     };
+  }, []);
+
+  const applyTabSite = useCallback((tab: chrome.tabs.Tab | undefined) => {
+    const rawUrl = tab?.pendingUrl || tab?.url;
+    const next = extractTabSiteInfo(rawUrl);
+
+    if (next) {
+      if (clearSiteTimerRef.current !== null) {
+        window.clearTimeout(clearSiteTimerRef.current);
+        clearSiteTimerRef.current = null;
+      }
+      setCurrentSite((prev) =>
+        prev?.origin === next.origin && prev?.domain === next.domain ? prev : next,
+      );
+      return;
+    }
+
+    // While a new or navigating tab is still loading without a resolved URL yet,
+    // wait briefly before clearing Current Site so same-site tab opens don't flicker.
+    if (tab?.status === "loading") {
+      if (clearSiteTimerRef.current === null) {
+        clearSiteTimerRef.current = window.setTimeout(() => {
+          clearSiteTimerRef.current = null;
+          setCurrentSite((prev) => (prev === null ? prev : null));
+        }, 180);
+      }
+      return;
+    }
+
+    if (clearSiteTimerRef.current !== null) {
+      window.clearTimeout(clearSiteTimerRef.current);
+      clearSiteTimerRef.current = null;
+    }
+    setCurrentSite((prev) => (prev === null ? prev : null));
   }, []);
 
   const refreshActiveTabSite = useCallback(async () => {
     try {
       const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-      const next = extractTabSiteInfo(tabs[0]?.url);
-      setCurrentSite((prev) =>
-        prev?.origin === next?.origin && prev?.domain === next?.domain ? prev : next,
-      );
+      applyTabSite(tabs[0]);
     } catch {
-      setCurrentSite((prev) => (prev === null ? prev : null));
+      applyTabSite(undefined);
     }
-  }, []);
+  }, [applyTabSite]);
 
   // Load accounts, cached masks, settings, and active tab in parallel on mount.
   useEffect(() => {
@@ -194,7 +229,7 @@ export function App({ surface }: AppProps) {
       setAccounts(storage.accounts);
       setSelectedAccountId(storage.selectedAccountId);
       setSettings(storage.settings);
-      setCurrentSite(extractTabSiteInfo(tabs[0]?.url));
+      setCurrentSite(extractTabSiteInfo(tabs[0]?.pendingUrl || tabs[0]?.url));
       if (storage.accounts.length === 0) {
         setView("settings");
       } else {
@@ -245,8 +280,11 @@ export function App({ surface }: AppProps) {
       changeInfo: chrome.tabs.OnUpdatedInfo,
       tab: chrome.tabs.Tab,
     ) => {
-      if (tab.active && (changeInfo.url || changeInfo.status === "complete")) {
-        void refreshActiveTabSite();
+      if (
+        tab.active &&
+        (changeInfo.url || changeInfo.status === "loading" || changeInfo.status === "complete")
+      ) {
+        applyTabSite(tab);
       }
     };
     const handleWindowFocus = (windowId: number) => {
@@ -264,7 +302,7 @@ export function App({ surface }: AppProps) {
       chrome.tabs.onUpdated?.removeListener(handleUpdated);
       chrome.windows?.onFocusChanged?.removeListener(handleWindowFocus);
     };
-  }, [refreshActiveTabSite]);
+  }, [applyTabSite, refreshActiveTabSite]);
 
   // Global keyboard shortcuts: "/" focuses search, "Escape" closes create form or settings.
   useEffect(() => {

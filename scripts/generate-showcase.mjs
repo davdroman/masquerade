@@ -141,7 +141,7 @@ const BASE_STYLES = `
   }
 `;
 
-function buildReadmePanelShowcaseHtml(images) {
+function buildReadmeShowcaseHtml(images) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -154,92 +154,116 @@ function buildReadmePanelShowcaseHtml(images) {
     height: 100%;
     padding: 24px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 386px 1fr;
     gap: 20px;
     align-items: stretch;
   }
 
-  .panel-frame {
+  .split-frame {
+    position: relative;
     min-height: 0;
+    background: #1b1e20;
   }
 
-  .panel-frame > img {
+  .split-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .split-layer img {
     width: 100%;
     height: auto;
     object-fit: unset;
     object-position: top center;
   }
-</style>
-</head>
-<body>
-  <div class="studio">
-    <div class="canvas">
-      <div class="frame panel-frame">
-        <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel dark theme" />
-      </div>
-      <div class="frame frame--light panel-frame">
-        <img src="${images.sidepanelLightMatched}" alt="Masquerade side panel light theme" />
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
-}
 
-function buildReadmeInlineShowcaseHtml(images) {
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8" />
-<style>
-  ${BASE_STYLES}
-
-  .canvas {
-    width: 100%;
-    height: 100%;
-    padding: 24px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 20px;
-    align-items: stretch;
+  .split-layer--light {
+    clip-path: inset(0 50% 0 0);
+    background: #f4f5f5;
   }
 
-  .panel-frame {
+  .split-layer--dark {
+    clip-path: inset(0 0 0 50%);
+    background: #1b1e20;
+  }
+
+  .split-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-1px);
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.22) 0%,
+      rgba(0, 0, 0, 0.22) 50%,
+      rgba(255, 255, 255, 0.24) 50%,
+      rgba(255, 255, 255, 0.24) 100%
+    );
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .right-stack {
+    display: grid;
+    grid-template-rows: 290px 1fr;
+    gap: 18px;
     min-height: 0;
   }
 
-  .inline-img {
+  .inline-card {
+    min-height: 0;
+  }
+
+  .inline-card .inline-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 24%;
   }
 
-  .inline-img--popover {
-    object-position: 50% 42%;
+  .inline-card .inline-img--picker {
+    object-position: 50% 13%;
+  }
+
+  .inline-card .inline-img--popover {
+    object-position: 50% 34%;
   }
 </style>
 </head>
 <body>
   <div class="studio">
     <div class="canvas">
-      <div class="frame panel-frame">
-        <div class="browser-chrome">
-          <div class="browser-dots"><span></span><span></span><span></span></div>
-          <div class="browser-url">github.com/signup</div>
+      <div class="frame split-frame">
+        <div class="split-layer split-layer--light">
+          <img src="${images.sidepanelLightMatched}" alt="Masquerade side panel light theme" />
         </div>
-        <div class="browser-body">
-          <img class="inline-img" src="${images.inlineDarkPill}" alt="In-page existing masked email picker" />
+        <div class="split-layer split-layer--dark">
+          <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel dark theme" />
         </div>
+        <div class="split-divider" aria-hidden="true"></div>
       </div>
 
-      <div class="frame panel-frame">
-        <div class="browser-chrome">
-          <div class="browser-dots"><span></span><span></span><span></span></div>
-          <div class="browser-url">github.com/signup</div>
+      <div class="right-stack">
+        <div class="frame inline-card">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">github.com/signup</div>
+          </div>
+          <div class="browser-body">
+            <img class="inline-img inline-img--picker" src="${images.inlineDarkPill}" alt="In-page existing masked email picker" />
+          </div>
         </div>
-        <div class="browser-body">
-          <img class="inline-img inline-img--popover" src="${images.inlineDarkPopover}" alt="In-page Create Masked Email popover" />
+
+        <div class="frame inline-card">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">github.com/signup</div>
+          </div>
+          <div class="browser-body">
+            <img class="inline-img inline-img--popover" src="${images.inlineDarkPopover}" alt="In-page Create Masked Email popover" />
+          </div>
         </div>
       </div>
     </div>
@@ -718,18 +742,11 @@ async function main() {
 
   const assets = [
     {
-      outputPath: path.join(docsDir, "showcase-panel.png"),
-      width: 860,
-      height: 750,
+      outputPath: path.join(docsDir, "showcase.png"),
+      width: 920,
+      height: 784,
       scale: 2,
-      html: buildReadmePanelShowcaseHtml(images),
-    },
-    {
-      outputPath: path.join(docsDir, "showcase-inline.png"),
-      width: 860,
-      height: 520,
-      scale: 2,
-      html: buildReadmeInlineShowcaseHtml(images),
+      html: buildReadmeShowcaseHtml(images),
     },
     {
       outputPath: path.join(storeAssetsDir, "screenshot-1-sidepanel.png"),
