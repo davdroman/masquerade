@@ -166,7 +166,7 @@ const SHADOW_STYLES = `
     font-size: 12.5px;
     font-weight: 600;
     line-height: 1.2;
-    padding: 6px 8px 6px 9px;
+    padding: 6px 10px 6px 9px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -183,7 +183,7 @@ const SHADOW_STYLES = `
   .fme-pill-trigger:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
-    border-radius: 999px 0 0 999px;
+    border-radius: 999px;
   }
 
   .fme-pill-icon {
@@ -223,40 +223,6 @@ const SHADOW_STYLES = `
     flex-shrink: 0;
   }
 
-  .fme-pill-divider {
-    width: 1px;
-    height: 16px;
-    background: var(--border-subtle);
-    flex-shrink: 0;
-  }
-
-  .fme-pill-dismiss {
-    appearance: none;
-    border: 0;
-    background: transparent;
-    color: var(--btn-subtle-fg);
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background-color 120ms ease, color 120ms ease;
-  }
-
-  .fme-pill-dismiss:hover {
-    background: var(--btn-subtle-bg-hover);
-    color: var(--btn-subtle-fg-hover);
-  }
-
-  .fme-pill-dismiss:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-    border-radius: 0 999px 999px 0;
-  }
-
   /* Expanded Popover */
   .fme-popover {
     width: ${POPOVER_WIDTH}px;
@@ -285,7 +251,7 @@ const SHADOW_STYLES = `
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-width: 0;
+    flex-shrink: 0;
     font-size: 12.5px;
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -296,9 +262,10 @@ const SHADOW_STYLES = `
   .fme-header-right {
     display: inline-flex;
     align-items: center;
+    justify-content: flex-end;
     gap: 5px;
+    flex: 1 1 auto;
     min-width: 0;
-    flex-shrink: 1;
   }
 
   .fme-site-badge {
@@ -309,7 +276,8 @@ const SHADOW_STYLES = `
     border: 1px solid var(--border);
     border-radius: 999px;
     padding: 1px 7px;
-    max-width: 112px;
+    max-width: 100%;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1110,26 +1078,7 @@ function installInlineHelper(): void {
     chevron.appendChild(createChevronDownSvg());
     trigger.appendChild(chevron);
 
-    const divider = document.createElement("span");
-    divider.className = "fme-pill-divider";
-    divider.setAttribute("aria-hidden", "true");
-
-    const dismissBtn = document.createElement("button");
-    dismissBtn.type = "button";
-    dismissBtn.className = "fme-pill-dismiss";
-    dismissBtn.setAttribute("aria-label", "Dismiss Masked Email helper");
-    dismissBtn.title = "Dismiss";
-    dismissBtn.appendChild(createCloseSvg(12));
-    dismissBtn.addEventListener("mousedown", (event) => {
-      event.preventDefault();
-    });
-    dismissBtn.addEventListener("click", () => {
-      hideOverlay();
-    });
-
     pill.appendChild(trigger);
-    pill.appendChild(divider);
-    pill.appendChild(dismissBtn);
     overlayEl.appendChild(pill);
 
     positionOverlay();
