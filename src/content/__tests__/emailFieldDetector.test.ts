@@ -24,7 +24,6 @@ function makeInput(overrides: Partial<EmailInputDescriptor> = {}): EmailInputDes
 describe("isExcludedPageUrl", () => {
   it("excludes non-http(s) URLs and malformed URLs", () => {
     expect(isExcludedPageUrl("chrome://extensions")).toBe(true);
-    expect(isExcludedPageUrl("dia://settings")).toBe(true);
     expect(isExcludedPageUrl("about:blank")).toBe(true);
     expect(isExcludedPageUrl("edge://flags")).toBe(true);
     expect(isExcludedPageUrl("file:///Users/test/signup.html")).toBe(true);

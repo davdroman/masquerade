@@ -39,7 +39,7 @@ function isFastmailHostname(hostname: string): boolean {
 }
 
 /**
- * Returns true for non-http(s) URLs (chrome:, dia:, about:, edge:, file:, etc.)
+ * Returns true for non-http(s) URLs (chrome:, about:, edge:, file:, etc.)
  * and Fastmail's own domains so the inline helper never appears on them.
  */
 export function isExcludedPageUrl(urlString: string): boolean {

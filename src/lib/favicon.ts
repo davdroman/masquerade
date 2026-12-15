@@ -1,6 +1,6 @@
 /**
  * Privacy-first favicon resolution:
- * 1. Always checks Chrome/Dia's local `/_favicon/` cache first (zero network requests).
+ * 1. Always checks Chrome's local `/_favicon/` cache first (zero network requests).
  * 2. Detects Chrome's generic uncached globe placeholder by comparing bytes against a guaranteed-uncached probe URL.
  * 3. Only if the user explicitly opts in (`remoteFaviconFallback: true`), falls back to DuckDuckGo's icon endpoint.
  * 4. Otherwise renders a crisp deterministic colored letter monogram.

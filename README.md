@@ -1,4 +1,4 @@
-# Fastmail Masked Email (Chrome / Dia Extension)
+# Fastmail Masked Email (Chrome Extension)
 
 A minimal, auditable Manifest V3 Chromium extension for creating, searching, and managing Fastmail Masked Emails across one or more Fastmail accounts.
 
@@ -11,6 +11,8 @@ A minimal, auditable Manifest V3 Chromium extension for creating, searching, and
 - **Search & filter**: Fast multi-token search across email, domain, description, state, and account label, with `Active`, `Disabled`, `Deleted`, and `All` filters.
 - **Create & copy**: Generate a new masked email (with auto-detected `forDomain`, optional description, and optional custom prefix) and copy it immediately to your clipboard.
 - **Manage existing masks**: Edit domain/description, enable/disable, soft-delete (bounce mail), or permanently destroy unused addresses.
+- **Inline email-field helper (opt-in)**: Optionally shows a compact prompt below focused email fields on web pages so you can 1-click fill an existing masked email for that site or create a new one without leaving the form. Uses optional host permissions and registers no content script until enabled.
+- **Keyboard shortcut**: Assign a browser shortcut in `chrome://extensions/shortcuts` (linked directly from **Settings**) to open and close the extension.
 - **Right-click input menu**: Right-click any editable input field to create and fill a masked email directly:
   - With **1 account**, clicks directly into **Create Masked Email**.
   - With **2+ accounts**, opens a submenu asking which account to create it for.
@@ -21,7 +23,7 @@ A minimal, auditable Manifest V3 Chromium extension for creating, searching, and
 - **Privacy-by-default favicons**: Reads strictly from the browser's on-device `/_favicon/` cache with zero outbound requests. Optional DuckDuckGo icon fallback (`icons.duckduckgo.com`) is **off by default**.
 - **Device-only token storage**: API tokens are saved exclusively in `chrome.storage.local` (never synced to Chrome Sync).
 - **Strict host permissions**: API host permissions are limited to `https://api.fastmail.com/*` and `https://jmap.fastmail.com/*`, and JMAP `apiUrl` responses are validated to HTTPS `*.fastmail.com` hosts before sending Bearer tokens.
-- **No permanent content scripts**: Page interaction happens only when you click the context menu (`activeTab` + `scripting`), and API tokens never leave the extension's background service worker.
+- **Opt-in page access**: By default, no content scripts are registered and page interaction happens only when you click the context menu (`activeTab` + `scripting`). Enabling the inline email-field helper requests optional site access and registers `content.js` dynamically — disabling it unregisters the script and revokes site access. API tokens never leave the extension's background service worker.
 
 ## Setup & Build
 
@@ -39,10 +41,10 @@ For live rebuilds while developing:
 mise run dev
 ```
 
-## Load in Chrome or Dia
+## Load in Chrome (or any Chromium browser)
 
 1. Run `mise run build` to generate `dist/`.
-2. Open `chrome://extensions` (or `dia://extensions` in Dia).
+2. Open `chrome://extensions`.
 3. Enable **Developer mode** (top right).
 4. Click **Load unpacked** and select the `dist/` directory.
 
