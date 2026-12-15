@@ -10,9 +10,9 @@ import {
   CheckIcon,
   CopyIcon,
   EditIcon,
-  PauseIcon,
-  PlayIcon,
   RestoreIcon,
+  ToggleOffIcon,
+  ToggleOnIcon,
   TrashIcon,
 } from "./Icons";
 import { SiteIcon } from "./SiteIcon";
@@ -338,11 +338,11 @@ export const MaskItem = memo(function MaskItem({
             onClick={handleToggleState}
           >
             {isEnabledOrPending ? (
-              <PauseIcon size={14} />
+              <ToggleOnIcon size={15} />
             ) : mask.state === "deleted" ? (
               <RestoreIcon size={14} />
             ) : (
-              <PlayIcon size={14} />
+              <ToggleOffIcon size={15} />
             )}
           </button>
           {(canDelete || canDestroy) && (

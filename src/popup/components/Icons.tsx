@@ -114,19 +114,20 @@ export function EditIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function PauseIcon({ size = 14, className }: IconProps) {
+export function ToggleOnIcon({ size = 15, className }: IconProps) {
   return (
     <svg width={size} height={size} className={className} {...baseProps}>
-      <rect x="6" y="4" width="4" height="16" rx="1" />
-      <rect x="14" y="4" width="4" height="16" rx="1" />
+      <rect x="2" y="6" width="20" height="12" rx="6" />
+      <circle cx="16" cy="12" r="3" fill="currentColor" stroke="none" />
     </svg>
   );
 }
 
-export function PlayIcon({ size = 14, className }: IconProps) {
+export function ToggleOffIcon({ size = 15, className }: IconProps) {
   return (
     <svg width={size} height={size} className={className} {...baseProps}>
-      <polygon points="7 4.5 19.5 12 7 19.5 7 4.5" />
+      <rect x="2" y="6" width="20" height="12" rx="6" />
+      <circle cx="8" cy="12" r="2.75" />
     </svg>
   );
 }
