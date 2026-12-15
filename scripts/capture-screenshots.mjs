@@ -1125,9 +1125,13 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
         `Expected toast after 1-click fill to show existing mask, got "${fillToastText}"`,
       );
 
+      // Clearing the filled email field while focused should immediately reopen the Stage 1 prompt
+      await emailInput.fill("");
+      await waitForShadowSelector(page, ".fme-menu");
+
       assert(pageErrors.length === 0, `Page errors during matched Stage 1/2 checks: ${pageErrors.join("; ")}`);
       console.log(
-        "Verified matched Stage 1 menu (1-click fill, keyboard nav), Create-only popover, Back, × close, and Escape refocus",
+        "Verified matched Stage 1 menu (1-click fill, clear-to-reopen, keyboard nav), Create-only popover, Back, × close, and Escape refocus",
       );
     } finally {
       await context.close();

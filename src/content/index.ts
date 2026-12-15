@@ -1919,6 +1919,24 @@ function installInlineHelper(): void {
     handleCandidateFocused(rawTarget);
   }
 
+  function handleInput(event: Event): void {
+    if (mode !== "hidden") return;
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    if (host && (event.target === host || path.includes(host))) {
+      return;
+    }
+
+    const rawTarget = (path.length > 0 ? path[0] : event.target) as Element | null;
+    if (!(rawTarget instanceof HTMLInputElement) || rawTarget.value !== "") {
+      return;
+    }
+    if (getDeepActiveElement() !== rawTarget || !isEmailFieldElement(rawTarget)) {
+      return;
+    }
+
+    handleCandidateFocused(rawTarget);
+  }
+
   function handlePointerDown(event: PointerEvent): void {
     if (mode === "hidden") return;
     const path = typeof event.composedPath === "function" ? event.composedPath() : [];
@@ -2044,8 +2062,9 @@ function installInlineHelper(): void {
     }
   }
 
-  // While hidden, keep only a single capture-phase `focusin` listener attached for zero idle overhead.
+  // While hidden, keep only capture-phase `focusin` and fast-short-circuit `input` (for cleared email fields) attached.
   document.addEventListener("focusin", handleFocusIn, true);
+  document.addEventListener("input", handleInput, true);
 
   // If the script was injected while an email field is already focused, activate immediately.
   const initiallyActive = getDeepActiveElement();
