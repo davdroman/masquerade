@@ -44,7 +44,7 @@ export interface EncryptedBackupEnvelope {
 
 export type BackupInspection =
   | { valid: true; encrypted: true }
-  | { valid: true; encrypted: false; accountCount: number }
+  | { valid: true; encrypted: false; accountCount: number; inlineEmailHelper: boolean }
   | { valid: false; errorCode: "invalid_json" | "invalid_format" | "unsupported_version" };
 
 export type BackupErrorCode =
@@ -421,7 +421,14 @@ export function inspectBackup(rawText: string): BackupInspection {
     if (!Array.isArray(parsed.accounts)) {
       return { valid: false, errorCode: "invalid_format" };
     }
-    return { valid: true, encrypted: false, accountCount: parsed.accounts.length };
+    const inlineEmailHelper =
+      isPlainRecord(parsed.settings) && parsed.settings.inlineEmailHelper === true;
+    return {
+      valid: true,
+      encrypted: false,
+      accountCount: parsed.accounts.length,
+      inlineEmailHelper,
+    };
   }
 
   return { valid: false, errorCode: "invalid_format" };

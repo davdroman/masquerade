@@ -39,7 +39,7 @@ interface AccountsViewProps {
   onUpdateSettings: (patch: Partial<ExtensionSettings>) => Promise<void>;
   onApplyStorageData: (
     data: StorageData,
-    options?: { navigateToMasks?: boolean },
+    options?: { navigateToMasks?: boolean; needsInlinePermission?: boolean },
   ) => void;
   onSwitchDisplayMode: (mode: DisplayMode) => Promise<void>;
   onAddAccount: (account: Omit<FastmailAccount, "id" | "addedAt">) => Promise<void>;
@@ -115,6 +115,19 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const hasInlinePermRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void hasInlineHostPermission().then((has) => {
+      if (active) {
+        hasInlinePermRef.current = has;
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const trimmedRaw = rawText.trim();
   const inspection = useMemo(
@@ -140,13 +153,35 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
 
   async function handleImport() {
     if (!trimmedRaw) return;
+
+    // Request optional host permission synchronously in the click turn for plaintext
+    // backups that have Email Field Helper enabled, while the user gesture is active.
+    const shouldPromptInlineNow =
+      inspection?.valid === true &&
+      !inspection.encrypted &&
+      inspection.inlineEmailHelper &&
+      hasInlinePermRef.current === false;
+    const inlinePermissionPromise = shouldPromptInlineNow
+      ? requestInlineHostPermission()
+      : null;
+
     setError(null);
     setSuccess(null);
     setBusy(true);
     try {
-      const payload = await parseBackup(trimmedRaw, passphrase || undefined);
-      const canEnableInline = await hasInlineHostPermission();
+      const [payload, promptedGrant] = await Promise.all([
+        parseBackup(trimmedRaw, passphrase || undefined),
+        inlinePermissionPromise ?? Promise.resolve<boolean | null>(null),
+      ]);
+      const canEnableInline =
+        promptedGrant !== null ? promptedGrant : await hasInlineHostPermission();
+      if (canEnableInline) {
+        hasInlinePermRef.current = true;
+      }
       const result = await applyBackupToStorage(payload, { canEnableInline });
+      if (result.data.settings.inlineEmailHelper) {
+        void syncInlineContentScript(true).then(() => injectInlineHelperIntoActiveTab());
+      }
 
       setRawText("");
       setPassphrase("");
@@ -441,8 +476,14 @@ export function AccountsView({
     setSyncBusy(true);
     try {
       if (checked) {
-        const result = await enableChromeSync();
-        onApplyStorageData(result.data);
+        const canEnableInline = await hasInlineHostPermission();
+        const result = await enableChromeSync({ canEnableInline });
+        if (result.data.settings.inlineEmailHelper) {
+          void syncInlineContentScript(true).then(() => injectInlineHelperIntoActiveTab());
+        }
+        onApplyStorageData(result.data, {
+          needsInlinePermission: result.needsInlinePermission,
+        });
         setHasSyncData(await hasChromeSyncData());
         if (result.pulledCount > 0) {
           setSyncStatus(
@@ -497,9 +538,16 @@ export function AccountsView({
     setSyncError(null);
     setSyncBusy(true);
     try {
-      const result = await enableChromeSync();
+      const canEnableInline = await hasInlineHostPermission();
+      const result = await enableChromeSync({ canEnableInline });
+      if (result.data.settings.inlineEmailHelper) {
+        void syncInlineContentScript(true).then(() => injectInlineHelperIntoActiveTab());
+      }
       setHasSyncData(await hasChromeSyncData());
-      onApplyStorageData(result.data, { navigateToMasks: result.data.accounts.length > 0 });
+      onApplyStorageData(result.data, {
+        navigateToMasks: result.data.accounts.length > 0,
+        needsInlinePermission: result.needsInlinePermission,
+      });
       if (result.data.accounts.length === 0) {
         setSyncStatus(t("onboardingSyncEmpty"));
       }
@@ -563,14 +611,20 @@ export function AccountsView({
   }
 
   function handleSettingsImported(result: BackupImportResult) {
-    onApplyStorageData(result.data, { navigateToMasks: false });
+    onApplyStorageData(result.data, {
+      navigateToMasks: false,
+      needsInlinePermission: result.needsInlinePermission,
+    });
     if (result.data.settings.chromeSyncEnabled) {
       void hasChromeSyncData().then(setHasSyncData);
     }
   }
 
   function handleOnboardingImported(result: BackupImportResult) {
-    onApplyStorageData(result.data, { navigateToMasks: result.data.accounts.length > 0 });
+    onApplyStorageData(result.data, {
+      navigateToMasks: result.data.accounts.length > 0,
+      needsInlinePermission: result.needsInlinePermission,
+    });
   }
 
   async function saveRename(accountId: string) {

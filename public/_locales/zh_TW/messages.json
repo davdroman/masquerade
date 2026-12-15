@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "請在設定中重新開啟「電子郵件欄位小幫手」，以在此瀏覽器設定檔中授予網站存取權限。"
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "允許網站存取權限，即可在此設定檔中啟用電子郵件欄位助手。",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "允許存取",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "這不是有效的 JSON 格式。"
   },

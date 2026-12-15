@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Włącz ponownie Pomocnika pól e-mail w Ustawieniach, aby przyznać dostęp do stron w tym profilu przeglądarki."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Zezwól na dostęp do witryn, aby włączyć Pomocnika pól e-mail w tym profilu.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Zezwól na dostęp",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "To nie wygląda na prawidłowy JSON."
   },

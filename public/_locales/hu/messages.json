@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Kapcsold vissza az E-mail mező segédet a Beállításokban a webhely-hozzáférés megadásához ebben a böngészőprofilban."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Engedélyezd a webhely-hozzáférést az E-mail-mező segéd bekapcsolásához ebben a profilban.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Hozzáférés engedélyezése",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Ez nem tűnik érvényes JSON-nak."
   },

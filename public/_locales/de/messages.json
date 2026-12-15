@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Aktiviere den E-Mail-Feld-Helfer in den Einstellungen erneut, um Website-Zugriff in diesem Browserprofil zu erteilen."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Website-Zugriff erlauben, um den E-Mail-Feld-Helfer in diesem Profil zu aktivieren.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Zugriff erlauben",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Das sieht nicht nach gültigem JSON aus."
   },

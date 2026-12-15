@@ -699,6 +699,14 @@
     "message": "Turn Email Field Helper back on in Settings to grant site access in this browser profile.",
     "description": "Extra note shown after importing a backup that had Email Field Helper enabled, when this profile lacks site permission"
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Allow site access to enable Email Field Helper in this profile.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Allow site access",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "That does not look like valid JSON.",
     "description": "Error shown when backup input is not valid JSON"

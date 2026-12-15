@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Знову ввімкніть «Помічник у полях email» у Налаштуваннях, щоб надати доступ до сайтів у цьому профілі браузера."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Дозвольте доступ до сайтів, щоб увімкнути помічник полів email у цьому профілі.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Дозволити доступ",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Це не схоже на коректний JSON."
   },

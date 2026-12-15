@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "请在设置中重新开启“邮箱输入框助手”，以在此浏览器配置文件中授予网站访问权限。"
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "允许网站访问权限，即可在此配置文件中启用邮箱输入框助手。",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "允许访问",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "这不是有效的 JSON 格式。"
   },

@@ -498,10 +498,13 @@ export async function pushLocalToChromeSync(data?: StorageData): Promise<void> {
  * - Local populated + remote empty: pushes local accounts and settings to sync.
  * - Both populated: merges accounts, keeps local settings, saves locally, and pushes merged state.
  */
-export async function enableChromeSync(): Promise<{
+export async function enableChromeSync(options?: {
+  canEnableInline?: boolean;
+}): Promise<{
   data: StorageData;
   pulledCount: number;
   pushedCount: number;
+  needsInlinePermission: boolean;
 }> {
   const local = await loadStorage();
   const syncArea = getChromeSyncArea();
@@ -512,6 +515,7 @@ export async function enableChromeSync(): Promise<{
       data: { ...local, settings: nextSettings },
       pulledCount: 0,
       pushedCount: 0,
+      needsInlinePermission: false,
     };
   }
 
@@ -522,12 +526,22 @@ export async function enableChromeSync(): Promise<{
   let nextSelectedAccountId: string | null;
   let pulledCount = 0;
   let shouldPush = false;
+  let needsInlinePermission = false;
+
+  const canEnableInline = options?.canEnableInline !== false;
 
   if (local.accounts.length === 0 && remote.accounts.length > 0) {
     nextAccounts = remote.accounts;
     pulledCount = remote.accounts.length;
+    const baseSettings = remote.hasSettings
+      ? remote.settings
+      : extractBackupSettings(local.settings);
+    if (baseSettings.inlineEmailHelper && !canEnableInline) {
+      needsInlinePermission = true;
+    }
     nextSettings = {
-      ...(remote.hasSettings ? remote.settings : extractBackupSettings(local.settings)),
+      ...baseSettings,
+      inlineEmailHelper: baseSettings.inlineEmailHelper && canEnableInline,
       chromeSyncEnabled: true,
     };
     nextSelectedAccountId = resolveSelectedAccountId(remote.selectedAccountId, nextAccounts);
@@ -546,8 +560,15 @@ export async function enableChromeSync(): Promise<{
     shouldPush = true;
   } else {
     nextAccounts = [];
+    const baseSettings = remote.hasSettings
+      ? remote.settings
+      : extractBackupSettings(local.settings);
+    if (baseSettings.inlineEmailHelper && !canEnableInline) {
+      needsInlinePermission = true;
+    }
     nextSettings = {
-      ...(remote.hasSettings ? remote.settings : extractBackupSettings(local.settings)),
+      ...baseSettings,
+      inlineEmailHelper: baseSettings.inlineEmailHelper && canEnableInline,
       chromeSyncEnabled: true,
     };
     nextSelectedAccountId = null;
@@ -580,6 +601,7 @@ export async function enableChromeSync(): Promise<{
     data: nextData,
     pulledCount,
     pushedCount: nextAccounts.length,
+    needsInlinePermission,
   };
 }
 

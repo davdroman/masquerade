@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "このブラウザープロファイルでサイトへのアクセス権限を付与するには、設定で「メール入力欄ヘルパー」を再度オンにしてください。"
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "このプロファイルでメール入力欄ヘルパーを有効にするには、サイトへのアクセスを許可してください。",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "アクセスを許可",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "有効な JSON 形式ではないようです。"
   },

@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Bu tarayıcı profilinde site erişimi vermek için Ayarlar'da E-posta Alanı Yardımcısı'nı tekrar açın."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Bu profilde E-posta Alanı Yardımcısı'nı etkinleştirmek için site erişimine izin verin.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Erişime izin ver",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Bu geçerli bir JSON gibi görünmüyor."
   },

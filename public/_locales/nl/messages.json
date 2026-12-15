@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Schakel E-mailveldhulp weer in bij Instellingen om sitetoegang te verlenen in dit browserprofiel."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Geef toegang tot websites om de E-mailveldhulp in dit profiel in te schakelen.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Toegang toestaan",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Dit lijkt geen geldige JSON te zijn."
   },

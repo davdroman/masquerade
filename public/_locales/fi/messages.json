@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Ota Sähköpostikentän apuri uudelleen käyttöön Asetuksissa myöntääksesi sivuston käyttöoikeuden tässä selainprofiilissa."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Salli sivustojen käyttö ottaaksesi sähköpostikenttäavustajan käyttöön tässä profiilissa.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Salli käyttö",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Tämä ei näytä kelvolliselta JSON-datalta."
   },

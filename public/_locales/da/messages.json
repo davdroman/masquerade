@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Slå E-mailfelthjælper til igen i Indstillinger for at give webstedsadgang i denne browserprofil."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Giv adgang til websteder for at aktivere E-mailfelthjælper i denne profil.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Giv adgang",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Det ligner ikke gyldig JSON."
   },

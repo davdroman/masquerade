@@ -8,6 +8,11 @@ import {
 } from "../lib/fastmail";
 import { t } from "../lib/i18n";
 import {
+  injectInlineHelperIntoActiveTab,
+  requestInlineHostPermission,
+  syncInlineContentScript,
+} from "../lib/inlineHelper";
+import {
   resolveMaskDomain,
   suggestDescriptionForDomain,
   type ResolvedDomain,
@@ -149,6 +154,8 @@ export function App({ surface }: AppProps) {
     accountLabel: string;
   } | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const [needsInlinePermissionBanner, setNeedsInlinePermissionBanner] = useState(false);
+  const [inlineBannerBusy, setInlineBannerBusy] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [lingeringStates, setLingeringStates] = useState<Map<string, LingerPhase>>(
     () => new Map(),
@@ -404,7 +411,12 @@ export function App({ surface }: AppProps) {
 
   // Keep settings in sync if changed in another surface.
   useEffect(() => {
-    return onSettingsChanged((next) => setSettings(next));
+    return onSettingsChanged((next) => {
+      setSettings(next);
+      if (next.inlineEmailHelper) {
+        setNeedsInlinePermissionBanner(false);
+      }
+    });
   }, []);
 
   // Keep accounts in sync when changed in another surface or pulled by Chrome Sync.
@@ -700,12 +712,18 @@ export function App({ surface }: AppProps) {
 
   function handleApplyStorageData(
     next: StorageData,
-    options?: { navigateToMasks?: boolean },
+    options?: { navigateToMasks?: boolean; needsInlinePermission?: boolean },
   ) {
     accountsRef.current = next.accounts;
     setAccounts(next.accounts);
     setSelectedAccountId(next.selectedAccountId);
     setSettings(next.settings);
+
+    if (options?.needsInlinePermission) {
+      setNeedsInlinePermissionBanner(true);
+    } else if (next.settings.inlineEmailHelper) {
+      setNeedsInlinePermissionBanner(false);
+    }
 
     if (next.accounts.length === 0) {
       setLoadErrors([]);
@@ -714,6 +732,23 @@ export function App({ surface }: AppProps) {
       setView("settings");
     } else if (options?.navigateToMasks) {
       setView("masks");
+    }
+  }
+
+  async function handleEnableInlineFromBanner() {
+    setInlineBannerBusy(true);
+    try {
+      const granted = await requestInlineHostPermission();
+      if (!granted) {
+        return;
+      }
+      const next = await updateSettings({ inlineEmailHelper: true });
+      setSettings(next);
+      setNeedsInlinePermissionBanner(false);
+      await syncInlineContentScript(true);
+      void injectInlineHelperIntoActiveTab();
+    } finally {
+      setInlineBannerBusy(false);
     }
   }
 
@@ -1200,6 +1235,30 @@ export function App({ surface }: AppProps) {
       </header>
 
       <main className="content" ref={contentRef}>
+        {needsInlinePermissionBanner && !settings.inlineEmailHelper && (
+          <div className="banner info banner-action" role="status">
+            <span>{t("backupImportInlinePermissionBanner")}</span>
+            <div className="mask-actions-right">
+              <button
+                type="button"
+                className="btn-secondary banner-action-btn"
+                disabled={inlineBannerBusy}
+                onClick={() => void handleEnableInlineFromBanner()}
+              >
+                {t("enableInlineHelperButton")}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => setNeedsInlinePermissionBanner(false)}
+                aria-label={t("dismiss")}
+              >
+                <CloseIcon size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
         {statusNotice && (
           <div className="banner info" role="status">
             <span>{statusNotice}</span>

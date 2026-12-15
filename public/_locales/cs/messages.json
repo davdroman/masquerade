@@ -528,6 +528,14 @@
   "backupImportInlinePermissionNote": {
     "message": "Zapněte Pomocníka v e-mailových polích znovu v Nastavení a udělte přístup k webům v tomto profilu prohlížeče."
   },
+  "backupImportInlinePermissionBanner": {
+    "message": "Povolte přístup k webům pro zapnutí Pomocníka e-mailových polí v tomto profilu.",
+    "description": "Banner message shown after restoring a backup or syncing when Email Field Helper needs site permission in the current browser profile"
+  },
+  "enableInlineHelperButton": {
+    "message": "Povolit přístup",
+    "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
+  },
   "errorBackupInvalidJson": {
     "message": "Toto nevypadá jako platný JSON."
   },

@@ -92,6 +92,7 @@ describe("exportBackup & parseBackup (plaintext)", () => {
       valid: true,
       encrypted: false,
       accountCount: 2,
+      inlineEmailHelper: true,
     });
 
     const parsed = await parseBackup(raw);
