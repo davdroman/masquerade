@@ -1,0 +1,124 @@
+/**
+ * Privacy-first favicon resolution:
+ * 1. Always checks Chrome/Dia's local `/_favicon/` cache first (zero network requests).
+ * 2. Detects Chrome's generic uncached globe placeholder by comparing bytes against a guaranteed-uncached probe URL.
+ * 3. Only if the user explicitly opts in (`remoteFaviconFallback: true`), falls back to DuckDuckGo's icon endpoint.
+ * 4. Otherwise renders a crisp deterministic colored letter monogram.
+ */
+
+const PROBE_URL = "https://fme-uncached-probe.invalid";
+const localCache = new Map<string, string | null>();
+let defaultGlobeSignaturePromise: Promise<string | null> | null = null;
+
+export function getLocalFaviconEndpoint(pageUrl: string, size = 32): string {
+  if (typeof chrome === "undefined" || !chrome.runtime?.getURL) {
+    return "";
+  }
+  const url = new URL(chrome.runtime.getURL("/_favicon/"));
+  url.searchParams.set("pageUrl", pageUrl);
+  url.searchParams.set("size", String(size));
+  return url.toString();
+}
+
+export function getDuckDuckGoFaviconUrl(domain: string): string {
+  return `https://icons.duckduckgo.com/ip3/${encodeURIComponent(domain)}.ico`;
+}
+
+function hashBytes(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer);
+  let hash = 2166136261;
+  for (let i = 0; i < bytes.length; i += 1) {
+    hash ^= bytes[i]!;
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${bytes.length}:${hash >>> 0}`;
+}
+
+async function fetchLocalSignature(pageUrl: string, size: number): Promise<{
+  endpoint: string;
+  signature: string;
+} | null> {
+  const endpoint = getLocalFaviconEndpoint(pageUrl, size);
+  if (!endpoint) return null;
+
+  try {
+    const response = await fetch(endpoint);
+    if (!response.ok) return null;
+    const buffer = await response.arrayBuffer();
+    if (buffer.byteLength === 0) return null;
+    return { endpoint, signature: hashBytes(buffer) };
+  } catch {
+    return null;
+  }
+}
+
+function getDefaultGlobeSignature(size: number): Promise<string | null> {
+  if (!defaultGlobeSignaturePromise) {
+    defaultGlobeSignaturePromise = fetchLocalSignature(PROBE_URL, size).then(
+      (res) => res?.signature ?? null,
+    );
+  }
+  return defaultGlobeSignaturePromise;
+}
+
+/**
+ * Checks whether the browser has a real (non-default-globe) cached favicon locally for `domain`.
+ * Returns the local `/_favicon/` URL if found, or `null` if uncached.
+ */
+export async function lookupLocalCachedFavicon(
+  domain: string,
+  size = 32,
+): Promise<string | null> {
+  const key = domain.toLowerCase();
+  if (localCache.has(key)) {
+    return localCache.get(key) ?? null;
+  }
+
+  const defaultSig = await getDefaultGlobeSignature(size);
+  const candidates = [`https://${key}`, `https://www.${key}`];
+
+  for (const candidate of candidates) {
+    const result = await fetchLocalSignature(candidate, size);
+    if (result && result.signature !== defaultSig) {
+      localCache.set(key, result.endpoint);
+      return result.endpoint;
+    }
+  }
+
+  localCache.set(key, null);
+  return null;
+}
+
+const MONOGRAM_COLORS = [
+  { bg: "#dbeafe", fg: "#1d4ed8" },
+  { bg: "#dcfce7", fg: "#15803d" },
+  { bg: "#fef3c7", fg: "#b45309" },
+  { bg: "#fce7f3", fg: "#be185d" },
+  { bg: "#ede9fe", fg: "#6d28d9" },
+  { bg: "#ffedd5", fg: "#c2410c" },
+  { bg: "#cffafe", fg: "#0e7490" },
+  { bg: "#e0e7ff", fg: "#4338ca" },
+] as const;
+
+export interface MonogramBadge {
+  letter: string;
+  bg: string;
+  fg: string;
+}
+
+export function getMonogramBadge(label: string): MonogramBadge {
+  const clean = label.trim().replace(/^www\./i, "");
+  const letterMatch = /[a-z0-9]/i.exec(clean);
+  const letter = (letterMatch?.[0] ?? "@").toUpperCase();
+
+  let hash = 0;
+  for (let i = 0; i < clean.length; i += 1) {
+    hash = (hash * 31 + clean.charCodeAt(i)) >>> 0;
+  }
+  const color = MONOGRAM_COLORS[hash % MONOGRAM_COLORS.length]!;
+  return {
+    letter,
+    bg: color.bg,
+    fg: color.fg,
+  };
+}

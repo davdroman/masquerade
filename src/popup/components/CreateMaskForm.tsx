@@ -1,0 +1,157 @@
+import { useState, type FormEvent } from "react";
+import { validateEmailPrefix } from "../../lib/domain";
+import type { CreateMaskedEmailInput, FastmailAccount } from "../../lib/types";
+
+interface CreateMaskFormProps {
+  accounts: FastmailAccount[];
+  defaultAccountId: string;
+  defaultForDomain: string;
+  onCreate: (accountId: string, input: CreateMaskedEmailInput) => Promise<void>;
+  onCancel: () => void;
+}
+
+export function getAccountMaskDomain(account: FastmailAccount): string {
+  if (account.defaultMaskDomain) return account.defaultMaskDomain;
+  const atIndex = account.username.indexOf("@");
+  if (atIndex >= 0 && atIndex < account.username.length - 1) {
+    return account.username.slice(atIndex + 1);
+  }
+  return account.label;
+}
+
+export function formatAccountOptionLabel(account: FastmailAccount): string {
+  const domain = getAccountMaskDomain(account);
+  if (account.label.toLowerCase().includes(domain.toLowerCase())) {
+    return `${account.label} (@${domain})`;
+  }
+  return `${account.label} · @${domain}`;
+}
+
+export function CreateMaskForm({
+  accounts,
+  defaultAccountId,
+  defaultForDomain,
+  onCreate,
+  onCancel,
+}: CreateMaskFormProps) {
+  const [accountId, setAccountId] = useState(defaultAccountId);
+  const [forDomain, setForDomain] = useState(defaultForDomain);
+  const [description, setDescription] = useState("");
+  const [emailPrefix, setEmailPrefix] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const prefixError = validateEmailPrefix(emailPrefix);
+  const selectedAccount = accounts.find((a) => a.id === accountId) ?? accounts[0];
+  const selectedMaskDomain = selectedAccount ? getAccountMaskDomain(selectedAccount) : "";
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (prefixError) return;
+
+    setError(null);
+    setSubmitting(true);
+    try {
+      await onCreate(accountId, {
+        forDomain: forDomain.trim(),
+        description: description.trim(),
+        emailPrefix: emailPrefix.trim() || undefined,
+        state: "enabled",
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create masked email.");
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div className="card">
+      <div className="section-header" style={{ marginBottom: 8 }}>
+        <span className="section-title">
+          New Masked Email{selectedMaskDomain ? ` · @${selectedMaskDomain}` : ""}
+        </span>
+        <button type="button" className="btn-ghost" onClick={onCancel} disabled={submitting}>
+          Close
+        </button>
+      </div>
+
+      <form className="form" onSubmit={handleSubmit}>
+        {accounts.length > 1 && (
+          <div className="field">
+            <label htmlFor="fme-create-account">Account &amp; Masked Domain</label>
+            <select
+              id="fme-create-account"
+              className="input"
+              value={accountId}
+              onChange={(e) => setAccountId(e.target.value)}
+              disabled={submitting}
+            >
+              {accounts.map((acc) => (
+                <option key={acc.id} value={acc.id}>
+                  {formatAccountOptionLabel(acc)}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className="field">
+          <label htmlFor="fme-create-domain">For Domain (optional)</label>
+          <input
+            id="fme-create-domain"
+            className="input"
+            type="text"
+            placeholder="https://example.com"
+            value={forDomain}
+            onChange={(e) => setForDomain(e.target.value)}
+            disabled={submitting}
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="fme-create-desc">Description (optional)</label>
+          <input
+            id="fme-create-desc"
+            className="input"
+            type="text"
+            placeholder="e.g. Newsletter, shopping account"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            disabled={submitting}
+            autoFocus
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="fme-create-prefix">Custom Prefix (optional)</label>
+          <input
+            id="fme-create-prefix"
+            className="input"
+            type="text"
+            placeholder="a-z, 0-9, _ (leave blank for random)"
+            value={emailPrefix}
+            onChange={(e) => setEmailPrefix(e.target.value.toLowerCase())}
+            disabled={submitting}
+            spellCheck={false}
+          />
+          {prefixError && <span className="field-error">{prefixError}</span>}
+        </div>
+
+        {error && <div className="banner error">{error}</div>}
+
+        <div className="form-actions">
+          <button type="button" className="btn-secondary" onClick={onCancel} disabled={submitting}>
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary" disabled={submitting || Boolean(prefixError)}>
+            {submitting
+              ? "Creating…"
+              : selectedMaskDomain
+                ? `Create @${selectedMaskDomain}`
+                : "Create & Copy"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
