@@ -66,13 +66,33 @@ export async function syncInlineContentScript(enabled: boolean): Promise<void> {
       if (isRegistered && typeof chrome.scripting.updateContentScripts === "function") {
         await chrome.scripting.updateContentScripts([descriptor]);
       } else if (!isRegistered && typeof chrome.scripting.registerContentScripts === "function") {
-        await chrome.scripting.registerContentScripts([descriptor]);
+        try {
+          await chrome.scripting.registerContentScripts([descriptor]);
+        } catch (registerError) {
+          const msg = registerError instanceof Error ? registerError.message : String(registerError);
+          if (
+            /duplicate script id/i.test(msg) &&
+            typeof chrome.scripting.updateContentScripts === "function"
+          ) {
+            await chrome.scripting.updateContentScripts([descriptor]);
+          } else {
+            throw registerError;
+          }
+        }
       }
     } else if (isRegistered && typeof chrome.scripting.unregisterContentScripts === "function") {
-      await chrome.scripting.unregisterContentScripts({ ids: [INLINE_SCRIPT_ID] });
+      try {
+        await chrome.scripting.unregisterContentScripts({ ids: [INLINE_SCRIPT_ID] });
+      } catch (unregisterError) {
+        const msg =
+          unregisterError instanceof Error ? unregisterError.message : String(unregisterError);
+        if (!/nonexistent script id/i.test(msg)) {
+          throw unregisterError;
+        }
+      }
     }
   } catch (error) {
-    console.error("[fastmail-masked-email] Failed to sync inline content script:", error);
+    console.error("[masquerade] Failed to sync inline content script:", error);
   }
 }
 

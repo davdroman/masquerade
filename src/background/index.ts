@@ -58,7 +58,7 @@ function syncContextMenus(accounts: FastmailAccount[]): Promise<void> {
       }
     })
     .catch((error) => {
-      console.error("[fastmail-masked-email] Failed to sync context menus:", error);
+      console.error("[masquerade] Failed to sync context menus:", error);
     });
   return menuSyncChain;
 }
@@ -75,7 +75,7 @@ async function applyDisplayMode(displayMode: DisplayMode): Promise<void> {
       await chrome.action.setPopup({ popup: "popup.html" });
     }
   } catch (error) {
-    console.error("[fastmail-masked-email] Failed to apply display mode:", error);
+    console.error("[masquerade] Failed to apply display mode:", error);
   }
 }
 
@@ -90,7 +90,7 @@ function reconcileInlineHelper(enabled: boolean): Promise<void> {
       await syncInlineContentScript(enabled);
     })
     .catch((error) => {
-      console.error("[fastmail-masked-email] Failed to reconcile inline helper:", error);
+      console.error("[masquerade] Failed to reconcile inline helper:", error);
     });
   return inlineSyncChain;
 }
@@ -453,7 +453,7 @@ function injectEmailAndToast(
   };
 
   if (errorMessage || !email) {
-    showToast("Fastmail Masked Email", errorMessage || "Failed to create masked email.", true);
+    showToast("Masquerade", errorMessage || "Failed to create masked email.", true);
     return;
   }
 
@@ -585,7 +585,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       await runInject(tabId, info.frameId, [
         null,
         null,
-        "Click the Fastmail Masked Email toolbar icon to add your Fastmail API token.",
+        "Click the Masquerade toolbar icon to add your Fastmail API token.",
       ]);
     })();
     return;
@@ -627,7 +627,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       const message =
         error instanceof Error ? error.message : "Unexpected error creating masked email.";
       await runInject(tabId, info.frameId, [null, null, message]).catch((injectErr) => {
-        console.error("[fastmail-masked-email] Could not show error toast:", injectErr);
+        console.error("[masquerade] Could not show error toast:", injectErr);
       });
     }
   })();

@@ -626,7 +626,7 @@ export function App({ surface }: AppProps) {
             height={22}
             className="brand-icon"
           />
-          <span>Masked Email</span>
+          <span>Masquerade</span>
         </h1>
 
         <div className="header-controls">

@@ -1,6 +1,6 @@
-# Fastmail Masked Email (Chrome Extension)
+# Masquerade
 
-A minimal, auditable Manifest V3 Chromium extension for creating, searching, and managing Fastmail Masked Emails across one or more Fastmail accounts.
+A minimal, auditable Manifest V3 Chrome extension for creating, searching, and managing Fastmail Masked Emails across one or more Fastmail accounts.
 
 ## Features
 

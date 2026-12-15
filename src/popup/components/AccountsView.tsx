@@ -348,7 +348,7 @@ export function AccountsView({
         <p>
           This extension is open source, so you can inspect every line of code on{" "}
           <a
-            href="https://github.com/davdroman/fastmail-masked-email"
+            href="https://github.com/davdroman/masquerade"
             target="_blank"
             rel="noreferrer"
           >

@@ -1064,7 +1064,7 @@ function installInlineHelper(): void {
     const pill = document.createElement("div");
     pill.className = "fme-pill";
     pill.setAttribute("role", "region");
-    pill.setAttribute("aria-label", "Fastmail Masked Email");
+    pill.setAttribute("aria-label", "Masquerade");
 
     const trigger = document.createElement("button");
     trigger.type = "button";
@@ -1151,7 +1151,7 @@ function installInlineHelper(): void {
     const popover = document.createElement("div");
     popover.className = "fme-popover";
     popover.setAttribute("role", "dialog");
-    popover.setAttribute("aria-label", "Fastmail Masked Email");
+    popover.setAttribute("aria-label", "Masquerade");
 
     // Header
     const header = document.createElement("div");
@@ -1161,7 +1161,7 @@ function installInlineHelper(): void {
     brand.className = "fme-brand";
     brand.appendChild(createBrandMaskSvg(18));
     const titleSpan = document.createElement("span");
-    titleSpan.textContent = "Fastmail Masked Email";
+    titleSpan.textContent = "Masquerade";
     brand.appendChild(titleSpan);
 
     const headerRight = document.createElement("div");
@@ -1178,7 +1178,7 @@ function installInlineHelper(): void {
     const closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "fme-close-btn";
-    closeBtn.setAttribute("aria-label", "Close Fastmail Masked Email");
+    closeBtn.setAttribute("aria-label", "Close Masquerade");
     closeBtn.title = "Close (Esc)";
     closeBtn.appendChild(createCloseSvg(13));
     closeBtn.addEventListener("click", (event) => {
