@@ -590,7 +590,11 @@ export function App({ surface }: AppProps) {
   );
 
   const showUnmatchedCurrentSitePrompt = Boolean(
-    currentSite && !searchQuery.trim() && !showCreateForm && currentSiteMasks.length === 0,
+    currentSite &&
+      !searchQuery.trim() &&
+      !showCreateForm &&
+      currentSiteMasks.length === 0 &&
+      (stateFilter === "active" || stateFilter === "all"),
   );
 
   const showAccountBadge = selectedAccountId === ALL_ACCOUNTS_FILTER && accounts.length > 1;
@@ -860,7 +864,7 @@ export function App({ surface }: AppProps) {
                     ))}
                   </div>
                 </section>
-              ) : (
+              ) : showUnmatchedCurrentSitePrompt ? (
                 <section className="card-highlight" aria-label="Current site masked emails">
                   <div className="section-header">
                     <div className="current-site-title">
@@ -876,8 +880,7 @@ export function App({ surface }: AppProps) {
                   </div>
                   <div className="current-site-empty">
                     <div className="current-site-empty-text">
-                      No {stateFilter === "all" ? "" : `${stateFilter} `}masked email for{" "}
-                      <strong>{currentSite.domain}</strong> yet.
+                      No masked email for <strong>{currentSite.domain}</strong> yet.
                     </div>
                     <button
                       type="button"
@@ -891,7 +894,7 @@ export function App({ surface }: AppProps) {
                     </button>
                   </div>
                 </section>
-              )
+              ) : null
             )}
 
             {visibleMasks.length === 0 && loading && !hasLoadedOnce ? (
