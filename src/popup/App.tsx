@@ -18,6 +18,7 @@ import {
   addAccount,
   loadMaskedEmailsCache,
   loadStorage,
+  onAccountsChanged,
   onMaskedEmailsCacheChanged,
   onSettingsChanged,
   removeAccount,
@@ -35,6 +36,7 @@ import type {
   FastmailAccount,
   MaskedEmail,
   MaskedEmailWithAccount,
+  StorageData,
   UpdateMaskedEmailInput,
 } from "../lib/types";
 import { AccountsView } from "./components/AccountsView";
@@ -56,6 +58,7 @@ type ViewMode = "masks" | "settings";
 type StateFilter = "active" | "disabled" | "deleted" | "all";
 
 const PAGE_SIZE = 50;
+const LINGER_DURATION_MS = 2000;
 
 interface PreparedMask {
   mask: MaskedEmailWithAccount;
@@ -65,6 +68,27 @@ interface PreparedMask {
 
 function getAccountSyncSignature(account: FastmailAccount): string {
   return `${account.apiToken}:${account.apiUrl}:${account.jmapAccountId}`;
+}
+
+function areAccountsEqual(a: FastmailAccount[], b: FastmailAccount[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const left = a[i]!;
+    const right = b[i]!;
+    if (
+      left.id !== right.id ||
+      left.label !== right.label ||
+      left.username !== right.username ||
+      left.apiToken !== right.apiToken ||
+      left.jmapAccountId !== right.jmapAccountId ||
+      left.apiUrl !== right.apiUrl ||
+      left.addedAt !== right.addedAt ||
+      (left.defaultMaskDomain ?? undefined) !== (right.defaultMaskDomain ?? undefined)
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function compareCreatedAtDesc(a: { createdAt: string }, b: { createdAt: string }): number {
@@ -115,17 +139,67 @@ export function App({ surface }: AppProps) {
   } | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
+  const [lingeringKeys, setLingeringKeys] = useState<Set<string>>(() => new Set());
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLElement>(null);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
   const clearSiteTimerRef = useRef<number | null>(null);
+  const currentWindowIdRef = useRef<number | undefined>(undefined);
+  const lingerTimersRef = useRef<Map<string, number>>(new Map());
+  const stateFilterRef = useRef<StateFilter>(stateFilter);
+  stateFilterRef.current = stateFilter;
   const accountsRef = useRef<FastmailAccount[]>(accounts);
   accountsRef.current = accounts;
   const masksByAccountRef = useRef<Record<string, MaskedEmail[]>>({});
   const syncedAccountsRef = useRef<Map<string, string>>(new Map());
   const fetchRequestIdRef = useRef(0);
+
+  const clearLingerKey = useCallback((key: string) => {
+    const timer = lingerTimersRef.current.get(key);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      lingerTimersRef.current.delete(key);
+    }
+    setLingeringKeys((prev) => {
+      if (!prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+  }, []);
+
+  const clearAllLingering = useCallback(() => {
+    for (const timer of lingerTimersRef.current.values()) {
+      window.clearTimeout(timer);
+    }
+    lingerTimersRef.current.clear();
+    setLingeringKeys((prev) => (prev.size === 0 ? prev : new Set()));
+  }, []);
+
+  const scheduleLingerKey = useCallback((key: string) => {
+    const existingTimer = lingerTimersRef.current.get(key);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+    }
+    setLingeringKeys((prev) => {
+      if (prev.has(key)) return prev;
+      const next = new Set(prev);
+      next.add(key);
+      return next;
+    });
+    const timer = window.setTimeout(() => {
+      lingerTimersRef.current.delete(key);
+      setLingeringKeys((prev) => {
+        if (!prev.has(key)) return prev;
+        const next = new Set(prev);
+        next.delete(key);
+        return next;
+      });
+    }, LINGER_DURATION_MS);
+    lingerTimersRef.current.set(key, timer);
+  }, []);
 
   const commitMasksByAccount = useCallback(
     (updater: (prev: Record<string, MaskedEmail[]>) => Record<string, MaskedEmail[]>) => {
@@ -158,10 +232,17 @@ export function App({ surface }: AppProps) {
       if (clearSiteTimerRef.current !== null) {
         window.clearTimeout(clearSiteTimerRef.current);
       }
+      for (const timer of lingerTimersRef.current.values()) {
+        window.clearTimeout(timer);
+      }
+      lingerTimersRef.current.clear();
     };
   }, []);
 
   const applyTabSite = useCallback((tab: chrome.tabs.Tab | undefined) => {
+    if (tab?.windowId !== undefined && tab.windowId !== chrome.windows?.WINDOW_ID_NONE) {
+      currentWindowIdRef.current = tab.windowId;
+    }
     const rawUrl = tab?.pendingUrl || tab?.url;
     const next = extractTabSiteInfo(rawUrl);
 
@@ -209,14 +290,24 @@ export function App({ surface }: AppProps) {
     let cancelled = false;
 
     async function bootstrap() {
-      const [storage, cachedMasks, tabs] = await Promise.all([
+      const [storage, cachedMasks, tabs, currentWindowId] = await Promise.all([
         loadStorage(),
         loadMaskedEmailsCache(),
         chrome.tabs
           .query({ active: true, lastFocusedWindow: true })
           .catch(() => [] as chrome.tabs.Tab[]),
+        chrome.windows
+          ?.getCurrent?.()
+          .then((win) => win.id)
+          .catch(() => undefined) ?? Promise.resolve(undefined),
       ]);
       if (cancelled) return;
+
+      if (currentWindowId !== undefined) {
+        currentWindowIdRef.current = currentWindowId;
+      } else if (tabs[0]?.windowId !== undefined) {
+        currentWindowIdRef.current = tabs[0].windowId;
+      }
 
       const validAccountIds = new Set(storage.accounts.map((a) => a.id));
       const hydratedMasks: Record<string, MaskedEmail[]> = {};
@@ -250,6 +341,38 @@ export function App({ surface }: AppProps) {
   // Keep settings in sync if changed in another surface.
   useEffect(() => {
     return onSettingsChanged((next) => setSettings(next));
+  }, []);
+
+  // Keep accounts in sync when changed in another surface or pulled by Chrome Sync.
+  useEffect(() => {
+    return onAccountsChanged((nextAccounts) => {
+      const prevAccounts = accountsRef.current;
+      if (areAccountsEqual(prevAccounts, nextAccounts)) {
+        return;
+      }
+
+      accountsRef.current = nextAccounts;
+      setAccounts(nextAccounts);
+      setSelectedAccountId((prevSelected) => {
+        if (nextAccounts.length === 0) return null;
+        if (
+          prevSelected === ALL_ACCOUNTS_FILTER ||
+          nextAccounts.some((acc) => acc.id === prevSelected)
+        ) {
+          return prevSelected;
+        }
+        return nextAccounts[0]?.id ?? null;
+      });
+
+      if (nextAccounts.length === 0) {
+        setLoadErrors([]);
+        setLoading(false);
+        setHasLoadedOnce(false);
+        setView("settings");
+      } else if (prevAccounts.length === 0) {
+        setView("masks");
+      }
+    });
   }, []);
 
   // Keep masked email list in sync when another surface (context menu, inline helper,
@@ -511,42 +634,91 @@ export function App({ surface }: AppProps) {
     setSettings(next);
   }
 
+  function handleApplyStorageData(
+    next: StorageData,
+    options?: { navigateToMasks?: boolean },
+  ) {
+    accountsRef.current = next.accounts;
+    setAccounts(next.accounts);
+    setSelectedAccountId(next.selectedAccountId);
+    setSettings(next.settings);
+
+    if (next.accounts.length === 0) {
+      setLoadErrors([]);
+      setLoading(false);
+      setHasLoadedOnce(false);
+      setView("settings");
+    } else if (options?.navigateToMasks) {
+      setView("masks");
+    }
+  }
+
   async function handleSwitchDisplayMode(nextMode: DisplayMode) {
-    const next = await updateSettings({ displayMode: nextMode });
-    setSettings(next);
+    setSettings((prev) => ({ ...prev, displayMode: nextMode }));
+    const savePromise = updateSettings({ displayMode: nextMode });
+    const windowId = currentWindowIdRef.current;
 
     if (nextMode === "sidepanel") {
-      try {
-        await chrome.action.setPopup({ popup: "" });
-        if (chrome.sidePanel?.setPanelBehavior) {
-          await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+      const setPopupPromise = chrome.action?.setPopup?.({ popup: "" })?.catch(() => {}) ?? Promise.resolve();
+      const setBehaviorPromise =
+        chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })?.catch(() => {}) ??
+        Promise.resolve();
+
+      let openPromise: Promise<void> | null = null;
+      if (surface === "popup" && chrome.sidePanel?.open && windowId !== undefined) {
+        try {
+          openPromise = chrome.sidePanel.open({ windowId });
+        } catch {
+          openPromise = null;
         }
-        if (surface === "popup" && chrome.sidePanel?.open) {
-          const currentWindow = await chrome.windows.getCurrent();
-          if (currentWindow.id !== undefined) {
-            await chrome.sidePanel.open({ windowId: currentWindow.id });
-            window.close();
-            return;
-          }
-        }
-      } catch {
-        // Mode is still persisted for the next toolbar click.
       }
-      setStatusNotice(t("statusSidePanelEnabled"));
-    } else {
-      try {
-        if (chrome.sidePanel?.setPanelBehavior) {
-          await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
-        }
-        await chrome.action.setPopup({ popup: "popup.html" });
-        if (surface === "sidepanel" && typeof chrome.action?.openPopup === "function") {
-          await chrome.action.openPopup();
+
+      if (openPromise) {
+        try {
+          await Promise.all([openPromise, savePromise, setPopupPromise, setBehaviorPromise]);
           window.close();
           return;
+        } catch {
+          // Fall through to status notice if opening the side panel failed.
         }
-      } catch {
-        // Fallback notice when openPopup isn't supported in the browser.
       }
+
+      const next = await savePromise;
+      await Promise.all([setPopupPromise, setBehaviorPromise]);
+      setSettings(next);
+      setStatusNotice(t("statusSidePanelEnabled"));
+    } else {
+      const setBehaviorPromise =
+        chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false })?.catch(() => {}) ??
+        Promise.resolve();
+      const setPopupPromise =
+        chrome.action?.setPopup?.({ popup: "popup.html" })?.catch(() => {}) ?? Promise.resolve();
+
+      let openPromise: Promise<void> | null = null;
+      if (surface === "sidepanel" && typeof chrome.action?.openPopup === "function") {
+        try {
+          openPromise =
+            windowId !== undefined
+              ? chrome.action.openPopup({ windowId })
+              : chrome.action.openPopup();
+        } catch {
+          openPromise = null;
+        }
+      }
+
+      if (openPromise) {
+        try {
+          await Promise.all([openPromise, savePromise, setBehaviorPromise, setPopupPromise]);
+          window.close();
+          return;
+        } catch {
+          // Fallback notice when openPopup isn't supported or rejects in this browser.
+        }
+      }
+
+      const next = await savePromise;
+      await Promise.all([setBehaviorPromise, setPopupPromise]);
+      setSettings(next);
       setStatusNotice(t("statusFloatingPopupEnabled"));
     }
   }
@@ -634,7 +806,57 @@ export function App({ surface }: AppProps) {
       const account = accountsRef.current.find((a) => a.id === accountId);
       if (!account) throw new Error(t("errorAccountNotFound"));
 
+      const key = `${accountId}:${maskId}`;
+      const isStateToggle = patch.state === "enabled" || patch.state === "disabled";
+      const previousMask = masksByAccountRef.current[accountId]?.find((m) => m.id === maskId);
+
+      if (isStateToggle && previousMask) {
+        const nextState = patch.state!;
+        const currentFilter = stateFilterRef.current;
+        const isLeaving =
+          (currentFilter === "active" && nextState === "disabled") ||
+          (currentFilter === "disabled" && nextState === "enabled");
+
+        commitMasksByAccount((prev) => {
+          const list = prev[accountId];
+          if (!list) return prev;
+          return {
+            ...prev,
+            [accountId]: list.map((m) =>
+              m.id === maskId ? { ...m, state: nextState } : m,
+            ),
+          };
+        });
+
+        if (isLeaving) {
+          scheduleLingerKey(key);
+        } else {
+          clearLingerKey(key);
+        }
+
+        try {
+          await updateMaskedEmail(account, maskId, patch);
+        } catch (err) {
+          clearLingerKey(key);
+          commitMasksByAccount((prev) => {
+            const list = prev[accountId];
+            if (!list) return prev;
+            return {
+              ...prev,
+              [accountId]: list.map((m) =>
+                m.id === maskId ? { ...m, state: previousMask.state } : m,
+              ),
+            };
+          });
+          throw err;
+        }
+        return;
+      }
+
       await updateMaskedEmail(account, maskId, patch);
+      if (patch.state !== undefined) {
+        clearLingerKey(key);
+      }
       commitMasksByAccount((prev) => {
         const list = prev[accountId];
         if (!list) return prev;
@@ -654,7 +876,7 @@ export function App({ surface }: AppProps) {
         };
       });
     },
-    [commitMasksByAccount],
+    [commitMasksByAccount, scheduleLingerKey, clearLingerKey],
   );
 
   const handleDestroyMask = useCallback(
@@ -663,6 +885,7 @@ export function App({ surface }: AppProps) {
       if (!account) throw new Error(t("errorAccountNotFound"));
 
       await destroyMaskedEmail(account, maskId);
+      clearLingerKey(`${accountId}:${maskId}`);
       commitMasksByAccount((prev) => {
         const list = prev[accountId];
         if (!list) return prev;
@@ -672,7 +895,7 @@ export function App({ surface }: AppProps) {
         };
       });
     },
-    [commitMasksByAccount],
+    [commitMasksByAccount, clearLingerKey],
   );
 
   const visibleMasks = useMemo<PreparedMask[]>(() => {
@@ -716,12 +939,16 @@ export function App({ surface }: AppProps) {
     const hasQuery = tokens.length > 0;
 
     return visibleMasks.filter((entry) => {
+      const key = `${entry.mask.accountId}:${entry.mask.id}`;
+      const isLingering = lingeringKeys.has(key);
       const state = entry.mask.state;
-      if (stateFilter === "active" && state !== "enabled" && state !== "pending") {
-        return false;
+      if (!isLingering) {
+        if (stateFilter === "active" && state !== "enabled" && state !== "pending") {
+          return false;
+        }
+        if (stateFilter === "disabled" && state !== "disabled") return false;
+        if (stateFilter === "deleted" && state !== "deleted") return false;
       }
-      if (stateFilter === "disabled" && state !== "disabled") return false;
-      if (stateFilter === "deleted" && state !== "deleted") return false;
       if (!hasQuery) return true;
       for (let i = 0; i < tokens.length; i += 1) {
         if (!entry.searchHaystack.includes(tokens[i]!)) {
@@ -730,7 +957,7 @@ export function App({ surface }: AppProps) {
       }
       return true;
     });
-  }, [visibleMasks, stateFilter, searchQuery]);
+  }, [visibleMasks, stateFilter, searchQuery, lingeringKeys]);
 
   const currentSiteMasks = useMemo(() => {
     if (!currentSite || searchQuery.trim() || showCreateForm) return [];
@@ -757,6 +984,10 @@ export function App({ surface }: AppProps) {
   useEffect(() => {
     setVisibleLimit(PAGE_SIZE);
   }, [searchQuery, stateFilter, selectedAccountId]);
+
+  useEffect(() => {
+    clearAllLingering();
+  }, [stateFilter, selectedAccountId, clearAllLingering]);
 
   const displayedRemainingMasks = useMemo(
     () =>
@@ -921,8 +1152,10 @@ export function App({ surface }: AppProps) {
         {view === "settings" ? (
           <AccountsView
             accounts={accounts}
+            selectedAccountId={selectedAccountId}
             settings={settings}
             onUpdateSettings={handleUpdateSettings}
+            onApplyStorageData={handleApplyStorageData}
             onSwitchDisplayMode={handleSwitchDisplayMode}
             onAddAccount={handleAddAccount}
             onRenameAccount={handleRenameAccount}
@@ -1050,20 +1283,24 @@ export function App({ surface }: AppProps) {
                   aria-label={t("maskedEmailsForSiteAria", [currentSite.domain])}
                 >
                   <div className="mask-list">
-                    {currentSiteMasks.map((entry) => (
-                      <MaskItem
-                        key={`${entry.mask.accountId}:${entry.mask.id}`}
-                        mask={entry.mask}
-                        resolvedDomain={entry.resolvedDomain}
-                        highlighted
-                        showAccountBadge={showAccountBadge}
-                        remoteFaviconFallback={settings.remoteFaviconFallback}
-                        isCopied={copiedEmail === entry.mask.email}
-                        onCopy={copyToClipboard}
-                        onUpdate={handleUpdateMask}
-                        onDestroy={handleDestroyMask}
-                      />
-                    ))}
+                    {currentSiteMasks.map((entry) => {
+                      const maskKey = `${entry.mask.accountId}:${entry.mask.id}`;
+                      return (
+                        <MaskItem
+                          key={maskKey}
+                          mask={entry.mask}
+                          resolvedDomain={entry.resolvedDomain}
+                          highlighted
+                          lingering={lingeringKeys.has(maskKey)}
+                          showAccountBadge={showAccountBadge}
+                          remoteFaviconFallback={settings.remoteFaviconFallback}
+                          isCopied={copiedEmail === entry.mask.email}
+                          onCopy={copyToClipboard}
+                          onUpdate={handleUpdateMask}
+                          onDestroy={handleDestroyMask}
+                        />
+                      );
+                    })}
                   </div>
                 </section>
               ) : showUnmatchedCurrentSitePrompt ? (
@@ -1121,19 +1358,23 @@ export function App({ surface }: AppProps) {
             ) : remainingMasks.length > 0 ? (
               <>
                 <div className="mask-list">
-                  {displayedRemainingMasks.map((entry) => (
-                    <MaskItem
-                      key={`${entry.mask.accountId}:${entry.mask.id}`}
-                      mask={entry.mask}
-                      resolvedDomain={entry.resolvedDomain}
-                      showAccountBadge={showAccountBadge}
-                      remoteFaviconFallback={settings.remoteFaviconFallback}
-                      isCopied={copiedEmail === entry.mask.email}
-                      onCopy={copyToClipboard}
-                      onUpdate={handleUpdateMask}
-                      onDestroy={handleDestroyMask}
-                    />
-                  ))}
+                  {displayedRemainingMasks.map((entry) => {
+                    const maskKey = `${entry.mask.accountId}:${entry.mask.id}`;
+                    return (
+                      <MaskItem
+                        key={maskKey}
+                        mask={entry.mask}
+                        resolvedDomain={entry.resolvedDomain}
+                        lingering={lingeringKeys.has(maskKey)}
+                        showAccountBadge={showAccountBadge}
+                        remoteFaviconFallback={settings.remoteFaviconFallback}
+                        isCopied={copiedEmail === entry.mask.email}
+                        onCopy={copyToClipboard}
+                        onUpdate={handleUpdateMask}
+                        onDestroy={handleDestroyMask}
+                      />
+                    );
+                  })}
                 </div>
                 {hiddenRemainingCount > 0 && (
                   <div ref={loadMoreSentinelRef} className="load-more-row">

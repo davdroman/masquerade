@@ -6,10 +6,11 @@ import { renderLocalizedSlots } from "./LocalizedMessage";
 
 interface AccountFormProps {
   onAdded: (account: Omit<FastmailAccount, "id" | "addedAt">) => Promise<void>;
+  onCancel?: () => void;
   submitLabel?: string;
 }
 
-export function AccountForm({ onAdded, submitLabel }: AccountFormProps) {
+export function AccountForm({ onAdded, onCancel, submitLabel }: AccountFormProps) {
   const effectiveSubmitLabel = submitLabel ?? t("connectAccountButton");
   const [label, setLabel] = useState("");
   const [apiToken, setApiToken] = useState("");
@@ -110,9 +111,36 @@ export function AccountForm({ onAdded, submitLabel }: AccountFormProps) {
       )}
 
       <div className="form-actions">
+        {onCancel && (
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={onCancel}
+            disabled={submitting}
+          >
+            {t("cancel")}
+          </button>
+        )}
         <button type="submit" className="btn-primary" disabled={submitting || !apiToken.trim()}>
           {submitting ? t("verifying") : effectiveSubmitLabel}
         </button>
+      </div>
+
+      <div className="account-privacy-note">
+        <div className="account-privacy-title">{t("privacySecurityTitle")}</div>
+        <p>{t("privacyTokenNote")}</p>
+        <p>
+          {renderLocalizedSlots("privacyOpenSource", [
+            <a
+              className="inline-link"
+              href="https://github.com/davdroman/masquerade"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              GitHub
+            </a>,
+          ])}
+        </p>
       </div>
     </form>
   );

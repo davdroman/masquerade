@@ -333,7 +333,7 @@
     "message": "Adatvédelem és biztonság"
   },
   "privacyTokenNote": {
-    "message": "Az API-tokened ezen az eszközön marad — soha nem szinkronizálódik a felhőbe, és kizárólag a Fastmail hivatalos szervereire küldjük el. Csak a maszkolt e-mail jogosultsággal ez a bővítmény nem tudja olvasni vagy küldeni a leveleidet."
+    "message": "Az API-tokened alapértelmezés szerint a böngésző helyi tárhelyén marad, és kizárólag a Fastmail hivatalos szervereire küldjük el. Csak akkor szinkronizálódik a Chrome Sync segítségével, ha bekapcsolod a Chrome Sync funkciót a Beállításokban. Csak a maszkolt e-mail jogosultsággal ez a bővítmény nem tudja olvasni vagy küldeni a leveleidet."
   },
   "privacyOpenSource": {
     "message": "Ez a bővítmény nyílt forráskódú, így minden kódsorát megtekintheted a $1 felületén."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Fiók hozzáadása"
+  },
+  "addAccountAction": {
+    "message": "+ Fiók hozzáadása"
+  },
+  "syncAndBackupHeading": {
+    "message": "Szinkronizálás és biztonsági mentés"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Fiókok és beállítások szinkronizálása azonos Google-fiókot használó profilok között. Elküldi az API-tokeneket a Chrome Sync felé."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "$1 fiók szinkronizálva."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "1 fiók szinkronizálva."
+  },
+  "chromeSyncStatusImported": {
+    "message": "$1 fiók importálva a Chrome Sync-ből."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "1 fiók importálva a Chrome Sync-ből."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync bekapcsolva."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync kikapcsolva."
+  },
+  "chromeSyncClearButton": {
+    "message": "Szinkronizált adatok törlése"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Törlöd a fiókokat és beállításokat a Chrome Sync-ből? Az ezen az eszközön lévő helyi adatok megmaradnak."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Sync törlése"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Adatok törölve a Chrome Sync-ből."
+  },
+  "chromeSyncError": {
+    "message": "Nem sikerült frissíteni a Chrome Sync adatait."
+  },
+  "backupDisclosureSummary": {
+    "message": "Biztonsági mentés exportálása vagy importálása"
+  },
+  "backupModeAria": {
+    "message": "Biztonsági mentés művelet"
+  },
+  "backupTabExport": {
+    "message": "Exportálás"
+  },
+  "backupTabImport": {
+    "message": "Importálás"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Jelmondat (opcionális)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Opcionális jelmondat (üresen = titkosítatlan)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "A titkosítatlan mentések tartalmazzák a Fastmail API-tokenjeidet."
+  },
+  "backupExportEncryptedHint": {
+    "message": "AES-256-GCM titkosítással védve. Az importáláshoz szükséged lesz erre a jelmondatra."
+  },
+  "backupDownloadButton": {
+    "message": "Fájl letöltése"
+  },
+  "backupCopyButton": {
+    "message": "Mentés másolása"
+  },
+  "backupExporting": {
+    "message": "Titkosítás…"
+  },
+  "backupChooseFileButton": {
+    "message": "Fájl kiválasztása…"
+  },
+  "backupPasteLabel": {
+    "message": "Mentés JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Illeszd be a mentés JSON-t…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Jelmondat"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Add meg a jelmondatot a visszafejtéshez"
+  },
+  "backupReadyAccounts": {
+    "message": "$1 fiók készen áll az importálásra."
+  },
+  "backupReadyAccountOne": {
+    "message": "1 fiók készen áll az importálásra."
+  },
+  "backupReadySettingsOnly": {
+    "message": "A beállítások készen állnak az importálásra."
+  },
+  "backupEncryptedDetected": {
+    "message": "Titkosított mentés észlelve. Add meg a jelmondatot az importáláshoz."
+  },
+  "backupImportButton": {
+    "message": "Importálás"
+  },
+  "backupImporting": {
+    "message": "Importálás…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "$1 fiók importálva."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "1 fiók importálva."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "$1 fiók frissítve."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "1 fiók frissítve."
+  },
+  "backupImportSuccessMixed": {
+    "message": "$1 fiók importálva és $2 frissítve."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Beállítások importálva."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Kapcsold vissza az E-mail mező segédet a Beállításokban a webhely-hozzáférés megadásához ebben a böngészőprofilban."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Ez nem tűnik érvényes JSON-nak."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Ez nem érvényes Masquerade biztonsági mentésfájl."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Ez a mentés nem támogatott verziót használ. Frissítsd a Masquerade bővítményt, és próbáld újra."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Add meg a jelmondatot a mentés visszafejtéséhez."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Nem sikerült visszafejteni a mentést. Ellenőrizd a jelmondatot, és próbáld újra."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "Nem találhatók érvényes fiókok ebben a mentésben."
+  },
+  "errorBackupReadFile": {
+    "message": "Nem sikerült beolvasni a kiválasztott fájlt."
+  },
+  "onboardingTransferSummary": {
+    "message": "Másik profilból költözöl?"
+  },
+  "onboardingSyncButton": {
+    "message": "Chrome Sync bekapcsolása"
+  },
+  "onboardingSyncEmpty": {
+    "message": "A Chrome Sync be van kapcsolva, de még nem találhatók szinkronizált fiókok."
   },
   "connectAccountButton": {
     "message": "Fiók csatlakoztatása"

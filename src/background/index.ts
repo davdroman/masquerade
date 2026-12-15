@@ -16,7 +16,9 @@ import {
   loadMaskedEmailsCache,
   loadStorage,
   onAccountsChanged,
+  onChromeSyncChanged,
   onSettingsChanged,
+  pullChromeSyncIntoLocal,
   saveMaskedEmailsCache,
   updateAccountMaskDomains,
   updateSettings,
@@ -33,6 +35,7 @@ const ACCOUNT_FETCH_BACKOFF_MS = 60_000;
 
 let menuSyncChain: Promise<void> = Promise.resolve();
 let inlineSyncChain: Promise<void> = Promise.resolve();
+let chromeSyncPullChain: Promise<void> = Promise.resolve();
 let cachedMasksByAccount: Record<string, MaskedEmail[]> | null = null;
 const inflightAccountFetches = new Map<string, Promise<MaskedEmail[] | null>>();
 const accountFetchFailedAt = new Map<string, number>();
@@ -159,7 +162,14 @@ function reconcileInlineHelper(enabled: boolean): Promise<void> {
 }
 
 async function syncFromStorage(): Promise<void> {
-  const { accounts, settings } = await loadStorage();
+  let data = await loadStorage();
+  if (data.settings.chromeSyncEnabled) {
+    const pulled = await pullChromeSyncIntoLocal().catch(() => null);
+    if (pulled) {
+      data = pulled;
+    }
+  }
+  const { accounts, settings } = data;
   await Promise.all([
     syncContextMenus(accounts),
     applyDisplayMode(settings.displayMode),
@@ -622,6 +632,16 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "local" && changes[MASKED_EMAILS_CACHE_KEY]) {
     cachedMasksByAccount = null;
   }
+});
+
+onChromeSyncChanged(() => {
+  chromeSyncPullChain = chromeSyncPullChain
+    .then(async () => {
+      await pullChromeSyncIntoLocal();
+    })
+    .catch((error) => {
+      console.error("[masquerade] Failed to pull Chrome Sync changes:", error);
+    });
 });
 
 onAccountsChanged((accounts, prevAccounts) => {

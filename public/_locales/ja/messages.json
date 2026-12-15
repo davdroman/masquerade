@@ -333,7 +333,7 @@
     "message": "プライバシーとセキュリティ"
   },
   "privacyTokenNote": {
-    "message": "API トークンはこのデバイス内にのみ保存され、クラウドへの同期や Fastmail 公式サーバー以外への送信は一切行われません。マスクメール権限のみの場合、この拡張機能がメールの閲覧や送信を行うことはできません。"
+    "message": "API トークンはデフォルトでブラウザーのローカルストレージにのみ保存され、Fastmail 公式サーバー以外には送信されません。設定で Chrome Sync をオンにした場合にのみ Chrome Sync 経由で同期されます。マスクメール権限のみの場合、この拡張機能がメールの閲覧や送信を行うことはできません。"
   },
   "privacyOpenSource": {
     "message": "この拡張機能はオープンソースです。$1 ですべてのコードを確認できます。"
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "アカウントを追加"
+  },
+  "addAccountAction": {
+    "message": "+ アカウントを追加"
+  },
+  "syncAndBackupHeading": {
+    "message": "同期とバックアップ"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "同じ Google アカウントを使うプロファイル間でアカウントと設定を同期します。API トークンが Chrome Sync に送信されます。"
+  },
+  "chromeSyncStatusSynced": {
+    "message": "$1 件のアカウントを同期しました。"
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "1 件のアカウントを同期しました。"
+  },
+  "chromeSyncStatusImported": {
+    "message": "Chrome Sync から $1 件のアカウントをインポートしました。"
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Chrome Sync から 1 件のアカウントをインポートしました。"
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync を有効にしました。"
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync をオフにしました。"
+  },
+  "chromeSyncClearButton": {
+    "message": "同期データを消去"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Chrome Sync からアカウントと設定を削除しますか？このデバイス上のローカルデータは残ります。"
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "同期を消去"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Chrome Sync のデータを消去しました。"
+  },
+  "chromeSyncError": {
+    "message": "Chrome Sync を更新できませんでした。"
+  },
+  "backupDisclosureSummary": {
+    "message": "バックアップのエクスポート／インポート"
+  },
+  "backupModeAria": {
+    "message": "バックアップ操作"
+  },
+  "backupTabExport": {
+    "message": "エクスポート"
+  },
+  "backupTabImport": {
+    "message": "インポート"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "パスフレーズ（任意）"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "任意のパスフレーズ（空欄で平文）"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "平文バックアップには Fastmail API トークンが含まれます。"
+  },
+  "backupExportEncryptedHint": {
+    "message": "AES-256-GCM で暗号化されます。インポート時にこのパスフレーズが必要です。"
+  },
+  "backupDownloadButton": {
+    "message": "ファイルを保存"
+  },
+  "backupCopyButton": {
+    "message": "バックアップをコピー"
+  },
+  "backupExporting": {
+    "message": "暗号化中…"
+  },
+  "backupChooseFileButton": {
+    "message": "ファイルを選択…"
+  },
+  "backupPasteLabel": {
+    "message": "バックアップ JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "バックアップ JSON を貼り付け…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "パスフレーズ"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "復号用のパスフレーズを入力"
+  },
+  "backupReadyAccounts": {
+    "message": "$1 件のアカウントをインポートできます。"
+  },
+  "backupReadyAccountOne": {
+    "message": "1 件のアカウントをインポートできます。"
+  },
+  "backupReadySettingsOnly": {
+    "message": "設定をインポートできます。"
+  },
+  "backupEncryptedDetected": {
+    "message": "暗号化されたバックアップを検出しました。インポートするにはパスフレーズを入力してください。"
+  },
+  "backupImportButton": {
+    "message": "インポート"
+  },
+  "backupImporting": {
+    "message": "インポート中…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "$1 件のアカウントをインポートしました。"
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "1 件のアカウントをインポートしました。"
+  },
+  "backupImportSuccessUpdated": {
+    "message": "$1 件のアカウントを更新しました。"
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "1 件のアカウントを更新しました。"
+  },
+  "backupImportSuccessMixed": {
+    "message": "$1 件のアカウントをインポートし、$2 件を更新しました。"
+  },
+  "backupImportSuccessSettings": {
+    "message": "設定をインポートしました。"
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "このブラウザープロファイルでサイトへのアクセス権限を付与するには、設定で「メール入力欄ヘルパー」を再度オンにしてください。"
+  },
+  "errorBackupInvalidJson": {
+    "message": "有効な JSON 形式ではないようです。"
+  },
+  "errorBackupInvalidFormat": {
+    "message": "有効な Masquerade バックアップファイルではありません。"
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "このバックアップは未対応のバージョンです。Masquerade を更新してもう一度お試しください。"
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "このバックアップを復号するにはパスフレーズを入力してください。"
+  },
+  "errorBackupDecryptFailed": {
+    "message": "バックアップを復号できませんでした。パスフレーズを確認してもう一度お試しください。"
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "このバックアップに有効なアカウントが見つかりませんでした。"
+  },
+  "errorBackupReadFile": {
+    "message": "選択したファイルを読み込めませんでした。"
+  },
+  "onboardingTransferSummary": {
+    "message": "別のプロファイルから移行しますか？"
+  },
+  "onboardingSyncButton": {
+    "message": "Chrome Sync を有効化"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync は有効ですが、同期済みのアカウントはまだ見つかりません。"
   },
   "connectAccountButton": {
     "message": "アカウントを連携"

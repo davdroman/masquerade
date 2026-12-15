@@ -333,7 +333,7 @@
     "message": "Gizlilik ve güvenlik"
   },
   "privacyTokenNote": {
-    "message": "API belirteciniz bu cihazda kalır — asla buluta eşitlenmez veya Fastmail'in resmi sunucuları dışında hiçbir yere gönderilmez. Yalnızca Maskelenmiş E-posta izniyle bu uzantı e-postalarınızı okuyamaz veya gönderemez."
+    "message": "API belirteciniz varsayılan olarak yerel tarayıcı depolamasında kalır ve yalnızca Fastmail'in resmi sunucularına gönderilir. Yalnızca Ayarlar'da Chrome Sync'i açarsanız Chrome Sync üzerinden eşitlenir. Yalnızca Maskelenmiş E-posta izniyle bu uzantı e-postalarınızı okuyamaz veya gönderemez."
   },
   "privacyOpenSource": {
     "message": "Bu uzantı açık kaynaklıdır; her kod satırını $1 üzerinden inceleyebilirsiniz."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Hesap Ekle"
+  },
+  "addAccountAction": {
+    "message": "+ Hesap ekle"
+  },
+  "syncAndBackupHeading": {
+    "message": "Eşitleme ve Yedekleme"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Aynı Google hesabını kullanan profiller arasında hesapları ve ayarları eşitleyin. API belirteçlerini Chrome Sync'e gönderir."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "$1 hesap eşitlendi."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "1 hesap eşitlendi."
+  },
+  "chromeSyncStatusImported": {
+    "message": "Chrome Sync'ten $1 hesap içe aktarıldı."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Chrome Sync'ten 1 hesap içe aktarıldı."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync etkinleştirildi."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync kapatıldı."
+  },
+  "chromeSyncClearButton": {
+    "message": "Eşitlenen verileri temizle"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Hesaplar ve ayarlar Chrome Sync'ten silinsin mi? Bu cihazdaki yerel veriler korunacaktır."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Sync'i Temizle"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Chrome Sync verileri temizlendi."
+  },
+  "chromeSyncError": {
+    "message": "Chrome Sync güncellenemedi."
+  },
+  "backupDisclosureSummary": {
+    "message": "Yedeği dışa veya içe aktar"
+  },
+  "backupModeAria": {
+    "message": "Yedekleme işlemi"
+  },
+  "backupTabExport": {
+    "message": "Dışa aktar"
+  },
+  "backupTabImport": {
+    "message": "İçe aktar"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Parola ifadesi (isteğe bağlı)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "İsteğe bağlı parola ifadesi (düz metin için boş bırakın)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Düz metin yedekler Fastmail API belirteçlerinizi içerir."
+  },
+  "backupExportEncryptedHint": {
+    "message": "AES-256-GCM ile şifrelenir. İçe aktarmak için bu parola ifadesine ihtiyacınız olacak."
+  },
+  "backupDownloadButton": {
+    "message": "Dosyayı indir"
+  },
+  "backupCopyButton": {
+    "message": "Yedeği kopyala"
+  },
+  "backupExporting": {
+    "message": "Şifreleniyor…"
+  },
+  "backupChooseFileButton": {
+    "message": "Dosya seç…"
+  },
+  "backupPasteLabel": {
+    "message": "Yedek JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Yedek JSON'ı yapıştırın…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Parola ifadesi"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Şifreyi çözmek için parola ifadesini girin"
+  },
+  "backupReadyAccounts": {
+    "message": "$1 hesap içe aktarılmaya hazır."
+  },
+  "backupReadyAccountOne": {
+    "message": "1 hesap içe aktarılmaya hazır."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Ayarlar içe aktarılmaya hazır."
+  },
+  "backupEncryptedDetected": {
+    "message": "Şifreli yedek algılandı. İçe aktarmak için parola ifadesini girin."
+  },
+  "backupImportButton": {
+    "message": "İçe aktar"
+  },
+  "backupImporting": {
+    "message": "İçe aktarılıyor…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "$1 hesap içe aktarıldı."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "1 hesap içe aktarıldı."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "$1 hesap güncellendi."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "1 hesap güncellendi."
+  },
+  "backupImportSuccessMixed": {
+    "message": "$1 hesap içe aktarıldı ve $2 hesap güncellendi."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Ayarlar içe aktarıldı."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Bu tarayıcı profilinde site erişimi vermek için Ayarlar'da E-posta Alanı Yardımcısı'nı tekrar açın."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Bu geçerli bir JSON gibi görünmüyor."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Bu geçerli bir Masquerade yedek dosyası değil."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Bu yedek desteklenmeyen bir sürüm kullanıyor. Masquerade'i güncelleyip tekrar deneyin."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Bu yedeğin şifresini çözmek için parola ifadesini girin."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Yedeğin şifresi çözülemedi. Parola ifadenizi kontrol edip tekrar deneyin."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "Bu yedekte geçerli hesap bulunamadı."
+  },
+  "errorBackupReadFile": {
+    "message": "Seçilen dosya okunamadı."
+  },
+  "onboardingTransferSummary": {
+    "message": "Başka bir profilden mi geçiyorsunuz?"
+  },
+  "onboardingSyncButton": {
+    "message": "Chrome Sync'i Etkinleştir"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync etkinleştirildi, ancak henüz eşitlenmiş hesap bulunamadı."
   },
   "connectAccountButton": {
     "message": "Hesabı Bağla"

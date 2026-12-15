@@ -333,7 +333,7 @@
     "message": "Datenschutz & Sicherheit"
   },
   "privacyTokenNote": {
-    "message": "Dein API-Token bleibt auf diesem Gerät — es wird nie mit der Cloud synchronisiert und nur an die offiziellen Server von Fastmail gesendet. Mit alleiniger Berechtigung für Maskierte E-Mails kann diese Erweiterung deine E-Mails weder lesen noch senden."
+    "message": "Dein API-Token bleibt standardmäßig im lokalen Browserspeicher und wird nur an die offiziellen Server von Fastmail gesendet. Es wird nur über Chrome Sync synchronisiert, wenn du Chrome Sync in den Einstellungen aktivierst. Mit alleiniger Berechtigung für Maskierte E-Mails kann diese Erweiterung deine E-Mails weder lesen noch senden."
   },
   "privacyOpenSource": {
     "message": "Diese Erweiterung ist Open Source — du kannst jede einzelne Zeile Code auf $1 einsehen."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Konto hinzufügen"
+  },
+  "addAccountAction": {
+    "message": "+ Konto hinzufügen"
+  },
+  "syncAndBackupHeading": {
+    "message": "Sync & Backup"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Synchronisiere Konten und Einstellungen über Profile mit demselben Google-Konto. Sendet API-Tokens an Chrome Sync."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "$1 Konten synchronisiert."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "1 Konto synchronisiert."
+  },
+  "chromeSyncStatusImported": {
+    "message": "$1 Konten aus Chrome Sync importiert."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "1 Konto aus Chrome Sync importiert."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync aktiviert."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync deaktiviert."
+  },
+  "chromeSyncClearButton": {
+    "message": "Sync-Daten löschen"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Konten und Einstellungen aus Chrome Sync löschen? Lokale Daten auf diesem Gerät bleiben erhalten."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Sync löschen"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Daten aus Chrome Sync gelöscht."
+  },
+  "chromeSyncError": {
+    "message": "Chrome Sync konnte nicht aktualisiert werden."
+  },
+  "backupDisclosureSummary": {
+    "message": "Backup exportieren oder importieren"
+  },
+  "backupModeAria": {
+    "message": "Backup-Aktion"
+  },
+  "backupTabExport": {
+    "message": "Exportieren"
+  },
+  "backupTabImport": {
+    "message": "Importieren"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Passphrase (optional)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Optionale Passphrase (leer für Klartext)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Unverschlüsselte Backups enthalten deine Fastmail-API-Tokens."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Mit AES-256-GCM verschlüsselt. Zum Importieren wird diese Passphrase benötigt."
+  },
+  "backupDownloadButton": {
+    "message": "Herunterladen"
+  },
+  "backupCopyButton": {
+    "message": "Backup kopieren"
+  },
+  "backupExporting": {
+    "message": "Wird verschlüsselt…"
+  },
+  "backupChooseFileButton": {
+    "message": "Datei wählen…"
+  },
+  "backupPasteLabel": {
+    "message": "Backup-JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Backup-JSON einfügen…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Passphrase"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Passphrase zum Entschlüsseln eingeben"
+  },
+  "backupReadyAccounts": {
+    "message": "Bereit zum Importieren von $1 Konten."
+  },
+  "backupReadyAccountOne": {
+    "message": "Bereit zum Importieren von 1 Konto."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Bereit zum Importieren der Einstellungen."
+  },
+  "backupEncryptedDetected": {
+    "message": "Verschlüsseltes Backup erkannt. Passphrase zum Importieren eingeben."
+  },
+  "backupImportButton": {
+    "message": "Importieren"
+  },
+  "backupImporting": {
+    "message": "Wird importiert…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "$1 Konten importiert."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "1 Konto importiert."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "$1 Konten aktualisiert."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "1 Konto aktualisiert."
+  },
+  "backupImportSuccessMixed": {
+    "message": "$1 Konten importiert und $2 aktualisiert."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Einstellungen importiert."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Aktiviere den E-Mail-Feld-Helfer in den Einstellungen erneut, um Website-Zugriff in diesem Browserprofil zu erteilen."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Das sieht nicht nach gültigem JSON aus."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Dies ist keine gültige Masquerade-Backup-Datei."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Dieses Backup verwendet eine nicht unterstützte Version. Aktualisiere Masquerade und versuche es erneut."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Gib die Passphrase zum Entschlüsseln dieses Backups ein."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Backup konnte nicht entschlüsselt werden. Prüfe deine Passphrase und versuche es erneut."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "In diesem Backup wurden keine gültigen Konten gefunden."
+  },
+  "errorBackupReadFile": {
+    "message": "Die ausgewählte Datei konnte nicht gelesen werden."
+  },
+  "onboardingTransferSummary": {
+    "message": "Umzug von einem anderen Profil?"
+  },
+  "onboardingSyncButton": {
+    "message": "Chrome Sync aktivieren"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync ist aktiviert, aber es wurden noch keine synchronisierten Konten gefunden."
   },
   "connectAccountButton": {
     "message": "Konto verbinden"

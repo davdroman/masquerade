@@ -444,8 +444,8 @@
     "description": "Disclosure summary heading for privacy and security details"
   },
   "privacyTokenNote": {
-    "message": "Your API token stays on this device — it is never synced to the cloud or sent anywhere except Fastmail's official servers. With only the Masked Email permission, this extension cannot read or send your mail.",
-    "description": "First paragraph of Privacy & security disclosure. Keep 'Fastmail' unchanged."
+    "message": "Your API token stays in local browser storage by default and is sent only to Fastmail's official servers. It is only synced via Chrome Sync if you turn Chrome Sync on in Settings. With only the Masked Email permission, this extension cannot read or send your mail.",
+    "description": "First paragraph of Privacy & security note inside the account connection form. Keep 'Fastmail' and 'Chrome Sync' unchanged."
   },
   "privacyOpenSource": {
     "message": "This extension is open source, so you can inspect every line of code on $1.",
@@ -506,6 +506,222 @@
   "addAccountButton": {
     "message": "Add Account",
     "description": "Submit button label when adding an additional account in Settings"
+  },
+  "addAccountAction": {
+    "message": "+ Add account",
+    "description": "Button label in Settings to reveal the form for adding another Fastmail account"
+  },
+  "syncAndBackupHeading": {
+    "message": "Sync & Backup",
+    "description": "Section heading in Settings for Chrome Sync and backup export/import"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync",
+    "description": "Setting title for optional Chrome Sync. Keep 'Chrome Sync' unchanged."
+  },
+  "settingChromeSyncDesc": {
+    "message": "Sync accounts and settings across profiles using the same Google account. Sends API tokens to Chrome Sync.",
+    "description": "Setting description explaining that Chrome Sync mirrors accounts, settings, and API tokens via Google. Keep 'Chrome Sync' and 'Google' unchanged."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "Synced $1 accounts.",
+    "description": "Status note after enabling Chrome Sync and pushing multiple local accounts. $1 is the number of accounts."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "Synced 1 account.",
+    "description": "Status note after enabling Chrome Sync and pushing 1 local account"
+  },
+  "chromeSyncStatusImported": {
+    "message": "Imported $1 accounts from Chrome Sync.",
+    "description": "Status note after pulling multiple accounts from Chrome Sync. $1 is the number of accounts. Keep 'Chrome Sync' unchanged."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Imported 1 account from Chrome Sync.",
+    "description": "Status note after pulling 1 account from Chrome Sync. Keep 'Chrome Sync' unchanged."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync enabled.",
+    "description": "Status note after enabling Chrome Sync when no accounts were pulled or pushed. Keep 'Chrome Sync' unchanged."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync turned off.",
+    "description": "Status note after turning Chrome Sync off. Keep 'Chrome Sync' unchanged."
+  },
+  "chromeSyncClearButton": {
+    "message": "Clear synced data",
+    "description": "Secondary button label to wipe Masquerade data from Chrome Sync"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Delete accounts and settings from Chrome Sync? Local data on this device will stay.",
+    "description": "Confirmation message before deleting synced data from Chrome Sync. Keep 'Chrome Sync' unchanged."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Clear Sync",
+    "description": "Confirmation button label to delete synced data from Chrome Sync"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Cleared data from Chrome Sync.",
+    "description": "Status note after deleting Masquerade data from Chrome Sync. Keep 'Chrome Sync' unchanged."
+  },
+  "chromeSyncError": {
+    "message": "Could not update Chrome Sync.",
+    "description": "Error shown if a Chrome Sync operation fails. Keep 'Chrome Sync' unchanged."
+  },
+  "backupDisclosureSummary": {
+    "message": "Export or import backup",
+    "description": "Collapsible summary row in Settings for exporting or importing a local JSON backup"
+  },
+  "backupModeAria": {
+    "message": "Backup action",
+    "description": "Aria-label for the Export / Import segmented control"
+  },
+  "backupTabExport": {
+    "message": "Export",
+    "description": "Segmented tab label to export a backup"
+  },
+  "backupTabImport": {
+    "message": "Import",
+    "description": "Segmented tab label to import a backup"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Passphrase (optional)",
+    "description": "Label for the optional encryption passphrase field when exporting a backup"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Optional passphrase (leave blank for plaintext)",
+    "description": "Placeholder text for the optional export passphrase input"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Plaintext backups include your Fastmail API tokens.",
+    "description": "Helper warning shown when exporting without a passphrase. Keep 'Fastmail' unchanged."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Encrypted with AES-256-GCM. You'll need this passphrase to import.",
+    "description": "Helper note shown when an export passphrase is entered. Keep 'AES-256-GCM' unchanged."
+  },
+  "backupDownloadButton": {
+    "message": "Download file",
+    "description": "Primary button label to download a JSON backup file"
+  },
+  "backupCopyButton": {
+    "message": "Copy backup",
+    "description": "Secondary button label to copy the backup JSON to the clipboard"
+  },
+  "backupExporting": {
+    "message": "Encrypting…",
+    "description": "Button label shown briefly while encrypting a backup"
+  },
+  "backupChooseFileButton": {
+    "message": "Choose file…",
+    "description": "Button label to pick a backup JSON file from disk"
+  },
+  "backupPasteLabel": {
+    "message": "Backup JSON",
+    "description": "Label for the textarea where users paste backup JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Paste backup JSON…",
+    "description": "Placeholder for the import backup JSON textarea"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Passphrase",
+    "description": "Label for the passphrase input when decrypting an encrypted backup"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Enter passphrase to decrypt",
+    "description": "Placeholder for the passphrase input when decrypting an encrypted backup"
+  },
+  "backupReadyAccounts": {
+    "message": "Ready to import $1 accounts.",
+    "description": "Hint shown when valid unencrypted backup JSON containing multiple accounts is loaded. $1 is the number of accounts."
+  },
+  "backupReadyAccountOne": {
+    "message": "Ready to import 1 account.",
+    "description": "Hint shown when valid unencrypted backup JSON containing 1 account is loaded"
+  },
+  "backupReadySettingsOnly": {
+    "message": "Ready to import settings.",
+    "description": "Hint shown when valid unencrypted backup JSON containing only settings (0 accounts) is loaded"
+  },
+  "backupEncryptedDetected": {
+    "message": "Encrypted backup detected. Enter passphrase to import.",
+    "description": "Hint shown when valid encrypted backup JSON is detected"
+  },
+  "backupImportButton": {
+    "message": "Import",
+    "description": "Primary button label to import the loaded backup"
+  },
+  "backupImporting": {
+    "message": "Importing…",
+    "description": "Button label shown while decrypting and applying a backup"
+  },
+  "backupImportSuccessAdded": {
+    "message": "Imported $1 accounts.",
+    "description": "Success message after importing multiple new accounts from a backup. $1 is the count."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "Imported 1 account.",
+    "description": "Success message after importing 1 new account from a backup"
+  },
+  "backupImportSuccessUpdated": {
+    "message": "Updated $1 accounts.",
+    "description": "Success message after updating multiple existing accounts from a backup. $1 is the count."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "Updated 1 account.",
+    "description": "Success message after updating 1 existing account from a backup"
+  },
+  "backupImportSuccessMixed": {
+    "message": "Imported $1 and updated $2 accounts.",
+    "description": "Success message when a backup both adds and updates accounts. $1 is added count, $2 is updated count."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Imported settings.",
+    "description": "Success message after importing a backup with no account changes"
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Turn Email Field Helper back on in Settings to grant site access in this browser profile.",
+    "description": "Extra note shown after importing a backup that had Email Field Helper enabled, when this profile lacks site permission"
+  },
+  "errorBackupInvalidJson": {
+    "message": "That does not look like valid JSON.",
+    "description": "Error shown when backup input is not valid JSON"
+  },
+  "errorBackupInvalidFormat": {
+    "message": "This is not a valid Masquerade backup file.",
+    "description": "Error shown when backup JSON is missing expected Masquerade fields. Keep 'Masquerade' unchanged."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "This backup uses an unsupported version. Update Masquerade and try again.",
+    "description": "Error shown when backup version is newer or unsupported. Keep 'Masquerade' unchanged."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Enter the passphrase to decrypt this backup.",
+    "description": "Error shown when trying to import an encrypted backup without a passphrase"
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Could not decrypt backup. Check your passphrase and try again.",
+    "description": "Error shown when backup decryption fails"
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "No valid accounts were found in this backup.",
+    "description": "Error shown when a backup contains no valid accounts"
+  },
+  "errorBackupReadFile": {
+    "message": "Could not read the selected file.",
+    "description": "Error shown when reading a chosen backup file fails"
+  },
+  "onboardingTransferSummary": {
+    "message": "Moving from another profile?",
+    "description": "Collapsible summary on the onboarding screen to import a backup or enable Chrome Sync"
+  },
+  "onboardingSyncButton": {
+    "message": "Enable Chrome Sync",
+    "description": "Button label on the onboarding screen to turn on Chrome Sync and pull synced accounts. Keep 'Chrome Sync' unchanged."
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync is enabled, but no synced accounts were found yet.",
+    "description": "Status message on onboarding when Chrome Sync is enabled and no remote accounts exist yet. Keep 'Chrome Sync' unchanged."
   },
   "connectAccountButton": {
     "message": "Connect Account",

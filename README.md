@@ -14,11 +14,12 @@ A Chrome extension for Fastmail Masked Emails. Use it in Chrome's side panel, a 
 - Create new addresses with an optional custom prefix and copy them straight to your clipboard.
 - Turn on the optional **Email Field Helper** to fill an existing address or generate a new one directly from an email input.
 - Use it docked in Chrome's side panel or as a floating popup, with a configurable keyboard shortcut and a right-click **Create Masked Email** menu on editable fields.
+- Move your setup across browser profiles with opt-in **Chrome Sync** or local JSON backups (plaintext or encrypted with AES-256-GCM).
 - Follows your system light or dark appearance (or pin either one in Settings).
 
 ## Privacy
 
-API tokens are stored locally in `chrome.storage.local`, never synced, and sent only to Fastmail's official API endpoints. Because Masquerade uses a token scoped solely to Masked Email, it cannot read or send your mail.
+API tokens stay in local browser storage (`chrome.storage.local`) by default and are sent only to Fastmail's official API endpoints. Chrome Sync (`chrome.storage.sync`) is off by default and can be turned off or cleared anytime. Backups are encrypted and decrypted locally in your browser and never uploaded anywhere. Because Masquerade uses a token scoped solely to Masked Email, it cannot read or send your mail.
 
 There is no telemetry or tracking. Broad site access is only requested if you turn on **Email Field Helper**, and fallback website icons via DuckDuckGo are off by default (Chrome's local favicon cache and letter badges are used instead). See [PRIVACY.md](PRIVACY.md) for the full breakdown of permissions and network requests.
 

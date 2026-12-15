@@ -333,7 +333,7 @@
     "message": "Soukromí a zabezpečení"
   },
   "privacyTokenNote": {
-    "message": "Váš API token zůstává na tomto zařízení — nikdy se nesynchronizuje do cloudu ani neodesílá nikam jinam než na oficiální servery Fastmail. S oprávněním pouze pro maskovaný e-mail toto rozšíření nemůže číst ani odesílat vaši poštu."
+    "message": "Váš API token zůstává ve výchozím nastavení v místním úložišti prohlížeče a odesílá se pouze na oficiální servery Fastmail. Přes Chrome Sync se synchronizuje jen tehdy, když Chrome Sync zapnete v Nastavení. S oprávněním pouze pro maskovaný e-mail toto rozšíření nemůže číst ani odesílat vaši poštu."
   },
   "privacyOpenSource": {
     "message": "Toto rozšíření je open source, takže si můžete prohlédnout každý řádek kódu na webu $1."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Přidat účet"
+  },
+  "addAccountAction": {
+    "message": "+ Přidat účet"
+  },
+  "syncAndBackupHeading": {
+    "message": "Synchronizace a záloha"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Synchronizuje účty a nastavení mezi profily se stejným účtem Google. Odesílá API tokeny do Chrome Sync."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "Synchronizováno účtů: $1."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "Synchronizován 1 účet."
+  },
+  "chromeSyncStatusImported": {
+    "message": "Importováno účtů z Chrome Sync: $1."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Importován 1 účet z Chrome Sync."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync zapnut."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync vypnut."
+  },
+  "chromeSyncClearButton": {
+    "message": "Vymazat synchronizovaná data"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Smazat účty a nastavení z Chrome Sync? Místní data na tomto zařízení zůstanou."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Vymazat Sync"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Data z Chrome Sync byla vymazána."
+  },
+  "chromeSyncError": {
+    "message": "Nepodařilo se aktualizovat Chrome Sync."
+  },
+  "backupDisclosureSummary": {
+    "message": "Exportovat nebo importovat zálohu"
+  },
+  "backupModeAria": {
+    "message": "Akce zálohy"
+  },
+  "backupTabExport": {
+    "message": "Export"
+  },
+  "backupTabImport": {
+    "message": "Import"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Heslová fráze (volitelné)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Volitelná heslová fráze (prázdné = nešifrovaně)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Nešifrované zálohy obsahují vaše Fastmail API tokeny."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Šifrováno pomocí AES-256-GCM. K importu budete tuto heslovou frázi potřebovat."
+  },
+  "backupDownloadButton": {
+    "message": "Stáhnout soubor"
+  },
+  "backupCopyButton": {
+    "message": "Kopírovat zálohu"
+  },
+  "backupExporting": {
+    "message": "Šifrování…"
+  },
+  "backupChooseFileButton": {
+    "message": "Vybrat soubor…"
+  },
+  "backupPasteLabel": {
+    "message": "Záloha JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Vložte zálohu JSON…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Heslová fráze"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Zadejte heslovou frázi pro dešifrování"
+  },
+  "backupReadyAccounts": {
+    "message": "Připraveno k importu účtů: $1."
+  },
+  "backupReadyAccountOne": {
+    "message": "Připraveno k importu 1 účtu."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Připraveno k importu nastavení."
+  },
+  "backupEncryptedDetected": {
+    "message": "Zjištěna šifrovaná záloha. Pro import zadejte heslovou frázi."
+  },
+  "backupImportButton": {
+    "message": "Importovat"
+  },
+  "backupImporting": {
+    "message": "Importování…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "Importováno účtů: $1."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "Importován 1 účet."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "Aktualizováno účtů: $1."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "Aktualizován 1 účet."
+  },
+  "backupImportSuccessMixed": {
+    "message": "Importováno účtů: $1, aktualizováno: $2."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Nastavení bylo importováno."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Zapněte Pomocníka v e-mailových polích znovu v Nastavení a udělte přístup k webům v tomto profilu prohlížeče."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Toto nevypadá jako platný JSON."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Toto není platný soubor zálohy Masquerade."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Tato záloha používá nepodporovanou verzi. Aktualizujte Masquerade a zkuste to znovu."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Zadejte heslovou frázi pro dešifrování této zálohy."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Zálohu se nepodařilo dešifrovat. Zkontrolujte heslovou frázi a zkuste to znovu."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "V této záloze nebyly nalezeny žádné platné účty."
+  },
+  "errorBackupReadFile": {
+    "message": "Nepodařilo se přečíst vybraný soubor."
+  },
+  "onboardingTransferSummary": {
+    "message": "Přecházíte z jiného profilu?"
+  },
+  "onboardingSyncButton": {
+    "message": "Zapnout Chrome Sync"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync je zapnutý, ale zatím nebyly nalezeny žádné synchronizované účty."
   },
   "connectAccountButton": {
     "message": "Připojit účet"

@@ -333,7 +333,7 @@
     "message": "Privacy & beveiliging"
   },
   "privacyTokenNote": {
-    "message": "Je API-token blijft op dit apparaat — het wordt nooit naar de cloud gesynchroniseerd of ergens anders naartoe gestuurd dan naar de officiële servers van Fastmail. Met alleen de machtiging voor gemaskeerde e-mail kan deze extensie je e-mail niet lezen of verzenden."
+    "message": "Je API-token blijft standaard in de lokale browseropslag en wordt alleen naar de officiële servers van Fastmail gestuurd. Het wordt alleen via Chrome Sync gesynchroniseerd als je Chrome Sync inschakelt in Instellingen. Met alleen de machtiging voor gemaskeerde e-mail kan deze extensie je e-mail niet lezen of verzenden."
   },
   "privacyOpenSource": {
     "message": "Deze extensie is open source, dus je kunt elke regel code bekijken op $1."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Account toevoegen"
+  },
+  "addAccountAction": {
+    "message": "+ Account toevoegen"
+  },
+  "syncAndBackupHeading": {
+    "message": "Sync & back-up"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Synchroniseer accounts en instellingen tussen profielen met hetzelfde Google-account. Stuurt API-tokens naar Chrome Sync."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "$1 accounts gesynchroniseerd."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "1 account gesynchroniseerd."
+  },
+  "chromeSyncStatusImported": {
+    "message": "$1 accounts geïmporteerd uit Chrome Sync."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "1 account geïmporteerd uit Chrome Sync."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync ingeschakeld."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync uitgeschakeld."
+  },
+  "chromeSyncClearButton": {
+    "message": "Sync-gegevens wissen"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Accounts en instellingen uit Chrome Sync verwijderen? Lokale gegevens op dit apparaat blijven behouden."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Sync wissen"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Gegevens gewist uit Chrome Sync."
+  },
+  "chromeSyncError": {
+    "message": "Kan Chrome Sync niet bijwerken."
+  },
+  "backupDisclosureSummary": {
+    "message": "Back-up exporteren of importeren"
+  },
+  "backupModeAria": {
+    "message": "Back-upactie"
+  },
+  "backupTabExport": {
+    "message": "Exporteren"
+  },
+  "backupTabImport": {
+    "message": "Importeren"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Wachtwoordzin (optioneel)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Optionele wachtwoordzin (leeg voor platte tekst)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Niet-versleutelde back-ups bevatten je Fastmail API-tokens."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Versleuteld met AES-256-GCM. Je hebt deze wachtwoordzin nodig om te importeren."
+  },
+  "backupDownloadButton": {
+    "message": "Downloaden"
+  },
+  "backupCopyButton": {
+    "message": "Back-up kopiëren"
+  },
+  "backupExporting": {
+    "message": "Versleutelen…"
+  },
+  "backupChooseFileButton": {
+    "message": "Bestand kiezen…"
+  },
+  "backupPasteLabel": {
+    "message": "Back-up-JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Plak back-up-JSON…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Wachtwoordzin"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Voer wachtwoordzin in om te ontsleutelen"
+  },
+  "backupReadyAccounts": {
+    "message": "Klaar om $1 accounts te importeren."
+  },
+  "backupReadyAccountOne": {
+    "message": "Klaar om 1 account te importeren."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Klaar om instellingen te importeren."
+  },
+  "backupEncryptedDetected": {
+    "message": "Versleutelde back-up gedetecteerd. Voer de wachtwoordzin in om te importeren."
+  },
+  "backupImportButton": {
+    "message": "Importeren"
+  },
+  "backupImporting": {
+    "message": "Importeren…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "$1 accounts geïmporteerd."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "1 account geïmporteerd."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "$1 accounts bijgewerkt."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "1 account bijgewerkt."
+  },
+  "backupImportSuccessMixed": {
+    "message": "$1 accounts geïmporteerd en $2 bijgewerkt."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Instellingen geïmporteerd."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Schakel E-mailveldhulp weer in bij Instellingen om sitetoegang te verlenen in dit browserprofiel."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Dit lijkt geen geldige JSON te zijn."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Dit is geen geldig Masquerade-back-upbestand."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Deze back-up gebruikt een niet-ondersteunde versie. Werk Masquerade bij en probeer het opnieuw."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Voer de wachtwoordzin in om deze back-up te ontsleutelen."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Kan back-up niet ontsleutelen. Controleer je wachtwoordzin en probeer het opnieuw."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "Er zijn geen geldige accounts gevonden in deze back-up."
+  },
+  "errorBackupReadFile": {
+    "message": "Kan het geselecteerde bestand niet lezen."
+  },
+  "onboardingTransferSummary": {
+    "message": "Overstappen vanuit een ander profiel?"
+  },
+  "onboardingSyncButton": {
+    "message": "Chrome Sync inschakelen"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync is ingeschakeld, maar er zijn nog geen gesynchroniseerde accounts gevonden."
   },
   "connectAccountButton": {
     "message": "Account koppelen"

@@ -333,7 +333,7 @@
     "message": "隱私權與安全性"
   },
   "privacyTokenNote": {
-    "message": "您的 API 權杖僅儲存在此裝置上——不會同步至雲端，也不會傳送到 Fastmail 官方伺服器以外的任何地方。僅具備遮罩信箱權限時，此擴充功能無法讀取或寄送您的郵件。"
+    "message": "預設情況下，您的 API 權杖僅儲存在瀏覽器的本機儲存空間中，且只會傳送至 Fastmail 官方伺服器。只有在設定中開啟 Chrome Sync 時，才會透過 Chrome Sync 同步。僅具備遮罩信箱權限時，此擴充功能無法讀取或寄送您的郵件。"
   },
   "privacyOpenSource": {
     "message": "此擴充功能採用開放原始碼，您可以在 $1 上檢視每一行程式碼。"
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "新增帳戶"
+  },
+  "addAccountAction": {
+    "message": "+ 新增帳戶"
+  },
+  "syncAndBackupHeading": {
+    "message": "同步與備份"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "在使用相同 Google 帳戶的設定檔之間同步帳戶與設定。會將 API 權杖傳送至 Chrome Sync。"
+  },
+  "chromeSyncStatusSynced": {
+    "message": "已同步 $1 個帳戶。"
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "已同步 1 個帳戶。"
+  },
+  "chromeSyncStatusImported": {
+    "message": "已從 Chrome Sync 匯入 $1 個帳戶。"
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "已從 Chrome Sync 匯入 1 個帳戶。"
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "已啟用 Chrome Sync。"
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "已關閉 Chrome Sync。"
+  },
+  "chromeSyncClearButton": {
+    "message": "清除同步資料"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "要從 Chrome Sync 中刪除帳戶與設定嗎？此裝置上的本機資料將會保留。"
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "清除同步"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "已清除 Chrome Sync 中的資料。"
+  },
+  "chromeSyncError": {
+    "message": "無法更新 Chrome Sync。"
+  },
+  "backupDisclosureSummary": {
+    "message": "匯出或匯入備份"
+  },
+  "backupModeAria": {
+    "message": "備份操作"
+  },
+  "backupTabExport": {
+    "message": "匯出"
+  },
+  "backupTabImport": {
+    "message": "匯入"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "密語（選填）"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "選填密語（留空則匯出明文）"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "明文備份會包含您的 Fastmail API 權杖。"
+  },
+  "backupExportEncryptedHint": {
+    "message": "使用 AES-256-GCM 加密。匯入時需要此密語。"
+  },
+  "backupDownloadButton": {
+    "message": "下載檔案"
+  },
+  "backupCopyButton": {
+    "message": "複製備份"
+  },
+  "backupExporting": {
+    "message": "加密中…"
+  },
+  "backupChooseFileButton": {
+    "message": "選擇檔案…"
+  },
+  "backupPasteLabel": {
+    "message": "備份 JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "貼上備份 JSON…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "密語"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "輸入密語以解密"
+  },
+  "backupReadyAccounts": {
+    "message": "準備匯入 $1 個帳戶。"
+  },
+  "backupReadyAccountOne": {
+    "message": "準備匯入 1 個帳戶。"
+  },
+  "backupReadySettingsOnly": {
+    "message": "準備匯入設定。"
+  },
+  "backupEncryptedDetected": {
+    "message": "偵測到加密備份。請輸入密語以匯入。"
+  },
+  "backupImportButton": {
+    "message": "匯入"
+  },
+  "backupImporting": {
+    "message": "匯入中…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "已匯入 $1 個帳戶。"
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "已匯入 1 個帳戶。"
+  },
+  "backupImportSuccessUpdated": {
+    "message": "已更新 $1 個帳戶。"
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "已更新 1 個帳戶。"
+  },
+  "backupImportSuccessMixed": {
+    "message": "已匯入 $1 個帳戶，更新 $2 個帳戶。"
+  },
+  "backupImportSuccessSettings": {
+    "message": "已匯入設定。"
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "請在設定中重新開啟「電子郵件欄位小幫手」，以在此瀏覽器設定檔中授予網站存取權限。"
+  },
+  "errorBackupInvalidJson": {
+    "message": "這不是有效的 JSON 格式。"
+  },
+  "errorBackupInvalidFormat": {
+    "message": "這不是有效的 Masquerade 備份檔案。"
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "此備份使用的版本不受支援。請更新 Masquerade 後再試一次。"
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "請輸入密語以解密此備份。"
+  },
+  "errorBackupDecryptFailed": {
+    "message": "無法解密備份。請檢查您的密語後再試一次。"
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "此備份中找不到有效的帳戶。"
+  },
+  "errorBackupReadFile": {
+    "message": "無法讀取所選檔案。"
+  },
+  "onboardingTransferSummary": {
+    "message": "從其他設定檔移轉？"
+  },
+  "onboardingSyncButton": {
+    "message": "啟用 Chrome Sync"
+  },
+  "onboardingSyncEmpty": {
+    "message": "已啟用 Chrome Sync，但尚未找到已同步的帳戶。"
   },
   "connectAccountButton": {
     "message": "連結帳戶"

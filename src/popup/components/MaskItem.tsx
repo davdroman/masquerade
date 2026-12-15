@@ -11,8 +11,6 @@ import {
   CopyIcon,
   EditIcon,
   RestoreIcon,
-  ToggleOffIcon,
-  ToggleOnIcon,
   TrashIcon,
 } from "./Icons";
 import { SiteIcon } from "./SiteIcon";
@@ -23,6 +21,7 @@ interface MaskItemProps {
   mask: MaskedEmailWithAccount;
   resolvedDomain?: ResolvedDomain | null;
   highlighted?: boolean;
+  lingering?: boolean;
   showAccountBadge: boolean;
   remoteFaviconFallback: boolean;
   isCopied: boolean;
@@ -59,6 +58,7 @@ export const MaskItem = memo(function MaskItem({
   mask,
   resolvedDomain,
   highlighted = false,
+  lingering = false,
   showAccountBadge,
   remoteFaviconFallback,
   isCopied,
@@ -140,7 +140,7 @@ export const MaskItem = memo(function MaskItem({
 
   return (
     <div
-      className={`mask-card${highlighted ? " highlighted" : ""}${isMuted ? " muted" : ""}`}
+      className={`mask-card${highlighted ? " highlighted" : ""}${isMuted ? " muted" : ""}${lingering ? " mask-card-lingering" : ""}`}
     >
       <div className="mask-header">
         <SiteIcon
@@ -175,6 +175,26 @@ export const MaskItem = memo(function MaskItem({
             </div>
           )}
         </div>
+
+        {mask.state !== "deleted" && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isEnabledOrPending}
+            title={isEnabledOrPending ? t("disable") : t("enable")}
+            aria-label={
+              isEnabledOrPending
+                ? t("disableItemAria", [primaryTitle])
+                : t("enableItemAria", [primaryTitle])
+            }
+            aria-busy={busyAction === "disable" || busyAction === "enable"}
+            disabled={busy}
+            className={`mask-switch${isEnabledOrPending ? " checked" : ""}`}
+            onClick={handleToggleState}
+          >
+            <span className="mask-switch-thumb" aria-hidden="true" />
+          </button>
+        )}
       </div>
 
       <button
@@ -310,41 +330,19 @@ export const MaskItem = memo(function MaskItem({
               <EditIcon size={14} />
             </button>
           )}
-          <button
-            type="button"
-            className="btn-icon-action"
-            title={
-              isEnabledOrPending
-                ? t("disable")
-                : mask.state === "deleted"
-                  ? t("restore")
-                  : t("enable")
-            }
-            aria-label={
-              isEnabledOrPending
-                ? t("disableItemAria", [primaryTitle])
-                : mask.state === "deleted"
-                  ? t("restoreItemAria", [primaryTitle])
-                  : t("enableItemAria", [primaryTitle])
-            }
-            aria-busy={
-              isEnabledOrPending
-                ? busyAction === "disable"
-                : mask.state === "deleted"
-                  ? busyAction === "restore"
-                  : busyAction === "enable"
-            }
-            disabled={busy}
-            onClick={handleToggleState}
-          >
-            {isEnabledOrPending ? (
-              <ToggleOnIcon size={15} />
-            ) : mask.state === "deleted" ? (
+          {mask.state === "deleted" && (
+            <button
+              type="button"
+              className="btn-icon-action"
+              title={t("restore")}
+              aria-label={t("restoreItemAria", [primaryTitle])}
+              aria-busy={busyAction === "restore"}
+              disabled={busy}
+              onClick={handleToggleState}
+            >
               <RestoreIcon size={14} />
-            ) : (
-              <ToggleOffIcon size={15} />
-            )}
-          </button>
+            </button>
+          )}
           {(canDelete || canDestroy) && (
             <button
               type="button"

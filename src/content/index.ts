@@ -566,11 +566,6 @@ const SHADOW_STYLES = `
     border-color: var(--danger);
   }
 
-  .fme-input:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 1px;
-  }
-
   .fme-input:disabled {
     opacity: 0.6;
     cursor: not-allowed;

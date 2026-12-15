@@ -591,12 +591,12 @@ const SCENARIOS = [
   },
   {
     name: "sidepanel-dark-privacy-open.png",
-    viewport: { width: 390, height: 820 },
+    viewport: { width: 390, height: 860 },
     colorScheme: "dark",
     path: "/popup.html?surface=sidepanel",
     activeTabUrl: "https://github.com/settings",
-    accounts: [],
-    selectedAccountId: null,
+    accounts: MOCK_ACCOUNTS,
+    selectedAccountId: "__all__",
     settings: {
       displayMode: "sidepanel",
       remoteFaviconFallback: false,
@@ -604,11 +604,13 @@ const SCENARIOS = [
       inlineEmailHelper: false,
       inlineShowExisting: true,
     },
-    readySelector: 'button:has-text("Connect Fastmail")',
+    readySelector: ".mask-card",
     async interact(page) {
-      await page.locator(".privacy-summary").click();
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByText("Settings & Accounts").waitFor({ state: "visible" });
+      await page.getByRole("button", { name: "+ Add account" }).click();
       const githubLink = page.locator(
-        '.privacy-disclosure-body a[href="https://github.com/davdroman/masquerade"]',
+        '.account-privacy-note a[href="https://github.com/davdroman/masquerade"]',
       );
       await githubLink.waitFor({ state: "visible" });
       await githubLink.scrollIntoViewIfNeeded();

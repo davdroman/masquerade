@@ -333,7 +333,7 @@
     "message": "隐私与安全"
   },
   "privacyTokenNote": {
-    "message": "您的 API 令牌仅保存在本设备上——不会同步至云端，也不会发送到 Fastmail 官方服务器以外的任何位置。仅授予掩码邮箱权限时，此扩展程序无法读取或发送您的邮件。"
+    "message": "默认情况下，您的 API 令牌仅保存在浏览器本地存储中，且只会发送到 Fastmail 官方服务器。仅当您在设置中开启 Chrome Sync 时，才会通过 Chrome Sync 同步。仅授予掩码邮箱权限时，此扩展程序无法读取或发送您的邮件。"
   },
   "privacyOpenSource": {
     "message": "此扩展程序完全开源，您可以在 $1 上审查每一行代码。"
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "添加账户"
+  },
+  "addAccountAction": {
+    "message": "+ 添加账户"
+  },
+  "syncAndBackupHeading": {
+    "message": "同步与备份"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "在使用同一 Google 账户的配置文件之间同步账户与设置。会将 API 令牌发送至 Chrome Sync。"
+  },
+  "chromeSyncStatusSynced": {
+    "message": "已同步 $1 个账户。"
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "已同步 1 个账户。"
+  },
+  "chromeSyncStatusImported": {
+    "message": "已从 Chrome Sync 导入 $1 个账户。"
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "已从 Chrome Sync 导入 1 个账户。"
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "已启用 Chrome Sync。"
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "已关闭 Chrome Sync。"
+  },
+  "chromeSyncClearButton": {
+    "message": "清除同步数据"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "从 Chrome Sync 中删除账户和设置？此设备上的本地数据将保留。"
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "清除同步"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "已清除 Chrome Sync 中的数据。"
+  },
+  "chromeSyncError": {
+    "message": "无法更新 Chrome Sync。"
+  },
+  "backupDisclosureSummary": {
+    "message": "导出或导入备份"
+  },
+  "backupModeAria": {
+    "message": "备份操作"
+  },
+  "backupTabExport": {
+    "message": "导出"
+  },
+  "backupTabImport": {
+    "message": "导入"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "口令（可选）"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "可选口令（留空则导出明文）"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "明文备份会包含您的 Fastmail API 令牌。"
+  },
+  "backupExportEncryptedHint": {
+    "message": "使用 AES-256-GCM 加密。导入时需要此口令。"
+  },
+  "backupDownloadButton": {
+    "message": "下载文件"
+  },
+  "backupCopyButton": {
+    "message": "复制备份"
+  },
+  "backupExporting": {
+    "message": "加密中…"
+  },
+  "backupChooseFileButton": {
+    "message": "选择文件…"
+  },
+  "backupPasteLabel": {
+    "message": "备份 JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "粘贴备份 JSON…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "口令"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "输入口令以解密"
+  },
+  "backupReadyAccounts": {
+    "message": "准备导入 $1 个账户。"
+  },
+  "backupReadyAccountOne": {
+    "message": "准备导入 1 个账户。"
+  },
+  "backupReadySettingsOnly": {
+    "message": "准备导入设置。"
+  },
+  "backupEncryptedDetected": {
+    "message": "检测到加密备份。请输入口令以导入。"
+  },
+  "backupImportButton": {
+    "message": "导入"
+  },
+  "backupImporting": {
+    "message": "导入中…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "已导入 $1 个账户。"
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "已导入 1 个账户。"
+  },
+  "backupImportSuccessUpdated": {
+    "message": "已更新 $1 个账户。"
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "已更新 1 个账户。"
+  },
+  "backupImportSuccessMixed": {
+    "message": "已导入 $1 个账户，更新 $2 个账户。"
+  },
+  "backupImportSuccessSettings": {
+    "message": "已导入设置。"
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "请在设置中重新开启“邮箱输入框助手”，以在此浏览器配置文件中授予网站访问权限。"
+  },
+  "errorBackupInvalidJson": {
+    "message": "这不是有效的 JSON 格式。"
+  },
+  "errorBackupInvalidFormat": {
+    "message": "这不是有效的 Masquerade 备份文件。"
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "此备份使用的版本不受支持。请更新 Masquerade 后重试。"
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "请输入口令以解密此备份。"
+  },
+  "errorBackupDecryptFailed": {
+    "message": "无法解密备份。请检查您的口令后重试。"
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "此备份中未找到有效的账户。"
+  },
+  "errorBackupReadFile": {
+    "message": "无法读取所选文件。"
+  },
+  "onboardingTransferSummary": {
+    "message": "从其他配置文件迁移？"
+  },
+  "onboardingSyncButton": {
+    "message": "启用 Chrome Sync"
+  },
+  "onboardingSyncEmpty": {
+    "message": "已启用 Chrome Sync，但尚未找到已同步的账户。"
   },
   "connectAccountButton": {
     "message": "连接账户"

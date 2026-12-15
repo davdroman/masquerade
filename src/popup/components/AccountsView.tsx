@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  BackupError,
+  type BackupErrorCode,
+  buildBackupFilename,
+  exportBackup,
+  inspectBackup,
+  parseBackup,
+} from "../../lib/backup";
 import { t } from "../../lib/i18n";
 import {
   hasInlineHostPermission,
@@ -8,15 +16,31 @@ import {
   syncInlineContentScript,
 } from "../../lib/inlineHelper";
 import { parseShortcutKeys } from "../../lib/shortcut";
-import type { DisplayMode, ExtensionSettings, FastmailAccount } from "../../lib/types";
+import {
+  applyBackupToStorage,
+  clearChromeSyncData,
+  disableChromeSync,
+  enableChromeSync,
+  hasChromeSyncData,
+} from "../../lib/storage";
+import type {
+  DisplayMode,
+  ExtensionSettings,
+  FastmailAccount,
+  StorageData,
+} from "../../lib/types";
 import { AccountForm } from "./AccountForm";
 import { ArrowDownIcon, ArrowUpIcon, DragGripIcon } from "./Icons";
-import { renderLocalizedSlots } from "./LocalizedMessage";
 
 interface AccountsViewProps {
   accounts: FastmailAccount[];
+  selectedAccountId: string | null;
   settings: ExtensionSettings;
   onUpdateSettings: (patch: Partial<ExtensionSettings>) => Promise<void>;
+  onApplyStorageData: (
+    data: StorageData,
+    options?: { navigateToMasks?: boolean },
+  ) => void;
   onSwitchDisplayMode: (mode: DisplayMode) => Promise<void>;
   onAddAccount: (account: Omit<FastmailAccount, "id" | "addedAt">) => Promise<void>;
   onRenameAccount: (accountId: string, label: string) => Promise<void>;
@@ -25,10 +49,239 @@ interface AccountsViewProps {
   onBack: () => void;
 }
 
+interface BackupImportResult {
+  data: StorageData;
+  added: number;
+  updated: number;
+  needsInlinePermission: boolean;
+}
+
+function formatBackupErrorCode(code: BackupErrorCode): string {
+  switch (code) {
+    case "invalid_json":
+      return t("errorBackupInvalidJson");
+    case "invalid_format":
+      return t("errorBackupInvalidFormat");
+    case "unsupported_version":
+      return t("errorBackupUnsupportedVersion");
+    case "passphrase_required":
+      return t("errorBackupPassphraseRequired");
+    case "decrypt_failed":
+      return t("errorBackupDecryptFailed");
+    case "no_valid_accounts":
+      return t("errorBackupNoValidAccounts");
+  }
+}
+
+function formatBackupError(error: unknown): string {
+  if (error instanceof BackupError) {
+    return formatBackupErrorCode(error.code);
+  }
+  return error instanceof Error ? error.message : t("errorActionFailed");
+}
+
+function formatImportSuccess(added: number, updated: number): string {
+  if (added > 0 && updated > 0) {
+    return t("backupImportSuccessMixed", [String(added), String(updated)]);
+  }
+  if (added === 1) {
+    return t("backupImportSuccessAddedOne");
+  }
+  if (added > 1) {
+    return t("backupImportSuccessAdded", [String(added)]);
+  }
+  if (updated === 1) {
+    return t("backupImportSuccessUpdatedOne");
+  }
+  if (updated > 1) {
+    return t("backupImportSuccessUpdated", [String(updated)]);
+  }
+  return t("backupImportSuccessSettings");
+}
+
+interface BackupImportPanelProps {
+  idPrefix: string;
+  onImported: (result: BackupImportResult) => void;
+}
+
+function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
+  const [rawText, setRawText] = useState("");
+  const [passphrase, setPassphrase] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<{
+    summary: string;
+    needsInlinePermission: boolean;
+  } | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const trimmedRaw = rawText.trim();
+  const inspection = useMemo(
+    () => (trimmedRaw ? inspectBackup(trimmedRaw) : null),
+    [trimmedRaw],
+  );
+
+  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setError(null);
+    setSuccess(null);
+    setPassphrase("");
+    try {
+      const content = await file.text();
+      setRawText(content);
+    } catch {
+      setError(t("errorBackupReadFile"));
+    }
+  }
+
+  async function handleImport() {
+    if (!trimmedRaw) return;
+    setError(null);
+    setSuccess(null);
+    setBusy(true);
+    try {
+      const payload = await parseBackup(trimmedRaw, passphrase || undefined);
+      const canEnableInline = await hasInlineHostPermission();
+      const result = await applyBackupToStorage(payload, { canEnableInline });
+
+      setRawText("");
+      setPassphrase("");
+      setSuccess({
+        summary: formatImportSuccess(result.added, result.updated),
+        needsInlinePermission: result.needsInlinePermission,
+      });
+      onImported(result);
+    } catch (err) {
+      setError(formatBackupError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const readyHint =
+    inspection && inspection.valid
+      ? inspection.encrypted
+        ? t("backupEncryptedDetected")
+        : inspection.accountCount === 0
+          ? t("backupReadySettingsOnly")
+          : inspection.accountCount === 1
+            ? t("backupReadyAccountOne")
+            : t("backupReadyAccounts", [String(inspection.accountCount)])
+      : null;
+
+  return (
+    <div className="form">
+      <div className="field">
+        <div className="backup-import-header">
+          <label htmlFor={`${idPrefix}-json`}>{t("backupPasteLabel")}</label>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={(e) => void handleFileChange(e)}
+          />
+          <button
+            type="button"
+            className="btn-secondary backup-file-btn"
+            disabled={busy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {t("backupChooseFileButton")}
+          </button>
+        </div>
+
+        <textarea
+          id={`${idPrefix}-json`}
+          className="input backup-textarea"
+          rows={3}
+          spellCheck={false}
+          placeholder={t("backupPastePlaceholder")}
+          value={rawText}
+          aria-invalid={inspection !== null && !inspection.valid}
+          disabled={busy}
+          onChange={(e) => {
+            setRawText(e.target.value);
+            setError(null);
+            setSuccess(null);
+          }}
+        />
+
+        {inspection && !inspection.valid && (
+          <span className="field-error" role="alert">
+            {formatBackupErrorCode(inspection.errorCode)}
+          </span>
+        )}
+        {readyHint && <span className="field-hint">{readyHint}</span>}
+      </div>
+
+      {inspection?.valid && inspection.encrypted && (
+        <div className="field">
+          <label htmlFor={`${idPrefix}-passphrase`}>{t("backupImportPassphraseLabel")}</label>
+          <input
+            id={`${idPrefix}-passphrase`}
+            className="input"
+            type="password"
+            autoComplete="current-password"
+            placeholder={t("backupImportPassphrasePlaceholder")}
+            value={passphrase}
+            disabled={busy}
+            onChange={(e) => {
+              setPassphrase(e.target.value);
+              setError(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void handleImport();
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {error && (
+        <div className="banner error" role="alert">
+          {error}
+        </div>
+      )}
+
+      {success && (
+        <div className="banner success" role="status">
+          <div className="banner-body">
+            <span>{success.summary}</span>
+            {success.needsInlinePermission && (
+              <span>{t("backupImportInlinePermissionNote")}</span>
+            )}
+          </div>
+        </div>
+      )}
+
+      <div className="form-actions">
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={busy || !inspection?.valid}
+          onClick={() => void handleImport()}
+        >
+          {busy ? t("backupImporting") : t("backupImportButton")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function AccountsView({
   accounts,
+  selectedAccountId,
   settings,
   onUpdateSettings,
+  onApplyStorageData,
   onSwitchDisplayMode,
   onAddAccount,
   onRenameAccount,
@@ -45,8 +298,31 @@ export function AccountsView({
   const [inlinePermissionNote, setInlinePermissionNote] = useState<string | null>(null);
   const [inlineBusy, setInlineBusy] = useState(false);
 
+  const [hasSyncData, setHasSyncData] = useState(false);
+  const [syncBusy, setSyncBusy] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [confirmClearSync, setConfirmClearSync] = useState(false);
+
+  const [backupTab, setBackupTab] = useState<"export" | "import">("export");
+  const [exportPassphrase, setExportPassphrase] = useState("");
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportCopied, setExportCopied] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const [showAddAccount, setShowAddAccount] = useState(false);
+
+  const exportCopyTimerRef = useRef<number | null>(null);
   const onUpdateSettingsRef = useRef(onUpdateSettings);
   onUpdateSettingsRef.current = onUpdateSettings;
+
+  useEffect(() => {
+    return () => {
+      if (exportCopyTimerRef.current !== null) {
+        window.clearTimeout(exportCopyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -77,6 +353,18 @@ export function AccountsView({
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    void hasChromeSyncData().then((exists) => {
+      if (!cancelled) {
+        setHasSyncData(exists);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.chromeSyncEnabled, accounts.length]);
+
+  useEffect(() => {
     if (
       !settings.inlineEmailHelper ||
       typeof chrome === "undefined" ||
@@ -95,6 +383,24 @@ export function AccountsView({
       cancelled = true;
     };
   }, [settings.inlineEmailHelper]);
+
+  useEffect(() => {
+    if (confirmRemoveId === null && !confirmClearSync && !showAddAccount) return;
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (confirmRemoveId !== null) {
+        setConfirmRemoveId(null);
+      } else if (confirmClearSync) {
+        setConfirmClearSync(false);
+      } else if (showAddAccount) {
+        setShowAddAccount(false);
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
+  }, [confirmRemoveId, confirmClearSync, showAddAccount]);
 
   function handleOpenShortcuts() {
     if (typeof chrome !== "undefined" && typeof chrome.tabs?.create === "function") {
@@ -128,18 +434,144 @@ export function AccountsView({
     }
   }
 
-  useEffect(() => {
-    if (confirmRemoveId === null) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        event.stopPropagation();
-        setConfirmRemoveId(null);
+  async function handleToggleChromeSync(checked: boolean) {
+    setSyncStatus(null);
+    setSyncError(null);
+    setConfirmClearSync(false);
+    setSyncBusy(true);
+    try {
+      if (checked) {
+        const result = await enableChromeSync();
+        onApplyStorageData(result.data);
+        setHasSyncData(await hasChromeSyncData());
+        if (result.pulledCount > 0) {
+          setSyncStatus(
+            result.pulledCount === 1
+              ? t("chromeSyncStatusImportedOne")
+              : t("chromeSyncStatusImported", [String(result.pulledCount)]),
+          );
+        } else if (result.pushedCount > 0) {
+          setSyncStatus(
+            result.pushedCount === 1
+              ? t("chromeSyncStatusSyncedOne")
+              : t("chromeSyncStatusSynced", [String(result.pushedCount)]),
+          );
+        } else {
+          setSyncStatus(t("chromeSyncStatusEnabled"));
+        }
+      } else {
+        const nextSettings = await disableChromeSync();
+        onApplyStorageData({ accounts, selectedAccountId, settings: nextSettings });
+        setHasSyncData(await hasChromeSyncData());
+        setSyncStatus(t("chromeSyncStatusDisabled"));
       }
+    } catch {
+      setSyncError(t("chromeSyncError"));
+    } finally {
+      setSyncBusy(false);
     }
-    window.addEventListener("keydown", handleKeyDown, true);
-    return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [confirmRemoveId]);
+  }
+
+  async function handleClearChromeSync() {
+    setSyncStatus(null);
+    setSyncError(null);
+    setConfirmClearSync(false);
+    setSyncBusy(true);
+    try {
+      await clearChromeSyncData();
+      if (settings.chromeSyncEnabled) {
+        const nextSettings = await disableChromeSync();
+        onApplyStorageData({ accounts, selectedAccountId, settings: nextSettings });
+      }
+      setHasSyncData(false);
+      setSyncStatus(t("chromeSyncStatusCleared"));
+    } catch {
+      setSyncError(t("chromeSyncError"));
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function handleOnboardingEnableSync() {
+    setSyncStatus(null);
+    setSyncError(null);
+    setSyncBusy(true);
+    try {
+      const result = await enableChromeSync();
+      setHasSyncData(await hasChromeSyncData());
+      onApplyStorageData(result.data, { navigateToMasks: result.data.accounts.length > 0 });
+      if (result.data.accounts.length === 0) {
+        setSyncStatus(t("onboardingSyncEmpty"));
+      }
+    } catch {
+      setSyncError(t("chromeSyncError"));
+    } finally {
+      setSyncBusy(false);
+    }
+  }
+
+  async function handleDownloadBackup() {
+    setExportError(null);
+    setExportBusy(true);
+    try {
+      const json = await exportBackup(
+        { accounts, selectedAccountId, settings },
+        exportPassphrase || undefined,
+      );
+      const blob = new Blob([json], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = buildBackupFilename();
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setExportError(formatBackupError(err));
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
+  async function handleCopyBackup() {
+    setExportError(null);
+    setExportBusy(true);
+    try {
+      const json = await exportBackup(
+        { accounts, selectedAccountId, settings },
+        exportPassphrase || undefined,
+      );
+      await navigator.clipboard.writeText(json);
+      setExportCopied(true);
+      if (exportCopyTimerRef.current !== null) {
+        window.clearTimeout(exportCopyTimerRef.current);
+      }
+      exportCopyTimerRef.current = window.setTimeout(() => {
+        setExportCopied(false);
+      }, 1800);
+    } catch (err) {
+      setExportError(formatBackupError(err));
+    } finally {
+      setExportBusy(false);
+    }
+  }
+
+  async function handleAddFromSettings(account: Omit<FastmailAccount, "id" | "addedAt">) {
+    await onAddAccount(account);
+    setShowAddAccount(false);
+  }
+
+  function handleSettingsImported(result: BackupImportResult) {
+    onApplyStorageData(result.data, { navigateToMasks: false });
+    if (result.data.settings.chromeSyncEnabled) {
+      void hasChromeSyncData().then(setHasSyncData);
+    }
+  }
+
+  function handleOnboardingImported(result: BackupImportResult) {
+    onApplyStorageData(result.data, { navigateToMasks: result.data.accounts.length > 0 });
+  }
 
   async function saveRename(accountId: string) {
     if (draftLabel.trim()) {
@@ -299,27 +731,6 @@ export function AccountsView({
     </>
   );
 
-  const privacyNote = (
-    <details className="privacy-disclosure">
-      <summary className="privacy-summary">{t("privacySecurityTitle")}</summary>
-      <div className="privacy-disclosure-body">
-        <p>{t("privacyTokenNote")}</p>
-        <p>
-          {renderLocalizedSlots("privacyOpenSource", [
-            <a
-              className="inline-link"
-              href="https://github.com/davdroman/masquerade"
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>,
-          ])}
-        </p>
-      </div>
-    </details>
-  );
-
   if (accounts.length === 0) {
     return (
       <>
@@ -331,11 +742,48 @@ export function AccountsView({
         </div>
 
         <details className="card prefs-disclosure">
+          <summary className="prefs-summary">{t("onboardingTransferSummary")}</summary>
+          <div className="prefs-disclosure-body onboarding-transfer-body">
+            <div className="onboarding-sync-row">
+              <div className="setting-row">
+                <div className="setting-info">
+                  <div className="setting-title">{t("settingChromeSyncTitle")}</div>
+                  <div className="setting-desc">{t("settingChromeSyncDesc")}</div>
+                </div>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={syncBusy}
+                  onClick={() => void handleOnboardingEnableSync()}
+                >
+                  {t("onboardingSyncButton")}
+                </button>
+              </div>
+              {syncStatus && (
+                <div className="setting-status-note" role="status">
+                  {syncStatus}
+                </div>
+              )}
+              {syncError && (
+                <div className="field-error" role="alert">
+                  {syncError}
+                </div>
+              )}
+            </div>
+
+            <div className="setting-divider" />
+
+            <BackupImportPanel
+              idPrefix="onboarding-import"
+              onImported={handleOnboardingImported}
+            />
+          </div>
+        </details>
+
+        <details className="card prefs-disclosure">
           <summary className="prefs-summary">{t("displayPrivacyPrefsSummary")}</summary>
           <div className="settings-card prefs-disclosure-body">{preferencesContent}</div>
         </details>
-
-        {privacyNote}
       </>
     );
   }
@@ -350,6 +798,162 @@ export function AccountsView({
       </div>
 
       <div className="card settings-card">{preferencesContent}</div>
+
+      <div className="section-header">
+        <h2 className="section-title">{t("syncAndBackupHeading")}</h2>
+      </div>
+
+      <div className="card settings-card sync-backup-card">
+        <div className="setting-group">
+          <label className="setting-row toggle-row">
+            <div className="setting-info">
+              <div className="setting-title">{t("settingChromeSyncTitle")}</div>
+              <div className="setting-desc">{t("settingChromeSyncDesc")}</div>
+              {syncStatus && (
+                <div className="setting-status-note" role="status">
+                  {syncStatus}
+                </div>
+              )}
+              {syncError && (
+                <div className="field-error" role="alert">
+                  {syncError}
+                </div>
+              )}
+            </div>
+            <input
+              type="checkbox"
+              role="switch"
+              className="toggle-checkbox"
+              checked={settings.chromeSyncEnabled}
+              disabled={syncBusy}
+              onChange={(e) => void handleToggleChromeSync(e.target.checked)}
+            />
+          </label>
+
+          {hasSyncData &&
+            (confirmClearSync ? (
+              <div className="confirm-bar">
+                <span>{t("chromeSyncClearConfirm")}</span>
+                <div className="mask-actions-right">
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    disabled={syncBusy}
+                    onClick={() => setConfirmClearSync(false)}
+                  >
+                    {t("cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger"
+                    disabled={syncBusy}
+                    onClick={() => void handleClearChromeSync()}
+                  >
+                    {t("chromeSyncClearConfirmButton")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="sync-clear-row">
+                <button
+                  type="button"
+                  className="btn-ghost danger sync-clear-btn"
+                  disabled={syncBusy}
+                  onClick={() => setConfirmClearSync(true)}
+                >
+                  {t("chromeSyncClearButton")}
+                </button>
+              </div>
+            ))}
+        </div>
+
+        <details className="prefs-disclosure backup-disclosure">
+          <summary className="prefs-summary">{t("backupDisclosureSummary")}</summary>
+          <div className="backup-disclosure-body">
+            <div className="segmented backup-segmented" role="group" aria-label={t("backupModeAria")}>
+              <button
+                type="button"
+                aria-pressed={backupTab === "export"}
+                className={`segmented-btn${backupTab === "export" ? " active" : ""}`}
+                onClick={() => {
+                  setBackupTab("export");
+                  setExportError(null);
+                }}
+              >
+                {t("backupTabExport")}
+              </button>
+              <button
+                type="button"
+                aria-pressed={backupTab === "import"}
+                className={`segmented-btn${backupTab === "import" ? " active" : ""}`}
+                onClick={() => setBackupTab("import")}
+              >
+                {t("backupTabImport")}
+              </button>
+            </div>
+
+            {backupTab === "export" ? (
+              <div className="form">
+                <div className="field">
+                  <label htmlFor="settings-export-passphrase">
+                    {t("backupExportPassphraseLabel")}
+                  </label>
+                  <input
+                    id="settings-export-passphrase"
+                    className="input"
+                    type="password"
+                    autoComplete="new-password"
+                    placeholder={t("backupExportPassphrasePlaceholder")}
+                    value={exportPassphrase}
+                    disabled={exportBusy}
+                    onChange={(e) => {
+                      setExportPassphrase(e.target.value);
+                      setExportError(null);
+                    }}
+                  />
+                  <span className="field-hint">
+                    {exportPassphrase.length > 0
+                      ? t("backupExportEncryptedHint")
+                      : t("backupExportPlaintextWarning")}
+                  </span>
+                </div>
+
+                {exportError && (
+                  <div className="banner error" role="alert">
+                    {exportError}
+                  </div>
+                )}
+
+                <div className="backup-actions">
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={exportBusy}
+                    onClick={() => void handleDownloadBackup()}
+                  >
+                    {exportBusy && exportPassphrase.length > 0
+                      ? t("backupExporting")
+                      : t("backupDownloadButton")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={exportBusy}
+                    onClick={() => void handleCopyBackup()}
+                  >
+                    {exportCopied ? t("copied") : t("backupCopyButton")}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <BackupImportPanel
+                idPrefix="settings-import"
+                onImported={handleSettingsImported}
+              />
+            )}
+          </div>
+        </details>
+      </div>
 
       <div className="section-header">
         <h2 className="section-title">{t("fastmailAccountsHeading", [String(accounts.length)])}</h2>
@@ -519,14 +1123,26 @@ export function AccountsView({
         })}
       </div>
 
-      <div className="card">
-        <h2 className="section-title" style={{ marginBottom: 8 }}>
-          {t("addAnotherAccountHeading")}
-        </h2>
-        <AccountForm onAdded={onAddAccount} submitLabel={t("addAccountButton")} />
-      </div>
-
-      {privacyNote}
+      {showAddAccount ? (
+        <div className="card">
+          <h2 className="section-title" style={{ marginBottom: 8 }}>
+            {t("addAnotherAccountHeading")}
+          </h2>
+          <AccountForm
+            onAdded={handleAddFromSettings}
+            onCancel={() => setShowAddAccount(false)}
+            submitLabel={t("addAccountButton")}
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="btn-secondary add-account-btn"
+          onClick={() => setShowAddAccount(true)}
+        >
+          {t("addAccountAction")}
+        </button>
+      )}
     </>
   );
 }

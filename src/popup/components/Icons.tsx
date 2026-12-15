@@ -114,24 +114,6 @@ export function EditIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function ToggleOnIcon({ size = 15, className }: IconProps) {
-  return (
-    <svg width={size} height={size} className={className} {...baseProps}>
-      <rect x="2" y="6" width="20" height="12" rx="6" />
-      <circle cx="16" cy="12" r="3" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-export function ToggleOffIcon({ size = 15, className }: IconProps) {
-  return (
-    <svg width={size} height={size} className={className} {...baseProps}>
-      <rect x="2" y="6" width="20" height="12" rx="6" />
-      <circle cx="8" cy="12" r="2.75" />
-    </svg>
-  );
-}
-
 export function RestoreIcon({ size = 14, className }: IconProps) {
   return (
     <svg width={size} height={size} className={className} {...baseProps}>

@@ -333,7 +333,7 @@
     "message": "Integritet och säkerhet"
   },
   "privacyTokenNote": {
-    "message": "Din API-token stannar på den här enheten — den synkroniseras aldrig till molnet och skickas aldrig någon annanstans än till Fastmails officiella servrar. Med enbart behörigheten Maskerad e-post kan tillägget varken läsa eller skicka din e-post."
+    "message": "Din API-token stannar som standard i webbläsarens lokala lagring och skickas bara till Fastmails officiella servrar. Den synkroniseras bara via Chrome Sync om du slår på Chrome Sync i Inställningar. Med enbart behörigheten Maskerad e-post kan tillägget varken läsa eller skicka din e-post."
   },
   "privacyOpenSource": {
     "message": "Det här tillägget har öppen källkod, så du kan granska varenda rad kod på $1."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Lägg till konto"
+  },
+  "addAccountAction": {
+    "message": "+ Lägg till konto"
+  },
+  "syncAndBackupHeading": {
+    "message": "Synk och säkerhetskopia"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Synkronisera konton och inställningar mellan profiler med samma Google-konto. Skickar API-token till Chrome Sync."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "Synkroniserade $1 konton."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "Synkroniserade 1 konto."
+  },
+  "chromeSyncStatusImported": {
+    "message": "Importerade $1 konton från Chrome Sync."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Importerade 1 konto från Chrome Sync."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync aktiverad."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync avstängd."
+  },
+  "chromeSyncClearButton": {
+    "message": "Rensa synkad data"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Ta bort konton och inställningar från Chrome Sync? Lokal data på den här enheten finns kvar."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Rensa Sync"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Rensade data från Chrome Sync."
+  },
+  "chromeSyncError": {
+    "message": "Kunde inte uppdatera Chrome Sync."
+  },
+  "backupDisclosureSummary": {
+    "message": "Exportera eller importera säkerhetskopia"
+  },
+  "backupModeAria": {
+    "message": "Åtgärd för säkerhetskopia"
+  },
+  "backupTabExport": {
+    "message": "Exportera"
+  },
+  "backupTabImport": {
+    "message": "Importera"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Lösenfras (valfritt)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Valfri lösenfras (tomt för klartext)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Klartextkopior innehåller dina Fastmail API-token."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Krypterad med AES-256-GCM. Du behöver den här lösenfrasen vid import."
+  },
+  "backupDownloadButton": {
+    "message": "Ladda ned fil"
+  },
+  "backupCopyButton": {
+    "message": "Kopiera säkerhetskopia"
+  },
+  "backupExporting": {
+    "message": "Krypterar…"
+  },
+  "backupChooseFileButton": {
+    "message": "Välj fil…"
+  },
+  "backupPasteLabel": {
+    "message": "Säkerhetskopia (JSON)"
+  },
+  "backupPastePlaceholder": {
+    "message": "Klistra in säkerhetskopia (JSON)…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Lösenfras"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Ange lösenfras för att dekryptera"
+  },
+  "backupReadyAccounts": {
+    "message": "Redo att importera $1 konton."
+  },
+  "backupReadyAccountOne": {
+    "message": "Redo att importera 1 konto."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Redo att importera inställningar."
+  },
+  "backupEncryptedDetected": {
+    "message": "Krypterad säkerhetskopia upptäckt. Ange lösenfras för att importera."
+  },
+  "backupImportButton": {
+    "message": "Importera"
+  },
+  "backupImporting": {
+    "message": "Importerar…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "Importerade $1 konton."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "Importerade 1 konto."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "Uppdaterade $1 konton."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "Uppdaterade 1 konto."
+  },
+  "backupImportSuccessMixed": {
+    "message": "Importerade $1 och uppdaterade $2 konton."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Importerade inställningar."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Slå på E-postfältshjälpare igen i Inställningar för att ge webbplatsåtkomst i den här webbläsarprofilen."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Det ser inte ut som giltig JSON."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Det här är inte en giltig säkerhetskopia från Masquerade."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Den här säkerhetskopian använder en version som inte stöds. Uppdatera Masquerade och försök igen."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Ange lösenfrasen för att dekryptera säkerhetskopian."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Kunde inte dekryptera säkerhetskopian. Kontrollera din lösenfras och försök igen."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "Inga giltiga konton hittades i säkerhetskopian."
+  },
+  "errorBackupReadFile": {
+    "message": "Kunde inte läsa den valda filen."
+  },
+  "onboardingTransferSummary": {
+    "message": "Byter du från en annan profil?"
+  },
+  "onboardingSyncButton": {
+    "message": "Aktivera Chrome Sync"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync är aktiverad, men inga synkroniserade konton hittades ännu."
   },
   "connectAccountButton": {
     "message": "Anslut konto"

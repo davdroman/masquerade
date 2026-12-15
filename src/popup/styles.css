@@ -211,7 +211,8 @@ html[data-surface="sidepanel"] .app {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -481,6 +482,7 @@ button:disabled {
   border-radius: var(--radius);
   padding: 12px;
   box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
 }
 
 /* Current Site Highlight Card — Fastmail selected surface aesthetic */
@@ -633,11 +635,10 @@ button:disabled {
 .pill:focus-visible,
 .copy-chip:focus-visible,
 .mask-address-row:focus-visible,
+.mask-switch:focus-visible,
 .segmented-btn:focus-visible,
 .inline-link:focus-visible,
 .account-select:focus-visible,
-.input:focus-visible,
-.search-input:focus-visible,
 .toggle-checkbox:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -784,9 +785,13 @@ button:disabled {
   flex-direction: column;
   gap: 7px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 120ms ease;
+  transition: border-color 120ms ease, opacity 180ms ease;
   content-visibility: auto;
   contain-intrinsic-size: auto 112px;
+}
+
+.mask-card-lingering {
+  opacity: 0.62;
 }
 
 .load-more-row {
@@ -836,6 +841,54 @@ button:disabled {
   display: flex;
   align-items: flex-start;
   gap: 9px;
+}
+
+.mask-switch {
+  position: relative;
+  width: 30px;
+  height: 17px;
+  margin-top: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--toggle-bg);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+.mask-switch:hover:not(:disabled) {
+  background: var(--toggle-bg-hover);
+}
+
+.mask-switch.checked {
+  background: var(--accent);
+}
+
+.mask-switch.checked:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.mask-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--toggle-knob);
+  pointer-events: none;
+  transition: transform 150ms ease;
+}
+
+.mask-switch.checked .mask-switch-thumb {
+  transform: translateX(13px);
+}
+
+.mask-switch[aria-busy="true"] {
+  opacity: 0.7;
+  animation: fme-skeleton-pulse 0.9s ease-in-out infinite;
 }
 
 .mask-heading {
@@ -1541,6 +1594,7 @@ button:disabled {
 .prefs-disclosure {
   padding: 0;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .prefs-summary {
@@ -1593,72 +1647,117 @@ button:disabled {
   border-top: 1px solid var(--border-subtle);
 }
 
-/* Quiet Privacy & Open-Source Disclosure */
-.privacy-disclosure {
-  border-radius: var(--radius-sm);
-  color: var(--text-vsubtle);
+/* Sync & Backup */
+.sync-backup-card {
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.privacy-summary {
-  display: inline-flex;
+.sync-clear-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.sync-clear-btn {
+  padding: 2px 6px;
+  margin-left: -6px;
+}
+
+.backup-disclosure {
+  margin: 0 -12px -12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.backup-disclosure .prefs-summary {
+  padding: 9px 12px;
+}
+
+.backup-disclosure-body {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.backup-segmented {
+  align-self: flex-start;
+}
+
+.backup-import-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.backup-file-btn {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
+.backup-textarea {
+  height: auto;
+  min-height: 74px;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.backup-actions {
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 2px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--text-vsubtle);
-  cursor: pointer;
-  list-style: none;
-  user-select: none;
-  transition: color 120ms ease;
+  flex-wrap: wrap;
 }
 
-.privacy-summary::-webkit-details-marker {
-  display: none;
+.backup-actions .btn-secondary {
+  height: 32px;
 }
 
-.privacy-summary::after {
-  content: "";
-  width: 11px;
-  height: 11px;
-  background-image: var(--select-chevron);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 11px 11px;
-  opacity: 0.75;
-  flex-shrink: 0;
-  transition: transform 140ms ease;
+.add-account-btn {
+  width: 100%;
+  height: 32px;
 }
 
-.privacy-disclosure[open] .privacy-summary::after {
-  transform: rotate(180deg);
+.onboarding-transfer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.privacy-summary:hover {
-  color: var(--text-muted);
+.onboarding-sync-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-.privacy-summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.privacy-disclosure-body {
-  margin-top: 6px;
-  padding: 10px 12px;
+/* Inline Privacy Note inside Add Account Form */
+.account-privacy-note {
+  margin-top: 2px;
+  padding: 9px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-subtle);
   background: var(--surface-subtle);
   font-size: 11.5px;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
-.privacy-disclosure-body p {
+.account-privacy-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.account-privacy-note p {
   margin: 0;
 }
 
@@ -1742,21 +1841,22 @@ button:disabled {
   .mask-card,
   .mask-address-row,
   .mask-copy-indicator,
+  .mask-switch,
+  .mask-switch-thumb,
   .copy-chip,
   .account-row,
   .segmented-btn,
   .toggle-checkbox,
   .toggle-checkbox::after,
   .prefs-summary,
-  .prefs-summary::after,
-  .privacy-summary,
-  .privacy-summary::after {
+  .prefs-summary::after {
     transition: none;
   }
 
   .is-spinning,
   .skeleton-block,
-  .btn-icon-action[aria-busy="true"] {
+  .btn-icon-action[aria-busy="true"],
+  .mask-switch[aria-busy="true"] {
     animation: none;
   }
 

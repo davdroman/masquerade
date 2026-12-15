@@ -51,7 +51,10 @@ export interface ExtensionSettings {
   theme: ThemeMode;
   inlineEmailHelper: boolean;
   inlineShowExisting: boolean;
+  chromeSyncEnabled: boolean;
 }
+
+export type SyncSettings = Omit<ExtensionSettings, "chromeSyncEnabled">;
 
 export interface StorageData {
   accounts: FastmailAccount[];

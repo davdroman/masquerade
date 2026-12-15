@@ -333,7 +333,7 @@
     "message": "Приватність і безпека"
   },
   "privacyTokenNote": {
-    "message": "Ваш API-токен зберігається лише на цьому пристрої — він ніколи не синхронізується з хмарою та не надсилається нікуди, крім офіційних серверів Fastmail. Маючи лише дозвіл на масковані адреси, це розширення не може читати або надсилати вашу пошту."
+    "message": "За замовчуванням ваш API-токен зберігається в локальному сховищі браузера й надсилається лише на офіційні сервери Fastmail. Він синхронізується через Chrome Sync, лише якщо ви ввімкнете Chrome Sync у Налаштуваннях. Маючи лише дозвіл на масковані адреси, це розширення не може читати або надсилати вашу пошту."
   },
   "privacyOpenSource": {
     "message": "Це розширення має відкритий код — ви можете перевірити кожен рядок на $1."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Додати акаунт"
+  },
+  "addAccountAction": {
+    "message": "+ Додати акаунт"
+  },
+  "syncAndBackupHeading": {
+    "message": "Синхронізація та резервні копії"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Синхронізуйте акаунти й налаштування між профілями з одним обліковим записом Google. Надсилає API-токени в Chrome Sync."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "Синхронізовано акаунтів: $1."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "Синхронізовано 1 акаунт."
+  },
+  "chromeSyncStatusImported": {
+    "message": "Імпортовано акаунтів із Chrome Sync: $1."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Імпортовано 1 акаунт із Chrome Sync."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync увімкнено."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync вимкнено."
+  },
+  "chromeSyncClearButton": {
+    "message": "Очистити дані Sync"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Видалити акаунти й налаштування з Chrome Sync? Локальні дані на цьому пристрої залишаться."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Очистити Sync"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Дані з Chrome Sync очищено."
+  },
+  "chromeSyncError": {
+    "message": "Не вдалося оновити дані Chrome Sync."
+  },
+  "backupDisclosureSummary": {
+    "message": "Експорт або імпорт резервної копії"
+  },
+  "backupModeAria": {
+    "message": "Дія з резервною копією"
+  },
+  "backupTabExport": {
+    "message": "Експорт"
+  },
+  "backupTabImport": {
+    "message": "Імпорт"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Кодова фраза (необов'язково)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Необов'язкова фраза (порожньо — без шифрування)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Незашифрована копія містить ваші API-токени Fastmail."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Шифрування AES-256-GCM. Ця фраза знадобиться для імпорту."
+  },
+  "backupDownloadButton": {
+    "message": "Завантажити файл"
+  },
+  "backupCopyButton": {
+    "message": "Копіювати JSON"
+  },
+  "backupExporting": {
+    "message": "Шифрування…"
+  },
+  "backupChooseFileButton": {
+    "message": "Вибрати файл…"
+  },
+  "backupPasteLabel": {
+    "message": "JSON резервної копії"
+  },
+  "backupPastePlaceholder": {
+    "message": "Вставте JSON резервної копії…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Кодова фраза"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Введіть кодову фразу для розшифрування"
+  },
+  "backupReadyAccounts": {
+    "message": "Готово до імпорту акаунтів: $1."
+  },
+  "backupReadyAccountOne": {
+    "message": "Готово до імпорту: 1 акаунт."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Готово до імпорту налаштувань."
+  },
+  "backupEncryptedDetected": {
+    "message": "Виявлено зашифровану копію. Введіть кодову фразу для імпорту."
+  },
+  "backupImportButton": {
+    "message": "Імпортувати"
+  },
+  "backupImporting": {
+    "message": "Імпорт…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "Імпортовано акаунтів: $1."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "Імпортовано 1 акаунт."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "Оновлено акаунтів: $1."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "Оновлено 1 акаунт."
+  },
+  "backupImportSuccessMixed": {
+    "message": "Імпортовано акаунтів: $1, оновлено: $2."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Налаштування імпортовано."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Знову ввімкніть «Помічник у полях email» у Налаштуваннях, щоб надати доступ до сайтів у цьому профілі браузера."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Це не схоже на коректний JSON."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Це недійсний файл резервної копії Masquerade."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Ця копія використовує непідтримувану версію. Оновіть Masquerade і спробуйте ще раз."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Введіть кодову фразу для розшифрування цієї копії."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Не вдалося розшифрувати копію. Перевірте кодову фразу та спробуйте ще раз."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "У цій резервній копії не знайдено дійсних акаунтів."
+  },
+  "errorBackupReadFile": {
+    "message": "Не вдалося прочитати вибраний файл."
+  },
+  "onboardingTransferSummary": {
+    "message": "Переходите з іншого профілю?"
+  },
+  "onboardingSyncButton": {
+    "message": "Увімкнути Chrome Sync"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync увімкнено, але синхронізованих акаунтів поки не знайдено."
   },
   "connectAccountButton": {
     "message": "Підключити акаунт"

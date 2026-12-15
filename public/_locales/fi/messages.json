@@ -333,7 +333,7 @@
     "message": "Tietosuoja ja turvallisuus"
   },
   "privacyTokenNote": {
-    "message": "API-tunnuksesi pysyy tällä laitteella — sitä ei koskaan synkronoida pilveen tai lähetetä muualle kuin Fastmailin virallisille palvelimille. Pelkällä peitesähköpostin käyttöoikeudella tämä laajennus ei voi lukea tai lähettää viestejäsi."
+    "message": "API-tunnuksesi pysyy oletuksena selaimen paikallisessa tallennustilassa ja lähetetään vain Fastmailin virallisille palvelimille. Se synkronoidaan Chrome Sync -palvelun kautta vain, jos otat Chrome Sync -toiminnon käyttöön Asetuksissa. Pelkällä peitesähköpostin käyttöoikeudella tämä laajennus ei voi lukea tai lähettää viestejäsi."
   },
   "privacyOpenSource": {
     "message": "Tämä laajennus on avointa lähdekoodia, joten voit tarkastella jokaista koodiriviä sivustolla $1."
@@ -379,6 +379,168 @@
   },
   "addAccountButton": {
     "message": "Lisää tili"
+  },
+  "addAccountAction": {
+    "message": "+ Lisää tili"
+  },
+  "syncAndBackupHeading": {
+    "message": "Synkronointi ja varmuuskopio"
+  },
+  "settingChromeSyncTitle": {
+    "message": "Chrome Sync"
+  },
+  "settingChromeSyncDesc": {
+    "message": "Synkronoi tilit ja asetukset samaa Google-tiliä käyttävien profiilien välillä. Lähettää API-tunnukset Chrome Sync -palveluun."
+  },
+  "chromeSyncStatusSynced": {
+    "message": "Synkronoitu $1 tiliä."
+  },
+  "chromeSyncStatusSyncedOne": {
+    "message": "Synkronoitu 1 tili."
+  },
+  "chromeSyncStatusImported": {
+    "message": "Tuotu $1 tiliä Chrome Sync -palvelusta."
+  },
+  "chromeSyncStatusImportedOne": {
+    "message": "Tuotu 1 tili Chrome Sync -palvelusta."
+  },
+  "chromeSyncStatusEnabled": {
+    "message": "Chrome Sync käytössä."
+  },
+  "chromeSyncStatusDisabled": {
+    "message": "Chrome Sync pois käytöstä."
+  },
+  "chromeSyncClearButton": {
+    "message": "Tyhjennä synkronoidut tiedot"
+  },
+  "chromeSyncClearConfirm": {
+    "message": "Poistetaanko tilit ja asetukset Chrome Sync -palvelusta? Paikalliset tiedot tällä laitteella säilyvät."
+  },
+  "chromeSyncClearConfirmButton": {
+    "message": "Tyhjennä Sync"
+  },
+  "chromeSyncStatusCleared": {
+    "message": "Tiedot tyhjennetty Chrome Sync -palvelusta."
+  },
+  "chromeSyncError": {
+    "message": "Chrome Sync -päivitys epäonnistui."
+  },
+  "backupDisclosureSummary": {
+    "message": "Vie tai tuo varmuuskopio"
+  },
+  "backupModeAria": {
+    "message": "Varmuuskopiotoiminto"
+  },
+  "backupTabExport": {
+    "message": "Vie"
+  },
+  "backupTabImport": {
+    "message": "Tuo"
+  },
+  "backupExportPassphraseLabel": {
+    "message": "Tunnuslause (valinnainen)"
+  },
+  "backupExportPassphrasePlaceholder": {
+    "message": "Valinnainen tunnuslause (tyhjä = selväkielinen)"
+  },
+  "backupExportPlaintextWarning": {
+    "message": "Salaamattomat varmuuskopiot sisältävät Fastmail API-tunnuksesi."
+  },
+  "backupExportEncryptedHint": {
+    "message": "Salattu AES-256-GCM-algoritmilla. Tarvitset tämän tunnuslauseen tuontia varten."
+  },
+  "backupDownloadButton": {
+    "message": "Lataa tiedosto"
+  },
+  "backupCopyButton": {
+    "message": "Kopioi varmuuskopio"
+  },
+  "backupExporting": {
+    "message": "Salataan…"
+  },
+  "backupChooseFileButton": {
+    "message": "Valitse tiedosto…"
+  },
+  "backupPasteLabel": {
+    "message": "Varmuuskopio-JSON"
+  },
+  "backupPastePlaceholder": {
+    "message": "Liitä varmuuskopio-JSON…"
+  },
+  "backupImportPassphraseLabel": {
+    "message": "Tunnuslause"
+  },
+  "backupImportPassphrasePlaceholder": {
+    "message": "Syötä tunnuslause purkamista varten"
+  },
+  "backupReadyAccounts": {
+    "message": "Valmis tuomaan $1 tiliä."
+  },
+  "backupReadyAccountOne": {
+    "message": "Valmis tuomaan 1 tilin."
+  },
+  "backupReadySettingsOnly": {
+    "message": "Valmis tuomaan asetukset."
+  },
+  "backupEncryptedDetected": {
+    "message": "Salattu varmuuskopio tunnistettu. Tuo syöttämällä tunnuslause."
+  },
+  "backupImportButton": {
+    "message": "Tuo"
+  },
+  "backupImporting": {
+    "message": "Tuodaan…"
+  },
+  "backupImportSuccessAdded": {
+    "message": "Tuotu $1 tiliä."
+  },
+  "backupImportSuccessAddedOne": {
+    "message": "Tuotu 1 tili."
+  },
+  "backupImportSuccessUpdated": {
+    "message": "Päivitetty $1 tiliä."
+  },
+  "backupImportSuccessUpdatedOne": {
+    "message": "Päivitetty 1 tili."
+  },
+  "backupImportSuccessMixed": {
+    "message": "Tuotu $1 ja päivitetty $2 tiliä."
+  },
+  "backupImportSuccessSettings": {
+    "message": "Asetukset tuotu."
+  },
+  "backupImportInlinePermissionNote": {
+    "message": "Ota Sähköpostikentän apuri uudelleen käyttöön Asetuksissa myöntääksesi sivuston käyttöoikeuden tässä selainprofiilissa."
+  },
+  "errorBackupInvalidJson": {
+    "message": "Tämä ei näytä kelvolliselta JSON-datalta."
+  },
+  "errorBackupInvalidFormat": {
+    "message": "Tämä ei ole kelvollinen Masquerade-varmuuskopiotiedosto."
+  },
+  "errorBackupUnsupportedVersion": {
+    "message": "Tämä varmuuskopio käyttää tukematonta versiota. Päivitä Masquerade ja yritä uudelleen."
+  },
+  "errorBackupPassphraseRequired": {
+    "message": "Syötä tunnuslause tämän varmuuskopion purkamiseksi."
+  },
+  "errorBackupDecryptFailed": {
+    "message": "Varmuuskopion purkaminen epäonnistui. Tarkista tunnuslause ja yritä uudelleen."
+  },
+  "errorBackupNoValidAccounts": {
+    "message": "Tästä varmuuskopiosta ei löytynyt kelvollisia tilejä."
+  },
+  "errorBackupReadFile": {
+    "message": "Valitun tiedoston lukeminen epäonnistui."
+  },
+  "onboardingTransferSummary": {
+    "message": "Siirrytkö toisesta profiilista?"
+  },
+  "onboardingSyncButton": {
+    "message": "Ota Chrome Sync käyttöön"
+  },
+  "onboardingSyncEmpty": {
+    "message": "Chrome Sync on käytössä, mutta synkronoituja tilejä ei vielä löytynyt."
   },
   "connectAccountButton": {
     "message": "Yhdistä tili"

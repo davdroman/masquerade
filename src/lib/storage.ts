@@ -1,17 +1,30 @@
+import {
+  ALL_ACCOUNTS_FILTER,
+  type BackupPayload,
+  type BackupSettings,
+  extractBackupSettings,
+  mergeAccounts,
+  parseBackupSettings,
+  sanitizeAccount,
+} from "./backup";
 import type {
-  DisplayMode,
   ExtensionSettings,
   FastmailAccount,
   MaskedEmail,
   MaskedEmailState,
   StorageData,
-  ThemeMode,
 } from "./types";
+
+export { ALL_ACCOUNTS_FILTER };
 
 const ACCOUNTS_KEY = "fastmail_accounts";
 const SELECTED_ACCOUNT_KEY = "selected_account_id";
 const SETTINGS_KEY = "extension_settings";
 export const MASKED_EMAILS_CACHE_KEY = "maskedEmailsCache";
+
+export const SYNC_ACCOUNTS_KEY = "fastmail_accounts";
+export const SYNC_SELECTED_ACCOUNT_KEY = "selected_account_id";
+export const SYNC_SETTINGS_KEY = "extension_settings";
 
 const VALID_MASKED_EMAIL_STATES = new Set<MaskedEmailState>([
   "enabled",
@@ -20,14 +33,13 @@ const VALID_MASKED_EMAIL_STATES = new Set<MaskedEmailState>([
   "deleted",
 ]);
 
-export const ALL_ACCOUNTS_FILTER = "__all__";
-
 export const DEFAULT_SETTINGS: ExtensionSettings = {
   displayMode: "sidepanel",
   remoteFaviconFallback: false,
   theme: "system",
   inlineEmailHelper: false,
   inlineShowExisting: true,
+  chromeSyncEnabled: false,
 };
 
 export function parseSettings(raw: unknown): ExtensionSettings {
@@ -35,25 +47,138 @@ export function parseSettings(raw: unknown): ExtensionSettings {
     return { ...DEFAULT_SETTINGS };
   }
   const obj = raw as Partial<ExtensionSettings>;
-  const displayMode: DisplayMode = obj.displayMode === "popup" ? "popup" : "sidepanel";
-  const remoteFaviconFallback = obj.remoteFaviconFallback === true;
-  const theme: ThemeMode =
-    obj.theme === "light" || obj.theme === "dark" || obj.theme === "system"
-      ? obj.theme
-      : "system";
-  const inlineEmailHelper = obj.inlineEmailHelper === true;
-  const inlineShowExisting = obj.inlineShowExisting !== false;
+  const base = parseBackupSettings(obj);
   return {
-    displayMode,
-    remoteFaviconFallback,
-    theme,
-    inlineEmailHelper,
-    inlineShowExisting,
+    ...base,
+    chromeSyncEnabled: obj.chromeSyncEnabled === true,
   };
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function getChromeSyncArea(): chrome.storage.SyncStorageArea | null {
+  return typeof chrome !== "undefined" && chrome.storage?.sync ? chrome.storage.sync : null;
+}
+
+function resolveSelectedAccountId(
+  selectedRaw: string | null,
+  accounts: FastmailAccount[],
+): string | null {
+  if (accounts.length === 0) {
+    return null;
+  }
+  if (selectedRaw === ALL_ACCOUNTS_FILTER || accounts.some((acc) => acc.id === selectedRaw)) {
+    return selectedRaw;
+  }
+  return accounts[0]?.id ?? null;
+}
+
+function areAccountsEqual(a: FastmailAccount[], b: FastmailAccount[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) {
+    const left = a[i]!;
+    const right = b[i]!;
+    if (
+      left.id !== right.id ||
+      left.label !== right.label ||
+      left.username !== right.username ||
+      left.apiToken !== right.apiToken ||
+      left.jmapAccountId !== right.jmapAccountId ||
+      left.apiUrl !== right.apiUrl ||
+      left.addedAt !== right.addedAt ||
+      (left.defaultMaskDomain ?? undefined) !== (right.defaultMaskDomain ?? undefined)
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function areSettingsEqual(a: ExtensionSettings, b: ExtensionSettings): boolean {
+  return (
+    a.displayMode === b.displayMode &&
+    a.remoteFaviconFallback === b.remoteFaviconFallback &&
+    a.theme === b.theme &&
+    a.inlineEmailHelper === b.inlineEmailHelper &&
+    a.inlineShowExisting === b.inlineShowExisting &&
+    a.chromeSyncEnabled === b.chromeSyncEnabled
+  );
+}
+
+async function isChromeSyncEnabledLocally(): Promise<boolean> {
+  const result = await chrome.storage.local.get(SETTINGS_KEY);
+  return parseSettings(result[SETTINGS_KEY]).chromeSyncEnabled;
+}
+
+async function syncSetSafely(items: Record<string, unknown>): Promise<void> {
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) return;
+  try {
+    await syncArea.set(items);
+  } catch {
+    // Never let Chrome Sync quota/network errors break local writes.
+  }
+}
+
+async function syncRemoveSafely(keys: string | string[]): Promise<void> {
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) return;
+  try {
+    await syncArea.remove(keys);
+  } catch {
+    // Never let Chrome Sync quota/network errors break local writes.
+  }
+}
+
+interface ChromeSyncState {
+  hasAccountsKey: boolean;
+  accounts: FastmailAccount[];
+  hasSettings: boolean;
+  settings: BackupSettings;
+  hasSelectedAccountKey: boolean;
+  selectedAccountId: string | null;
+}
+
+function sanitizeSyncAccounts(raw: unknown): FastmailAccount[] {
+  if (!Array.isArray(raw)) return [];
+  const valid: FastmailAccount[] = [];
+  for (const item of raw) {
+    const account = sanitizeAccount(item);
+    if (account) {
+      valid.push(account);
+    }
+  }
+  return valid;
+}
+
+async function loadChromeSyncState(
+  syncArea: chrome.storage.SyncStorageArea,
+): Promise<ChromeSyncState> {
+  const raw = await syncArea.get([
+    SYNC_ACCOUNTS_KEY,
+    SYNC_SELECTED_ACCOUNT_KEY,
+    SYNC_SETTINGS_KEY,
+  ]);
+
+  const hasAccountsKey = Array.isArray(raw[SYNC_ACCOUNTS_KEY]);
+  const accounts = sanitizeSyncAccounts(raw[SYNC_ACCOUNTS_KEY]);
+  const hasSettings = isPlainRecord(raw[SYNC_SETTINGS_KEY]);
+  const settings = parseBackupSettings(raw[SYNC_SETTINGS_KEY]);
+  const hasSelectedAccountKey = typeof raw[SYNC_SELECTED_ACCOUNT_KEY] === "string";
+  const selectedAccountId = hasSelectedAccountKey
+    ? (raw[SYNC_SELECTED_ACCOUNT_KEY] as string)
+    : null;
+
+  return {
+    hasAccountsKey,
+    accounts,
+    hasSettings,
+    settings,
+    hasSelectedAccountKey,
+    selectedAccountId,
+  };
 }
 
 function parseMaskedEmail(raw: unknown): MaskedEmail | null {
@@ -145,7 +270,8 @@ export async function upsertCachedMaskedEmail(
 
 /**
  * Reads all saved Fastmail accounts, selected account, and settings from chrome.storage.local.
- * Tokens never leave this device (never written to chrome.storage.sync).
+ * Local storage is always the source of truth; data is only mirrored to chrome.storage.sync
+ * when the user explicitly opts in via `chromeSyncEnabled`.
  */
 export async function loadStorage(): Promise<StorageData> {
   const result = await chrome.storage.local.get([
@@ -173,6 +299,9 @@ export async function loadStorage(): Promise<StorageData> {
 
 export async function saveAccounts(accounts: FastmailAccount[]): Promise<void> {
   await chrome.storage.local.set({ [ACCOUNTS_KEY]: accounts });
+  if (await isChromeSyncEnabledLocally()) {
+    await syncSetSafely({ [SYNC_ACCOUNTS_KEY]: accounts });
+  }
 }
 
 export async function saveSelectedAccountId(accountId: string | null): Promise<void> {
@@ -180,6 +309,13 @@ export async function saveSelectedAccountId(accountId: string | null): Promise<v
     await chrome.storage.local.remove(SELECTED_ACCOUNT_KEY);
   } else {
     await chrome.storage.local.set({ [SELECTED_ACCOUNT_KEY]: accountId });
+  }
+  if (await isChromeSyncEnabledLocally()) {
+    if (accountId === null) {
+      await syncRemoveSafely(SYNC_SELECTED_ACCOUNT_KEY);
+    } else {
+      await syncSetSafely({ [SYNC_SELECTED_ACCOUNT_KEY]: accountId });
+    }
   }
 }
 
@@ -192,6 +328,9 @@ export async function updateSettings(
     ...patch,
   };
   await chrome.storage.local.set({ [SETTINGS_KEY]: next });
+  if (next.chromeSyncEnabled) {
+    await syncSetSafely({ [SYNC_SETTINGS_KEY]: extractBackupSettings(next) });
+  }
   return next;
 }
 
@@ -312,6 +451,277 @@ export async function removeAccount(accountId: string): Promise<StorageData> {
   };
 }
 
+/**
+ * Checks whether `chrome.storage.sync` currently contains saved accounts or settings.
+ */
+export async function hasChromeSyncData(): Promise<boolean> {
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) return false;
+  try {
+    const state = await loadChromeSyncState(syncArea);
+    return state.accounts.length > 0 || state.hasSettings;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pushes local accounts, selectedAccountId, and syncable settings (omitting `chromeSyncEnabled`)
+ * to `chrome.storage.sync`.
+ */
+export async function pushLocalToChromeSync(data?: StorageData): Promise<void> {
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) return;
+  const resolved = data ?? (await loadStorage());
+  const syncSettings = extractBackupSettings(resolved.settings);
+
+  if (resolved.selectedAccountId === null) {
+    await syncArea.set({
+      [SYNC_ACCOUNTS_KEY]: resolved.accounts,
+      [SYNC_SETTINGS_KEY]: syncSettings,
+    });
+    await syncArea.remove(SYNC_SELECTED_ACCOUNT_KEY);
+  } else {
+    await syncArea.set({
+      [SYNC_ACCOUNTS_KEY]: resolved.accounts,
+      [SYNC_SETTINGS_KEY]: syncSettings,
+      [SYNC_SELECTED_ACCOUNT_KEY]: resolved.selectedAccountId,
+    });
+  }
+}
+
+/**
+ * Enables opt-in Chrome Sync, reconciling local and remote state cleanly:
+ * - Local empty + remote populated: pulls remote accounts, settings, and selectedAccountId.
+ * - Local populated + remote empty: pushes local accounts and settings to sync.
+ * - Both populated: merges accounts, keeps local settings, saves locally, and pushes merged state.
+ */
+export async function enableChromeSync(): Promise<{
+  data: StorageData;
+  pulledCount: number;
+  pushedCount: number;
+}> {
+  const local = await loadStorage();
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) {
+    const nextSettings: ExtensionSettings = { ...local.settings, chromeSyncEnabled: true };
+    await chrome.storage.local.set({ [SETTINGS_KEY]: nextSettings });
+    return {
+      data: { ...local, settings: nextSettings },
+      pulledCount: 0,
+      pushedCount: 0,
+    };
+  }
+
+  const remote = await loadChromeSyncState(syncArea);
+
+  let nextAccounts: FastmailAccount[];
+  let nextSettings: ExtensionSettings;
+  let nextSelectedAccountId: string | null;
+  let pulledCount = 0;
+  let shouldPush = false;
+
+  if (local.accounts.length === 0 && remote.accounts.length > 0) {
+    nextAccounts = remote.accounts;
+    pulledCount = remote.accounts.length;
+    nextSettings = {
+      ...(remote.hasSettings ? remote.settings : extractBackupSettings(local.settings)),
+      chromeSyncEnabled: true,
+    };
+    nextSelectedAccountId = resolveSelectedAccountId(remote.selectedAccountId, nextAccounts);
+    shouldPush = !remote.hasSettings;
+  } else if (local.accounts.length > 0 && remote.accounts.length === 0) {
+    nextAccounts = local.accounts;
+    nextSettings = { ...local.settings, chromeSyncEnabled: true };
+    nextSelectedAccountId = resolveSelectedAccountId(local.selectedAccountId, nextAccounts);
+    shouldPush = true;
+  } else if (local.accounts.length > 0 && remote.accounts.length > 0) {
+    const merged = mergeAccounts(local.accounts, remote.accounts);
+    nextAccounts = merged.accounts;
+    pulledCount = merged.added;
+    nextSettings = { ...local.settings, chromeSyncEnabled: true };
+    nextSelectedAccountId = resolveSelectedAccountId(local.selectedAccountId, nextAccounts);
+    shouldPush = true;
+  } else {
+    nextAccounts = [];
+    nextSettings = {
+      ...(remote.hasSettings ? remote.settings : extractBackupSettings(local.settings)),
+      chromeSyncEnabled: true,
+    };
+    nextSelectedAccountId = null;
+    shouldPush = !remote.hasSettings;
+  }
+
+  const localWrites: Record<string, unknown> = {
+    [ACCOUNTS_KEY]: nextAccounts,
+    [SETTINGS_KEY]: nextSettings,
+  };
+  if (nextSelectedAccountId !== null) {
+    localWrites[SELECTED_ACCOUNT_KEY] = nextSelectedAccountId;
+  }
+  await chrome.storage.local.set(localWrites);
+  if (nextSelectedAccountId === null) {
+    await chrome.storage.local.remove(SELECTED_ACCOUNT_KEY);
+  }
+
+  const nextData: StorageData = {
+    accounts: nextAccounts,
+    selectedAccountId: nextSelectedAccountId,
+    settings: nextSettings,
+  };
+
+  if (shouldPush) {
+    await pushLocalToChromeSync(nextData);
+  }
+
+  return {
+    data: nextData,
+    pulledCount,
+    pushedCount: nextAccounts.length,
+  };
+}
+
+/**
+ * Disables Chrome Sync locally without deleting local accounts or remote sync data.
+ */
+export async function disableChromeSync(): Promise<ExtensionSettings> {
+  return updateSettings({ chromeSyncEnabled: false });
+}
+
+/**
+ * Removes all Masquerade keys from `chrome.storage.sync` without touching local storage.
+ */
+export async function clearChromeSyncData(): Promise<void> {
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) return;
+  await syncArea.remove([SYNC_ACCOUNTS_KEY, SYNC_SETTINGS_KEY, SYNC_SELECTED_ACCOUNT_KEY]);
+}
+
+/**
+ * Pulls changes from `chrome.storage.sync` into `chrome.storage.local` when `chromeSyncEnabled`
+ * is `true` and remote data differs from local data. Returns updated `StorageData` when local
+ * storage was updated, or `null` if sync is disabled, empty, or already in sync.
+ */
+export async function pullChromeSyncIntoLocal(): Promise<StorageData | null> {
+  const syncArea = getChromeSyncArea();
+  if (!syncArea) return null;
+
+  const local = await loadStorage();
+  if (!local.settings.chromeSyncEnabled) {
+    return null;
+  }
+
+  const remote = await loadChromeSyncState(syncArea);
+  if (!remote.hasAccountsKey && !remote.hasSettings && !remote.hasSelectedAccountKey) {
+    return null;
+  }
+
+  const nextAccounts = remote.hasAccountsKey ? remote.accounts : local.accounts;
+  const nextSettings: ExtensionSettings = remote.hasSettings
+    ? { ...remote.settings, chromeSyncEnabled: true }
+    : local.settings;
+
+  const preferredSelected = remote.hasSelectedAccountKey
+    ? remote.selectedAccountId
+    : local.selectedAccountId;
+  const nextSelectedAccountId = resolveSelectedAccountId(preferredSelected, nextAccounts);
+
+  const accountsChanged = !areAccountsEqual(local.accounts, nextAccounts);
+  const settingsChanged = !areSettingsEqual(local.settings, nextSettings);
+  const selectedChanged = local.selectedAccountId !== nextSelectedAccountId;
+
+  if (!accountsChanged && !settingsChanged && !selectedChanged) {
+    return null;
+  }
+
+  const localWrites: Record<string, unknown> = {};
+  if (accountsChanged) {
+    localWrites[ACCOUNTS_KEY] = nextAccounts;
+  }
+  if (settingsChanged) {
+    localWrites[SETTINGS_KEY] = nextSettings;
+  }
+  if (selectedChanged && nextSelectedAccountId !== null) {
+    localWrites[SELECTED_ACCOUNT_KEY] = nextSelectedAccountId;
+  }
+
+  if (Object.keys(localWrites).length > 0) {
+    await chrome.storage.local.set(localWrites);
+  }
+  if (selectedChanged && nextSelectedAccountId === null) {
+    await chrome.storage.local.remove(SELECTED_ACCOUNT_KEY);
+  }
+
+  return {
+    accounts: nextAccounts,
+    selectedAccountId: nextSelectedAccountId,
+    settings: nextSettings,
+  };
+}
+
+/**
+ * Merges a validated backup payload into local storage, preserving `chromeSyncEnabled`,
+ * respecting host permission for `inlineEmailHelper`, and mirroring to sync when enabled.
+ */
+export async function applyBackupToStorage(
+  backup: BackupPayload,
+  options: { canEnableInline?: boolean } = {},
+): Promise<{
+  data: StorageData;
+  added: number;
+  updated: number;
+  needsInlinePermission: boolean;
+}> {
+  const local = await loadStorage();
+  const merged = mergeAccounts(local.accounts, backup.accounts);
+  const canEnableInline = options.canEnableInline === true;
+  const wantsInline = backup.settings.inlineEmailHelper === true;
+  const needsInlinePermission = wantsInline && !canEnableInline;
+
+  const nextSettings: ExtensionSettings = {
+    ...extractBackupSettings(backup.settings),
+    inlineEmailHelper: wantsInline && canEnableInline,
+    chromeSyncEnabled: local.settings.chromeSyncEnabled,
+  };
+
+  const preferredSelected =
+    local.accounts.length === 0 ? backup.selectedAccountId : local.selectedAccountId;
+  const nextSelectedAccountId = resolveSelectedAccountId(preferredSelected, merged.accounts);
+
+  const localWrites: Record<string, unknown> = {
+    [ACCOUNTS_KEY]: merged.accounts,
+    [SETTINGS_KEY]: nextSettings,
+  };
+  if (nextSelectedAccountId !== null) {
+    localWrites[SELECTED_ACCOUNT_KEY] = nextSelectedAccountId;
+  }
+  await chrome.storage.local.set(localWrites);
+  if (nextSelectedAccountId === null) {
+    await chrome.storage.local.remove(SELECTED_ACCOUNT_KEY);
+  }
+
+  const nextData: StorageData = {
+    accounts: merged.accounts,
+    selectedAccountId: nextSelectedAccountId,
+    settings: nextSettings,
+  };
+
+  if (nextSettings.chromeSyncEnabled) {
+    try {
+      await pushLocalToChromeSync(nextData);
+    } catch {
+      // Never let Chrome Sync quota/network errors fail backup import.
+    }
+  }
+
+  return {
+    data: nextData,
+    added: merged.added,
+    updated: merged.updated,
+    needsInlinePermission,
+  };
+}
+
 export function onAccountsChanged(
   callback: (accounts: FastmailAccount[], prevAccounts?: FastmailAccount[]) => void,
 ): () => void {
@@ -362,6 +772,24 @@ export function onMaskedEmailsCacheChanged(
   ) => {
     if (areaName === "local" && changes[MASKED_EMAILS_CACHE_KEY]) {
       callback(parseMaskedEmailsCache(changes[MASKED_EMAILS_CACHE_KEY].newValue));
+    }
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+}
+
+export function onChromeSyncChanged(callback: () => void): () => void {
+  const listener = (
+    changes: Record<string, chrome.storage.StorageChange>,
+    areaName: string,
+  ) => {
+    if (
+      areaName === "sync" &&
+      (changes[SYNC_ACCOUNTS_KEY] ||
+        changes[SYNC_SETTINGS_KEY] ||
+        changes[SYNC_SELECTED_ACCOUNT_KEY])
+    ) {
+      callback();
     }
   };
   chrome.storage.onChanged.addListener(listener);
