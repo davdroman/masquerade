@@ -38,6 +38,15 @@ import type {
 } from "../lib/types";
 import { AccountsView } from "./components/AccountsView";
 import { CreateMaskForm } from "./components/CreateMaskForm";
+import {
+  CheckIcon,
+  CloseIcon,
+  CopyIcon,
+  PopupWindowIcon,
+  RefreshIcon,
+  SettingsIcon,
+  SidePanelIcon,
+} from "./components/Icons";
 import { MaskItem } from "./components/MaskItem";
 import { SiteIcon } from "./components/SiteIcon";
 
@@ -563,12 +572,12 @@ export function App({ surface }: AppProps) {
   }, [visibleMasks, stateFilter, searchQuery]);
 
   const currentSiteMasks = useMemo(() => {
-    if (!currentSite || searchQuery.trim()) return [];
+    if (!currentSite || searchQuery.trim() || showCreateForm) return [];
     return filteredMasks.filter((mask) => {
       const resolved = resolveMaskDomain(mask);
       return resolved ? matchesDomain(resolved.domain, currentSite.domain) : false;
     });
-  }, [currentSite, searchQuery, filteredMasks]);
+  }, [currentSite, searchQuery, showCreateForm, filteredMasks]);
 
   const currentSiteIdSet = useMemo(
     () => new Set(currentSiteMasks.map((m) => `${m.accountId}:${m.id}`)),
@@ -578,6 +587,10 @@ export function App({ surface }: AppProps) {
   const remainingMasks = useMemo(
     () => filteredMasks.filter((m) => !currentSiteIdSet.has(`${m.accountId}:${m.id}`)),
     [filteredMasks, currentSiteIdSet],
+  );
+
+  const showUnmatchedCurrentSitePrompt = Boolean(
+    currentSite && !searchQuery.trim() && !showCreateForm && currentSiteMasks.length === 0,
   );
 
   const showAccountBadge = selectedAccountId === ALL_ACCOUNTS_FILTER && accounts.length > 1;
@@ -640,7 +653,7 @@ export function App({ surface }: AppProps) {
                 onClick={() => void fetchAllMasks(accountsRef.current)}
                 disabled={loading}
               >
-                <span aria-hidden="true">{loading ? "…" : "↻"}</span>
+                <RefreshIcon className={loading ? "is-spinning" : undefined} />
               </button>
             </>
           )}
@@ -664,17 +677,19 @@ export function App({ surface }: AppProps) {
               )
             }
           >
-            <span aria-hidden="true">{settings.displayMode === "sidepanel" ? "❐" : "◫"}</span>
+            {settings.displayMode === "sidepanel" ? <PopupWindowIcon /> : <SidePanelIcon />}
           </button>
 
           {accounts.length > 0 && (
             <button
               type="button"
               className={`icon-btn${view === "settings" ? " active" : ""}`}
+              title="Settings & accounts"
+              aria-label="Settings"
               aria-pressed={view === "settings"}
               onClick={() => setView((v) => (v === "settings" ? "masks" : "settings"))}
             >
-              Settings
+              <SettingsIcon />
             </button>
           )}
         </div>
@@ -690,7 +705,7 @@ export function App({ surface }: AppProps) {
               onClick={() => setStatusNotice(null)}
               aria-label="Dismiss"
             >
-              ✕
+              <CloseIcon size={14} />
             </button>
           </div>
         )}
@@ -718,10 +733,15 @@ export function App({ surface }: AppProps) {
                 <div className="mask-actions-right">
                   <button
                     type="button"
-                    className="copy-chip"
+                    className={`copy-chip${copiedEmail === recentlyCreated.email ? " copied" : ""}`}
                     onClick={() => copyToClipboard(recentlyCreated.email)}
                   >
-                    {copiedEmail === recentlyCreated.email ? "Copied" : "Copy"}
+                    {copiedEmail === recentlyCreated.email ? (
+                      <CheckIcon size={13} />
+                    ) : (
+                      <CopyIcon size={13} />
+                    )}
+                    <span>{copiedEmail === recentlyCreated.email ? "Copied" : "Copy"}</span>
                   </button>
                   <button
                     type="button"
@@ -729,7 +749,7 @@ export function App({ surface }: AppProps) {
                     onClick={() => setRecentlyCreated(null)}
                     aria-label="Dismiss"
                   >
-                    ✕
+                    <CloseIcon size={14} />
                   </button>
                 </div>
               </div>
@@ -784,7 +804,7 @@ export function App({ surface }: AppProps) {
                   />
                   <button
                     type="button"
-                    className="btn-primary"
+                    className={showUnmatchedCurrentSitePrompt ? "btn-secondary" : "btn-primary"}
                     onClick={() => setShowCreateForm(true)}
                   >
                     + New
@@ -815,35 +835,20 @@ export function App({ surface }: AppProps) {
             )}
 
             {currentSite && !searchQuery.trim() && !showCreateForm && (
-              <section className="card-highlight" aria-label="Current site masked emails">
-                <div className="section-header">
-                  <div className="current-site-title">
-                    <SiteIcon
-                      domain={currentSite.domain}
-                      fallbackLabel={currentSite.domain}
-                      remoteFallbackEnabled={settings.remoteFaviconFallback}
-                    />
-                    <h2 className="section-title" title={`Current site · ${currentSite.domain}`}>
-                      Current site · {currentSite.domain}
-                    </h2>
-                  </div>
-                  {currentSiteMasks.length > 0 && (
-                    <button
-                      type="button"
-                      className="btn-secondary site-header-btn"
-                      onClick={() => setShowCreateForm(true)}
-                    >
-                      + New
-                    </button>
-                  )}
-                </div>
-
-                {currentSiteMasks.length > 0 ? (
+              currentSiteMasks.length > 0 ? (
+                <section className="site-section" aria-label="Current site masked emails">
+                  <h2
+                    className="section-title site-section-title"
+                    title={`Current site · ${currentSite.domain}`}
+                  >
+                    Current site · {currentSite.domain}
+                  </h2>
                   <div className="mask-list">
                     {currentSiteMasks.map((mask) => (
                       <MaskItem
                         key={`${mask.accountId}:${mask.id}`}
                         mask={mask}
+                        highlighted
                         showAccountBadge={showAccountBadge}
                         remoteFaviconFallback={settings.remoteFaviconFallback}
                         copiedEmail={copiedEmail}
@@ -853,7 +858,21 @@ export function App({ surface }: AppProps) {
                       />
                     ))}
                   </div>
-                ) : (
+                </section>
+              ) : (
+                <section className="card-highlight" aria-label="Current site masked emails">
+                  <div className="section-header">
+                    <div className="current-site-title">
+                      <SiteIcon
+                        domain={currentSite.domain}
+                        fallbackLabel={currentSite.domain}
+                        remoteFallbackEnabled={settings.remoteFaviconFallback}
+                      />
+                      <h2 className="section-title" title={`Current site · ${currentSite.domain}`}>
+                        Current site · {currentSite.domain}
+                      </h2>
+                    </div>
+                  </div>
                   <div className="current-site-empty">
                     <div className="current-site-empty-text">
                       No {stateFilter === "all" ? "" : `${stateFilter} `}masked email for{" "}
@@ -870,12 +889,29 @@ export function App({ surface }: AppProps) {
                       </span>
                     </button>
                   </div>
-                )}
-              </section>
+                </section>
+              )
             )}
 
             {visibleMasks.length === 0 && loading && !hasLoadedOnce ? (
-              <div className="empty-state">Loading masked emails…</div>
+              <div className="mask-list" role="status" aria-label="Loading masked emails">
+                {[0, 1, 2].map((idx) => (
+                  <div key={idx} className="mask-card skeleton-card" aria-hidden="true">
+                    <div className="mask-header">
+                      <div className="skeleton-block skeleton-icon" />
+                      <div className="mask-heading">
+                        <div className="skeleton-block skeleton-title" />
+                        <div className="skeleton-block skeleton-subtitle" />
+                      </div>
+                    </div>
+                    <div className="skeleton-block skeleton-address" />
+                    <div className="mask-actions">
+                      <div className="skeleton-block skeleton-date" />
+                      <div className="skeleton-block skeleton-actions" />
+                    </div>
+                  </div>
+                ))}
+              </div>
             ) : remainingMasks.length > 0 ? (
               <>
                 {currentSiteMasks.length > 0 && (

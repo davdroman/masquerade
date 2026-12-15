@@ -93,7 +93,7 @@ function injectEmailAndToast(
         background: ${isError ? "#3b1017" : "#1b1e20"};
         color: #d6d8da;
         border: 1px solid ${isError ? "#8b2535" : "#373c41"};
-        border-left: 3px solid ${isError ? "#dc818f" : "#ffc107"};
+        border-left: 3px solid ${isError ? "#dc818f" : "#5bb351"};
         border-radius: 6px;
         padding: 10px 14px;
         box-shadow: 0 3px 12px rgba(0, 0, 0, 0.7);
@@ -107,6 +107,12 @@ function injectEmailAndToast(
         align-items: center;
         justify-content: space-between;
         gap: 10px;
+      }
+      .actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
       }
       .title {
         font-weight: 600;
@@ -128,16 +134,40 @@ function injectEmailAndToast(
         font-weight: 500;
         cursor: pointer;
         flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       button:hover {
         background: hsla(210, 5%, 92%, 0.16);
         border-color: #69b3e7;
         color: #ffffff;
       }
+      button:focus-visible {
+        outline: 2px solid #69b3e7;
+        outline-offset: 2px;
+      }
+      .dismiss-btn {
+        border-color: transparent;
+        background: transparent;
+        color: #999ea3;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        font-size: 15px;
+        line-height: 1;
+      }
+      .dismiss-btn:hover {
+        border-color: transparent;
+        background: hsla(210, 5%, 92%, 0.14);
+        color: #ffffff;
+      }
     `;
 
     const box = document.createElement("div");
     box.className = "toast";
+    box.setAttribute("role", isError ? "alert" : "status");
+    box.setAttribute("aria-live", isError ? "assertive" : "polite");
 
     const topRow = document.createElement("div");
     topRow.className = "row";
@@ -146,6 +176,9 @@ function injectEmailAndToast(
     titleEl.className = "title";
     titleEl.textContent = title;
     topRow.appendChild(titleEl);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
 
     if (copyValue) {
       const copyBtn = document.createElement("button");
@@ -161,8 +194,51 @@ function injectEmailAndToast(
           },
         );
       });
-      topRow.appendChild(copyBtn);
+      actions.appendChild(copyBtn);
     }
+
+    const durationMs = isError ? 7000 : 4500;
+    let remainingMs = durationMs;
+    let startedAt = Date.now();
+    let timerId: number | null = null;
+    let isHovered = false;
+    let isFocused = false;
+
+    const clearTimer = () => {
+      if (timerId !== null) {
+        window.clearTimeout(timerId);
+        timerId = null;
+      }
+    };
+
+    const dismiss = () => {
+      clearTimer();
+      host.remove();
+    };
+
+    const startTimer = () => {
+      if (isHovered || isFocused || timerId !== null) return;
+      startedAt = Date.now();
+      timerId = window.setTimeout(dismiss, Math.max(remainingMs, 500));
+    };
+
+    const pauseTimer = () => {
+      if (timerId !== null) {
+        remainingMs = Math.max(0, remainingMs - (Date.now() - startedAt));
+        clearTimer();
+      }
+    };
+
+    const dismissBtn = document.createElement("button");
+    dismissBtn.type = "button";
+    dismissBtn.className = "dismiss-btn";
+    dismissBtn.setAttribute("aria-label", "Dismiss");
+    dismissBtn.title = "Dismiss";
+    dismissBtn.textContent = "×";
+    dismissBtn.addEventListener("click", dismiss);
+    actions.appendChild(dismissBtn);
+
+    topRow.appendChild(actions);
 
     const detailEl = document.createElement("div");
     detailEl.className = "detail";
@@ -174,9 +250,26 @@ function injectEmailAndToast(
     shadow.appendChild(box);
     document.documentElement.appendChild(host);
 
-    window.setTimeout(() => {
-      host.remove();
-    }, 4500);
+    box.addEventListener("mouseenter", () => {
+      isHovered = true;
+      pauseTimer();
+    });
+    box.addEventListener("mouseleave", () => {
+      isHovered = false;
+      startTimer();
+    });
+    box.addEventListener("focusin", () => {
+      isFocused = true;
+      pauseTimer();
+    });
+    box.addEventListener("focusout", (event) => {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (nextTarget && box.contains(nextTarget)) return;
+      isFocused = false;
+      startTimer();
+    });
+
+    startTimer();
   };
 
   if (errorMessage || !email) {

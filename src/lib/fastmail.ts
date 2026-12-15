@@ -125,7 +125,7 @@ export async function fetchFastmailSession(
 
   if (response.status === 401 || response.status === 403) {
     throw new FastmailApiError(
-      "Invalid or expired API token. Check your token in Fastmail Settings → Privacy & Security → Integrations.",
+      "Invalid or expired API token. Check your token in Fastmail Settings → Privacy & Security → API tokens.",
       { status: response.status, code: "unauthorized" },
     );
   }

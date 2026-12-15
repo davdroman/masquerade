@@ -70,9 +70,6 @@ export function CreateMaskForm({
         <h2 className="section-title">
           New Masked Email{selectedMaskDomain ? ` · @${selectedMaskDomain}` : ""}
         </h2>
-        <button type="button" className="btn-ghost" onClick={onCancel} disabled={submitting}>
-          Close
-        </button>
       </div>
 
       <form className="form" onSubmit={handleSubmit}>
@@ -134,10 +131,17 @@ export function CreateMaskForm({
             disabled={submitting}
             spellCheck={false}
           />
-          {prefixError && (
+          {prefixError ? (
             <span className="field-error" role="alert">
               {prefixError}
             </span>
+          ) : (
+            emailPrefix.trim() &&
+            selectedMaskDomain && (
+              <span className="field-hint">
+                Preview: <code>{emailPrefix.trim()}.1234@{selectedMaskDomain}</code>
+              </span>
+            )
           )}
         </div>
 
@@ -152,11 +156,7 @@ export function CreateMaskForm({
             Cancel
           </button>
           <button type="submit" className="btn-primary" disabled={submitting || Boolean(prefixError)}>
-            {submitting
-              ? "Creating…"
-              : selectedMaskDomain
-                ? `Create @${selectedMaskDomain}`
-                : "Create & Copy"}
+            {submitting ? "Creating…" : "Create & Copy"}
           </button>
         </div>
       </form>

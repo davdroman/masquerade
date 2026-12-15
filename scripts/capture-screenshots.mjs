@@ -395,7 +395,7 @@ const SCENARIOS = [
     accounts: MOCK_ACCOUNTS,
     selectedAccountId: "__all__",
     settings: { displayMode: "sidepanel", remoteFaviconFallback: false, theme: "system" },
-    readySelector: ".card-highlight .mask-card",
+    readySelector: ".mask-card.highlighted",
   },
   {
     name: "sidepanel-light-matched.png",
@@ -406,7 +406,7 @@ const SCENARIOS = [
     accounts: MOCK_ACCOUNTS,
     selectedAccountId: "__all__",
     settings: { displayMode: "sidepanel", remoteFaviconFallback: false, theme: "system" },
-    readySelector: ".card-highlight .mask-card",
+    readySelector: ".mask-card.highlighted",
   },
   {
     name: "popup-dark-matched.png",
@@ -417,7 +417,7 @@ const SCENARIOS = [
     accounts: MOCK_ACCOUNTS,
     selectedAccountId: "__all__",
     settings: { displayMode: "popup", remoteFaviconFallback: false, theme: "system" },
-    readySelector: ".card-highlight .mask-card",
+    readySelector: ".mask-card.highlighted",
   },
   {
     name: "sidepanel-dark-create.png",

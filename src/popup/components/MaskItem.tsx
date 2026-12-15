@@ -5,10 +5,14 @@ import type {
   MaskedEmailWithAccount,
   UpdateMaskedEmailInput,
 } from "../../lib/types";
+import { CheckIcon, CopyIcon } from "./Icons";
 import { SiteIcon } from "./SiteIcon";
+
+type BusyAction = "toggle" | "delete" | "destroy" | "edit" | null;
 
 interface MaskItemProps {
   mask: MaskedEmailWithAccount;
+  highlighted?: boolean;
   showAccountBadge: boolean;
   remoteFaviconFallback: boolean;
   copiedEmail: string | null;
@@ -34,6 +38,7 @@ function formatDate(iso: string): string {
 
 export function MaskItem({
   mask,
+  highlighted = false,
   showAccountBadge,
   remoteFaviconFallback,
   copiedEmail,
@@ -45,8 +50,10 @@ export function MaskItem({
   const [confirmMode, setConfirmMode] = useState<"delete" | "destroy" | null>(null);
   const [draftDomain, setDraftDomain] = useState(mask.forDomain);
   const [draftDescription, setDraftDescription] = useState(mask.description);
-  const [busy, setBusy] = useState(false);
+  const [busyAction, setBusyAction] = useState<BusyAction>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const busy = busyAction !== null;
 
   useEffect(() => {
     if (!editing && confirmMode === null) return;
@@ -68,6 +75,7 @@ export function MaskItem({
   const isCopied = copiedEmail === mask.email;
   const resolved = resolveMaskDomain(mask);
   const isMuted = mask.state === "disabled" || mask.state === "deleted";
+  const isEnabledOrPending = mask.state === "enabled" || mask.state === "pending";
   const canDestroy = mask.lastMessageAt === null;
 
   const trimmedDescription = mask.description.trim();
@@ -76,27 +84,26 @@ export function MaskItem({
     resolved?.domain && resolved.domain.toLowerCase() !== primaryTitle.toLowerCase(),
   );
 
-  async function runAction(action: () => Promise<void>) {
+  async function runAction(kind: NonNullable<BusyAction>, action: () => Promise<void>) {
     setError(null);
-    setBusy(true);
+    setBusyAction(kind);
     try {
       await action();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Action failed.");
     } finally {
-      setBusy(false);
+      setBusyAction(null);
     }
   }
 
   function handleToggleState() {
-    const nextState: MaskedEmailState =
-      mask.state === "enabled" || mask.state === "pending" ? "disabled" : "enabled";
-    void runAction(() => onUpdate(mask.accountId, mask.id, { state: nextState }));
+    const nextState: MaskedEmailState = isEnabledOrPending ? "disabled" : "enabled";
+    void runAction("toggle", () => onUpdate(mask.accountId, mask.id, { state: nextState }));
   }
 
   function handleSaveEdit(event: FormEvent) {
     event.preventDefault();
-    void runAction(async () => {
+    void runAction("edit", async () => {
       await onUpdate(mask.accountId, mask.id, {
         forDomain: draftDomain.trim(),
         description: draftDescription.trim(),
@@ -106,7 +113,9 @@ export function MaskItem({
   }
 
   return (
-    <div className={`mask-card${isMuted ? " muted" : ""}`}>
+    <div
+      className={`mask-card${highlighted ? " highlighted" : ""}${isMuted ? " muted" : ""}`}
+    >
       <div className="mask-header">
         <SiteIcon
           domain={resolved?.domain ?? null}
@@ -138,23 +147,20 @@ export function MaskItem({
             </div>
           )}
         </div>
-
-        <button
-          type="button"
-          className={`copy-chip${isCopied ? " copied" : ""}`}
-          onClick={() => onCopy(mask.email)}
-        >
-          {isCopied ? "Copied" : "Copy"}
-        </button>
       </div>
 
       <button
         type="button"
-        className="mask-address-row"
-        title="Click to copy masked email"
+        className={`mask-address-row${isCopied ? " copied" : ""}`}
+        title={isCopied ? "Copied to clipboard" : "Click to copy masked email"}
+        aria-label={isCopied ? `Copied ${mask.email}` : `Copy ${mask.email}`}
         onClick={() => onCopy(mask.email)}
       >
         <span className="mask-address">{mask.email}</span>
+        <span className="mask-copy-indicator" aria-hidden="true">
+          {isCopied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
+          <span>{isCopied ? "Copied" : "Copy"}</span>
+        </span>
       </button>
 
       {editing && (
@@ -196,7 +202,7 @@ export function MaskItem({
               Cancel
             </button>
             <button type="submit" className="btn-primary" disabled={busy}>
-              {busy ? "Saving…" : "Save"}
+              {busyAction === "edit" ? "Saving…" : "Save"}
             </button>
           </div>
         </form>
@@ -226,9 +232,9 @@ export function MaskItem({
                 const mode = confirmMode;
                 setConfirmMode(null);
                 if (mode === "destroy") {
-                  void runAction(() => onDestroy(mask.accountId, mask.id));
+                  void runAction("destroy", () => onDestroy(mask.accountId, mask.id));
                 } else {
-                  void runAction(() =>
+                  void runAction("delete", () =>
                     onUpdate(mask.accountId, mask.id, { state: "deleted" }),
                   );
                 }
@@ -274,7 +280,13 @@ export function MaskItem({
             disabled={busy}
             onClick={handleToggleState}
           >
-            {mask.state === "enabled" || mask.state === "pending" ? "Disable" : "Enable"}
+            {busyAction === "toggle"
+              ? isEnabledOrPending
+                ? "Disabling…"
+                : "Enabling…"
+              : isEnabledOrPending
+                ? "Disable"
+                : "Enable"}
           </button>
           {mask.state !== "deleted" ? (
             <button
@@ -286,7 +298,11 @@ export function MaskItem({
                 setConfirmMode(canDestroy ? "destroy" : "delete");
               }}
             >
-              Delete
+              {busyAction === "delete"
+                ? "Deleting…"
+                : busyAction === "destroy"
+                  ? "Purging…"
+                  : "Delete"}
             </button>
           ) : canDestroy ? (
             <button
@@ -298,7 +314,7 @@ export function MaskItem({
                 setConfirmMode("destroy");
               }}
             >
-              Purge
+              {busyAction === "destroy" ? "Purging…" : "Purge"}
             </button>
           ) : null}
         </div>
