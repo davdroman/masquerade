@@ -217,6 +217,7 @@ describe("parseSettings", () => {
     expect(parseSettings(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(DEFAULT_SETTINGS.inlineEmailHelper).toBe(false);
     expect(DEFAULT_SETTINGS.inlineShowExisting).toBe(true);
+    expect(DEFAULT_SETTINGS.autoPrefixAddresses).toBe(false);
     expect(DEFAULT_SETTINGS.chromeSyncEnabled).toBe(false);
     expect(parseSettings({ displayMode: "popup", theme: "sepia" })).toEqual({
       displayMode: "popup",
@@ -224,6 +225,7 @@ describe("parseSettings", () => {
       theme: "system",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: false,
     });
   });
@@ -247,6 +249,7 @@ describe("parseSettings", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: false,
     });
 
@@ -254,6 +257,7 @@ describe("parseSettings", () => {
       parseSettings({
         inlineEmailHelper: true,
         inlineShowExisting: false,
+        autoPrefixAddresses: true,
         chromeSyncEnabled: true,
       }),
     ).toEqual({
@@ -262,6 +266,7 @@ describe("parseSettings", () => {
       theme: "system",
       inlineEmailHelper: true,
       inlineShowExisting: false,
+      autoPrefixAddresses: true,
       chromeSyncEnabled: true,
     });
   });
@@ -443,6 +448,7 @@ describe("maskedEmailsCache storage & removeAccount cleanup", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: false,
     });
 
@@ -453,6 +459,7 @@ describe("maskedEmailsCache storage & removeAccount cleanup", () => {
       theme: "dark",
       inlineEmailHelper: true,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: false,
     });
   });
@@ -541,6 +548,7 @@ describe("opt-in Chrome Sync", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: false,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: true,
     });
 
@@ -567,6 +575,7 @@ describe("opt-in Chrome Sync", () => {
       theme: "light",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
     });
     expect(mockStorage.syncStore[SYNC_SETTINGS_KEY]).not.toHaveProperty("chromeSyncEnabled");
   });
@@ -611,6 +620,7 @@ describe("opt-in Chrome Sync", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: true,
     });
     // Merged state pushed back to sync.
@@ -621,6 +631,7 @@ describe("opt-in Chrome Sync", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
     });
   });
 
@@ -661,6 +672,7 @@ describe("opt-in Chrome Sync", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
     });
 
     await removeAccount("acc-personal");
@@ -721,6 +733,7 @@ describe("opt-in Chrome Sync", () => {
       theme: "light",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: true,
     });
     // Does not mirror back to sync.
@@ -793,6 +806,7 @@ describe("applyBackupToStorage", () => {
       theme: "dark",
       inlineEmailHelper: true,
       inlineShowExisting: false,
+      autoPrefixAddresses: false,
     },
   };
 
@@ -824,6 +838,7 @@ describe("applyBackupToStorage", () => {
       theme: "dark",
       inlineEmailHelper: false,
       inlineShowExisting: false,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: false,
     });
     expect(mockStorage.sync.set).not.toHaveBeenCalled();
@@ -853,6 +868,7 @@ describe("applyBackupToStorage", () => {
       theme: "dark",
       inlineEmailHelper: true,
       inlineShowExisting: false,
+      autoPrefixAddresses: false,
       chromeSyncEnabled: true,
     });
 
@@ -865,6 +881,7 @@ describe("applyBackupToStorage", () => {
       theme: "dark",
       inlineEmailHelper: true,
       inlineShowExisting: false,
+      autoPrefixAddresses: false,
     });
   });
 });

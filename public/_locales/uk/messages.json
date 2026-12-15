@@ -209,6 +209,14 @@
   "lastMailDate": {
     "message": "Останній лист: $1"
   },
+  "lastMessageRelative": {
+    "message": "Останній лист: $1",
+    "description": "Metadata text on a mask card showing relative time since the last email was received. $1 is a localized relative time phrase such as 'today', '5 days ago', or '6 weeks ago'."
+  },
+  "noMessagesReceived": {
+    "message": "Листів ще не було",
+    "description": "Metadata text on a mask card when the masked email has not received any messages yet"
+  },
   "createdDate": {
     "message": "Створено $1"
   },
@@ -322,6 +330,14 @@
   },
   "settingInlineExistingDesc": {
     "message": "Також показувати вже наявні масковані адреси для цього сайту, щоб вставляти їх в один клік."
+  },
+  "settingAutoPrefixTitle": {
+    "message": "Автопрефікс для нових адрес",
+    "description": "Setting title for automatically pre-filling the custom email prefix from the description"
+  },
+  "settingAutoPrefixDesc": {
+    "message": "Починати нові масковані адреси з назви з опису (наприклад, slack.word1234@) замість випадкових слів.",
+    "description": "Setting description explaining that new masked emails will start with a prefix derived from the description"
   },
   "settingSiteIconsTitle": {
     "message": "Значки сайтів через DuckDuckGo"

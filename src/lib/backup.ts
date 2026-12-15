@@ -18,6 +18,7 @@ export interface BackupSettings {
   theme: ThemeMode;
   inlineEmailHelper: boolean;
   inlineShowExisting: boolean;
+  autoPrefixAddresses: boolean;
 }
 
 export interface BackupPayload {
@@ -70,6 +71,7 @@ export const DEFAULT_BACKUP_SETTINGS: BackupSettings = {
   theme: "system",
   inlineEmailHelper: false,
   inlineShowExisting: true,
+  autoPrefixAddresses: false,
 };
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -86,6 +88,7 @@ export function parseBackupSettings(raw: unknown): BackupSettings {
     raw.theme === "light" || raw.theme === "dark" || raw.theme === "system" ? raw.theme : "system";
   const inlineEmailHelper = raw.inlineEmailHelper === true;
   const inlineShowExisting = raw.inlineShowExisting !== false;
+  const autoPrefixAddresses = raw.autoPrefixAddresses === true;
 
   return {
     displayMode,
@@ -93,6 +96,7 @@ export function parseBackupSettings(raw: unknown): BackupSettings {
     theme,
     inlineEmailHelper,
     inlineShowExisting,
+    autoPrefixAddresses,
   };
 }
 
@@ -106,6 +110,7 @@ export function extractBackupSettings(settings: ExtensionSettings | BackupSettin
         : "system",
     inlineEmailHelper: settings.inlineEmailHelper === true,
     inlineShowExisting: settings.inlineShowExisting !== false,
+    autoPrefixAddresses: settings.autoPrefixAddresses === true,
   };
 }
 

@@ -10,7 +10,10 @@ import {
   type InlineExistingMask,
   type InlineRequest,
 } from "../lib/inlineProtocol";
-import { suggestDescriptionForDomain } from "../lib/serviceDomains";
+import {
+  derivePrefixFromDescription,
+  suggestDescriptionForDomain,
+} from "../lib/serviceDomains";
 import {
   MASKED_EMAILS_CACHE_KEY,
   loadMaskedEmailsCache,
@@ -264,6 +267,7 @@ async function handleGetInlineContext(
       ok: true,
       enabled: settings.inlineEmailHelper,
       showExisting: settings.inlineShowExisting,
+      autoPrefixAddresses: settings.autoPrefixAddresses,
       theme: settings.theme,
       siteDomain: site?.domain ?? "",
       siteOrigin: site?.origin ?? "",
@@ -740,7 +744,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
   void (async () => {
     try {
-      const { accounts } = await loadStorage();
+      const { accounts, settings } = await loadStorage();
       const account = accounts.find((a) => a.id === accountId);
       if (!account) {
         await runInject(tabId, info.frameId, null, null, t("errorContextMenuAccountNotFound"));
@@ -748,9 +752,15 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       }
 
       const site = extractTabSiteInfo(pageUrl);
+      const suggestedDescription = site?.domain ? suggestDescriptionForDomain(site.domain) : "";
+      const emailPrefix =
+        settings.autoPrefixAddresses && suggestedDescription
+          ? derivePrefixFromDescription(suggestedDescription)
+          : "";
       const created = await createMaskedEmail(account, {
         forDomain: site?.origin ?? "",
-        description: site?.domain ? suggestDescriptionForDomain(site.domain) : "",
+        description: suggestedDescription,
+        emailPrefix: emailPrefix || undefined,
         state: "enabled",
       });
 

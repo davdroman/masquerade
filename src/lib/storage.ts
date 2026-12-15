@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   theme: "system",
   inlineEmailHelper: false,
   inlineShowExisting: true,
+  autoPrefixAddresses: false,
   chromeSyncEnabled: false,
 };
 
@@ -103,6 +104,7 @@ function areSettingsEqual(a: ExtensionSettings, b: ExtensionSettings): boolean {
     a.theme === b.theme &&
     a.inlineEmailHelper === b.inlineEmailHelper &&
     a.inlineShowExisting === b.inlineShowExisting &&
+    a.autoPrefixAddresses === b.autoPrefixAddresses &&
     a.chromeSyncEnabled === b.chromeSyncEnabled
   );
 }

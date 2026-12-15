@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { validateEmailPrefix } from "../domain";
 import {
+  derivePrefixFromDescription,
   inferDomainFromText,
   resolveMaskDomain,
   suggestDescriptionForDomain,
@@ -145,5 +147,32 @@ describe("suggestDescriptionForDomain", () => {
     expect(suggestDescriptionForDomain("about:blank")).toBe("");
     expect(suggestDescriptionForDomain("file:///Users/test/index.html")).toBe("");
     expect(suggestDescriptionForDomain("co.uk")).toBe("");
+  });
+});
+
+describe("derivePrefixFromDescription", () => {
+  it("derives a single-word lowercase [a-z0-9] prefix from service descriptions", () => {
+    expect(derivePrefixFromDescription("Slack")).toBe("slack");
+    expect(derivePrefixFromDescription("Apple TV")).toBe("appletv");
+    expect(derivePrefixFromDescription("Hacker News")).toBe("hackernews");
+    expect(derivePrefixFromDescription("1Password")).toBe("1password");
+    expect(derivePrefixFromDescription("Café & Co.")).toBe("cafeco");
+    expect(derivePrefixFromDescription("Disney+")).toBe("disney");
+    expect(derivePrefixFromDescription("my_cool-app.io")).toBe("mycoolappio");
+  });
+
+  it("returns empty string for blank or non-Latin punctuation-only input", () => {
+    expect(derivePrefixFromDescription("")).toBe("");
+    expect(derivePrefixFromDescription("   ")).toBe("");
+    expect(derivePrefixFromDescription("!!! --- ___")).toBe("");
+    expect(derivePrefixFromDescription("日本語")).toBe("");
+  });
+
+  it("truncates prefixes to 64 characters and always passes validateEmailPrefix", () => {
+    const longInput = "Super Long Description Name ".repeat(5);
+    const derived = derivePrefixFromDescription(longInput);
+    expect(derived).toHaveLength(64);
+    expect(derived).toMatch(/^[a-z0-9]+$/);
+    expect(validateEmailPrefix(derived)).toBeNull();
   });
 });

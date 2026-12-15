@@ -7,6 +7,7 @@ import type {
   InlineExistingMask,
   InlineRequest,
 } from "../lib/inlineProtocol";
+import { derivePrefixFromDescription } from "../lib/serviceDomains";
 import type { ThemeMode } from "../lib/types";
 import {
   isEmailFieldElement,
@@ -1683,6 +1684,11 @@ function installInlineHelper(): void {
     prefixInput.autocomplete = "off";
     prefixInput.spellcheck = false;
 
+    let prefixTouched = false;
+    if (context.autoPrefixAddresses) {
+      prefixInput.value = derivePrefixFromDescription(descInput.value);
+    }
+
     const prefixFeedbackId = "fme-inline-prefix-feedback";
     const prefixFeedback = document.createElement("div");
     prefixFeedback.id = prefixFeedbackId;
@@ -1769,7 +1775,19 @@ function installInlineHelper(): void {
       syncDynamicUi();
     });
 
+    descInput.addEventListener("input", () => {
+      if (context.autoPrefixAddresses && !prefixTouched) {
+        const nextPrefix = derivePrefixFromDescription(descInput.value);
+        if (prefixInput.value !== nextPrefix) {
+          prefixInput.value = nextPrefix;
+          syncDynamicUi();
+          scheduleReposition();
+        }
+      }
+    });
+
     prefixInput.addEventListener("input", () => {
+      prefixTouched = true;
       const lowered = prefixInput.value.toLowerCase();
       if (lowered !== prefixInput.value) {
         const start = prefixInput.selectionStart;

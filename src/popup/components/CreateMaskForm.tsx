@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { validateEmailPrefix } from "../../lib/domain";
 import { t } from "../../lib/i18n";
-import { suggestDescriptionForDomain } from "../../lib/serviceDomains";
+import {
+  derivePrefixFromDescription,
+  suggestDescriptionForDomain,
+} from "../../lib/serviceDomains";
 import type { CreateMaskedEmailInput, FastmailAccount } from "../../lib/types";
 import { renderLocalizedSlots } from "./LocalizedMessage";
 
@@ -10,6 +13,7 @@ interface CreateMaskFormProps {
   defaultAccountId: string;
   defaultForDomain: string;
   defaultDescription?: string;
+  autoPrefixAddresses?: boolean;
   onCreate: (accountId: string, input: CreateMaskedEmailInput) => Promise<void>;
   onCancel: () => void;
 }
@@ -36,6 +40,7 @@ export function CreateMaskForm({
   defaultAccountId,
   defaultForDomain,
   defaultDescription = "",
+  autoPrefixAddresses = false,
   onCreate,
   onCancel,
 }: CreateMaskFormProps) {
@@ -43,7 +48,10 @@ export function CreateMaskForm({
   const [forDomain, setForDomain] = useState(defaultForDomain);
   const [description, setDescription] = useState(defaultDescription);
   const [descriptionTouched, setDescriptionTouched] = useState(false);
-  const [emailPrefix, setEmailPrefix] = useState("");
+  const [emailPrefix, setEmailPrefix] = useState(() =>
+    autoPrefixAddresses ? derivePrefixFromDescription(defaultDescription) : "",
+  );
+  const [prefixTouched, setPrefixTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,13 +64,20 @@ export function CreateMaskForm({
   function handleForDomainChange(nextDomain: string) {
     setForDomain(nextDomain);
     if (!descriptionTouched) {
-      setDescription(suggestDescriptionForDomain(nextDomain));
+      const suggested = suggestDescriptionForDomain(nextDomain);
+      setDescription(suggested);
+      if (autoPrefixAddresses && !prefixTouched) {
+        setEmailPrefix(derivePrefixFromDescription(suggested));
+      }
     }
   }
 
   function handleDescriptionChange(nextDescription: string) {
     setDescriptionTouched(true);
     setDescription(nextDescription);
+    if (autoPrefixAddresses && !prefixTouched) {
+      setEmailPrefix(derivePrefixFromDescription(nextDescription));
+    }
   }
 
   async function handleSubmit(event: FormEvent) {
@@ -148,7 +163,10 @@ export function CreateMaskForm({
             type="text"
             placeholder={t("placeholderCustomPrefix")}
             value={emailPrefix}
-            onChange={(e) => setEmailPrefix(e.target.value.toLowerCase())}
+            onChange={(e) => {
+              setPrefixTouched(true);
+              setEmailPrefix(e.target.value.toLowerCase());
+            }}
             disabled={submitting}
             spellCheck={false}
             aria-invalid={Boolean(prefixError)}

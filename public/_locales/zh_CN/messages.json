@@ -209,6 +209,14 @@
   "lastMailDate": {
     "message": "最近收信 $1"
   },
+  "lastMessageRelative": {
+    "message": "最近邮件：$1",
+    "description": "Metadata text on a mask card showing relative time since the last email was received. $1 is a localized relative time phrase such as 'today', '5 days ago', or '6 weeks ago'."
+  },
+  "noMessagesReceived": {
+    "message": "尚未收到邮件",
+    "description": "Metadata text on a mask card when the masked email has not received any messages yet"
+  },
   "createdDate": {
     "message": "创建于 $1"
   },
@@ -322,6 +330,14 @@
   },
   "settingInlineExistingDesc": {
     "message": "同时显示该网站已有的掩码邮箱，方便一键填充。"
+  },
+  "settingAutoPrefixTitle": {
+    "message": "为新地址自动添加前缀",
+    "description": "Setting title for automatically pre-filling the custom email prefix from the description"
+  },
+  "settingAutoPrefixDesc": {
+    "message": "使用描述中的名称作为新掩码邮箱的开头（例如 slack.word1234@），而不是随机词。",
+    "description": "Setting description explaining that new masked emails will start with a prefix derived from the description"
   },
   "settingSiteIconsTitle": {
     "message": "通过 DuckDuckGo 获取网站图标"

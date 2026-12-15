@@ -51,6 +51,7 @@ export interface ExtensionSettings {
   theme: ThemeMode;
   inlineEmailHelper: boolean;
   inlineShowExisting: boolean;
+  autoPrefixAddresses: boolean;
   chromeSyncEnabled: boolean;
 }
 

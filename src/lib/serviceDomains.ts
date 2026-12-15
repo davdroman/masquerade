@@ -683,3 +683,19 @@ export function suggestDescriptionForDomain(domainOrUrl: string): string {
   const mainLabel = remaining[remaining.length - 1]!;
   return formatUnknownDomainLabel(mainLabel);
 }
+
+const MAX_EMAIL_PREFIX_LENGTH = 64;
+
+/**
+ * Derives a Fastmail-compatible one-word email prefix from a free-text description:
+ * normalizes Unicode (NFKD), strips diacritics, lowercases, removes all non-`[a-z0-9]`
+ * characters, and truncates cleanly to 64 characters.
+ */
+export function derivePrefixFromDescription(description: string): string {
+  return description
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(0, MAX_EMAIL_PREFIX_LENGTH);
+}

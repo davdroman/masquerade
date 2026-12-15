@@ -717,6 +717,22 @@ export function AccountsView({
 
       <label className="setting-row toggle-row">
         <div className="setting-info">
+          <div className="setting-title">{t("settingAutoPrefixTitle")}</div>
+          <div className="setting-desc">{t("settingAutoPrefixDesc")}</div>
+        </div>
+        <input
+          type="checkbox"
+          role="switch"
+          className="toggle-checkbox"
+          checked={settings.autoPrefixAddresses}
+          onChange={(e) => void onUpdateSettings({ autoPrefixAddresses: e.target.checked })}
+        />
+      </label>
+
+      <div className="setting-divider" />
+
+      <label className="setting-row toggle-row">
+        <div className="setting-info">
           <div className="setting-title">{t("settingSiteIconsTitle")}</div>
           <div className="setting-desc">{t("settingSiteIconsDesc")}</div>
         </div>

@@ -209,6 +209,14 @@
   "lastMailDate": {
     "message": "Utolsó levél: $1"
   },
+  "lastMessageRelative": {
+    "message": "Utolsó üzenet: $1",
+    "description": "Metadata text on a mask card showing relative time since the last email was received. $1 is a localized relative time phrase such as 'today', '5 days ago', or '6 weeks ago'."
+  },
+  "noMessagesReceived": {
+    "message": "Nem érkezett üzenet",
+    "description": "Metadata text on a mask card when the masked email has not received any messages yet"
+  },
   "createdDate": {
     "message": "Létrehozva: $1"
   },
@@ -322,6 +330,14 @@
   },
   "settingInlineExistingDesc": {
     "message": "Az adott webhelyhez már meglévő maszkolt e-maileket is mutatja, így egy kattintással kitöltheted őket."
+  },
+  "settingAutoPrefixTitle": {
+    "message": "Automatikus előtag új címekhez",
+    "description": "Setting title for automatically pre-filling the custom email prefix from the description"
+  },
+  "settingAutoPrefixDesc": {
+    "message": "Az új maszkolt e-mail-címek véletlenszerű szavak helyett a leírás nevével kezdődnek (pl. slack.word1234@).",
+    "description": "Setting description explaining that new masked emails will start with a prefix derived from the description"
   },
   "settingSiteIconsTitle": {
     "message": "Webhelyikonok a DuckDuckGo segítségével"

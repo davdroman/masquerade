@@ -209,6 +209,14 @@
   "lastMailDate": {
     "message": "Ultimo messaggio $1"
   },
+  "lastMessageRelative": {
+    "message": "Ultimo messaggio $1",
+    "description": "Metadata text on a mask card showing relative time since the last email was received. $1 is a localized relative time phrase such as 'today', '5 days ago', or '6 weeks ago'."
+  },
+  "noMessagesReceived": {
+    "message": "Nessun messaggio ricevuto",
+    "description": "Metadata text on a mask card when the masked email has not received any messages yet"
+  },
   "createdDate": {
     "message": "Creata $1"
   },
@@ -322,6 +330,14 @@
   },
   "settingInlineExistingDesc": {
     "message": "Mostra anche le email mascherate che hai già per quel sito per inserirle con un clic."
+  },
+  "settingAutoPrefixTitle": {
+    "message": "Prefisso automatico per nuovi indirizzi",
+    "description": "Setting title for automatically pre-filling the custom email prefix from the description"
+  },
+  "settingAutoPrefixDesc": {
+    "message": "Inizia i nuovi indirizzi mascherati con il nome della descrizione (es. slack.word1234@) invece di parole casuali.",
+    "description": "Setting description explaining that new masked emails will start with a prefix derived from the description"
   },
   "settingSiteIconsTitle": {
     "message": "Icone dei siti tramite DuckDuckGo"

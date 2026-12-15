@@ -42,6 +42,7 @@ const SAMPLE_SETTINGS: ExtensionSettings = {
   theme: "dark",
   inlineEmailHelper: true,
   inlineShowExisting: false,
+  autoPrefixAddresses: true,
   chromeSyncEnabled: true,
 };
 
@@ -71,6 +72,7 @@ describe("exportBackup & parseBackup (plaintext)", () => {
       theme: "dark",
       inlineEmailHelper: true,
       inlineShowExisting: false,
+      autoPrefixAddresses: true,
     });
     expect("chromeSyncEnabled" in parsed.settings).toBe(false);
   });
@@ -126,6 +128,7 @@ describe("exportBackup & parseBackup (plaintext)", () => {
       theme: "light",
       inlineEmailHelper: false,
       inlineShowExisting: true,
+      autoPrefixAddresses: false,
     });
 
     const emptyRaw = await exportBackup({

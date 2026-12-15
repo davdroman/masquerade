@@ -33,6 +33,7 @@ export type InlineContextResponse =
       ok: true;
       enabled: boolean;
       showExisting: boolean;
+      autoPrefixAddresses: boolean;
       theme: ThemeMode;
       siteDomain: string;
       siteOrigin: string;

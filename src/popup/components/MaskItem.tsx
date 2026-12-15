@@ -1,4 +1,5 @@
 import { memo, useEffect, useState, type FormEvent } from "react";
+import { formatRelativeLastMessage } from "../../lib/dateFormat";
 import { t } from "../../lib/i18n";
 import { resolveMaskDomain, type ResolvedDomain } from "../../lib/serviceDomains";
 import type {
@@ -21,7 +22,8 @@ interface MaskItemProps {
   mask: MaskedEmailWithAccount;
   resolvedDomain?: ResolvedDomain | null;
   highlighted?: boolean;
-  lingering?: boolean;
+  lingerState?: "lingering" | "exiting";
+  entering?: boolean;
   showAccountBadge: boolean;
   remoteFaviconFallback: boolean;
   isCopied: boolean;
@@ -54,11 +56,19 @@ function formatDate(iso: string): string {
     : OTHER_YEAR_DATE_FORMATTER.format(date);
 }
 
+function formatExactDate(iso: string): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return OTHER_YEAR_DATE_FORMATTER.format(date);
+}
+
 export const MaskItem = memo(function MaskItem({
   mask,
   resolvedDomain,
   highlighted = false,
-  lingering = false,
+  lingerState,
+  entering = false,
   showAccountBadge,
   remoteFaviconFallback,
   isCopied,
@@ -138,64 +148,81 @@ export const MaskItem = memo(function MaskItem({
     });
   }
 
-  return (
-    <div
-      className={`mask-card${highlighted ? " highlighted" : ""}${isMuted ? " muted" : ""}${lingering ? " mask-card-lingering" : ""}`}
-    >
-      <div className="mask-header">
-        <SiteIcon
-          domain={resolved?.domain ?? null}
-          fallbackLabel={primaryTitle}
-          remoteFallbackEnabled={remoteFaviconFallback}
-          inferred={resolved?.inferred}
-          size="md"
-        />
+  const lastMessageRelative = mask.lastMessageAt
+    ? formatRelativeLastMessage(mask.lastMessageAt)
+    : "";
+  const dateLabel = lastMessageRelative || t("noMessagesReceived");
+  const formattedCreatedDate = mask.createdAt ? formatDate(mask.createdAt) : "";
+  const dateTooltip = lastMessageRelative
+    ? formatExactDate(mask.lastMessageAt!)
+    : formattedCreatedDate
+      ? t("createdDate", [formattedCreatedDate])
+      : undefined;
 
-        <div className="mask-heading">
-          <div className="mask-title-row">
-            <span className="mask-title" title={primaryTitle}>
-              {primaryTitle}
-            </span>
-            {showAccountBadge && <span className="badge account">{mask.accountLabel}</span>}
-            {(mask.state === "disabled" || mask.state === "deleted") && (
-              <span className={`badge state-${mask.state}`}>
-                {mask.state === "disabled" ? t("stateDisabled") : t("stateDeleted")}
-              </span>
+  const isLingering = lingerState === "lingering";
+  const isExiting = lingerState === "exiting";
+  const slotClassName = `mask-item-slot${entering ? " entering" : ""}${isLingering ? " lingering" : ""}${isExiting ? " exiting" : ""}`;
+
+  return (
+    <div className={slotClassName}>
+      <div className="mask-item-slot-inner">
+        <div
+          className={`mask-card${highlighted ? " highlighted" : ""}${isMuted ? " muted" : ""}`}
+        >
+          <div className="mask-header">
+            <SiteIcon
+              domain={resolved?.domain ?? null}
+              fallbackLabel={primaryTitle}
+              remoteFallbackEnabled={remoteFaviconFallback}
+              inferred={resolved?.inferred}
+              size="md"
+            />
+
+            <div className="mask-heading">
+              <div className="mask-title-row">
+                <span className="mask-title" title={primaryTitle}>
+                  {primaryTitle}
+                </span>
+                {showAccountBadge && <span className="badge account">{mask.accountLabel}</span>}
+                {mask.state === "disabled" && (
+                  <span className="badge state-disabled">{t("stateDisabled")}</span>
+                )}
+              </div>
+
+              {showSubtitleDomain && resolved && (
+                <div className="mask-subtitle">
+                  <span
+                    className={`mask-domain${resolved.inferred ? " inferred" : ""}`}
+                    title={resolved.inferred ? t("domainInferredTooltip") : resolved.domain}
+                  >
+                    {resolved.domain}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {mask.state === "deleted" ? (
+              <span className="badge state-deleted">{t("stateDeleted")}</span>
+            ) : (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isEnabledOrPending}
+                title={isEnabledOrPending ? t("disable") : t("enable")}
+                aria-label={
+                  isEnabledOrPending
+                    ? t("disableItemAria", [primaryTitle])
+                    : t("enableItemAria", [primaryTitle])
+                }
+                aria-busy={busyAction === "disable" || busyAction === "enable"}
+                disabled={busy}
+                className={`mask-switch${isEnabledOrPending ? " checked" : ""}`}
+                onClick={handleToggleState}
+              >
+                <span className="mask-switch-thumb" aria-hidden="true" />
+              </button>
             )}
           </div>
-
-          {showSubtitleDomain && resolved && (
-            <div className="mask-subtitle">
-              <span
-                className={`mask-domain${resolved.inferred ? " inferred" : ""}`}
-                title={resolved.inferred ? t("domainInferredTooltip") : resolved.domain}
-              >
-                {resolved.domain}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {mask.state !== "deleted" && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={isEnabledOrPending}
-            title={isEnabledOrPending ? t("disable") : t("enable")}
-            aria-label={
-              isEnabledOrPending
-                ? t("disableItemAria", [primaryTitle])
-                : t("enableItemAria", [primaryTitle])
-            }
-            aria-busy={busyAction === "disable" || busyAction === "enable"}
-            disabled={busy}
-            className={`mask-switch${isEnabledOrPending ? " checked" : ""}`}
-            onClick={handleToggleState}
-          >
-            <span className="mask-switch-thumb" aria-hidden="true" />
-          </button>
-        )}
-      </div>
 
       <button
         type="button"
@@ -305,12 +332,8 @@ export const MaskItem = memo(function MaskItem({
       )}
 
       <div className="mask-actions">
-        <span className="mask-date">
-          {mask.lastMessageAt
-            ? t("lastMailDate", [formatDate(mask.lastMessageAt)])
-            : mask.createdAt
-              ? t("createdDate", [formatDate(mask.createdAt)])
-              : ""}
+        <span className="mask-date" title={dateTooltip || undefined}>
+          {dateLabel}
         </span>
         <div className="mask-actions-right">
           {!editing && (
@@ -363,6 +386,8 @@ export const MaskItem = memo(function MaskItem({
               <TrashIcon size={14} />
             </button>
           )}
+        </div>
+      </div>
         </div>
       </div>
     </div>

@@ -209,6 +209,14 @@
   "lastMailDate": {
     "message": "最終受信 $1"
   },
+  "lastMessageRelative": {
+    "message": "最終メッセージ: $1",
+    "description": "Metadata text on a mask card showing relative time since the last email was received. $1 is a localized relative time phrase such as 'today', '5 days ago', or '6 weeks ago'."
+  },
+  "noMessagesReceived": {
+    "message": "受信メッセージなし",
+    "description": "Metadata text on a mask card when the masked email has not received any messages yet"
+  },
   "createdDate": {
     "message": "作成日 $1"
   },
@@ -322,6 +330,14 @@
   },
   "settingInlineExistingDesc": {
     "message": "そのサイト用に作成済みのマスクメールも表示し、ワンクリックで入力できるようにします。"
+  },
+  "settingAutoPrefixTitle": {
+    "message": "新しいアドレスに自動でプレフィックスを付与",
+    "description": "Setting title for automatically pre-filling the custom email prefix from the description"
+  },
+  "settingAutoPrefixDesc": {
+    "message": "ランダムな単語の代わりに、説明の名前で新しいマスクメールアドレスを開始します（例: slack.word1234@）。",
+    "description": "Setting description explaining that new masked emails will start with a prefix derived from the description"
   },
   "settingSiteIconsTitle": {
     "message": "DuckDuckGo 経由のサイトアイコン"

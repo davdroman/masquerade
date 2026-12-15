@@ -56,9 +56,20 @@ import { SiteIcon } from "./components/SiteIcon";
 
 type ViewMode = "masks" | "settings";
 type StateFilter = "active" | "disabled" | "deleted" | "all";
+type LingerPhase = "lingering" | "exiting";
 
 const PAGE_SIZE = 50;
 const LINGER_DURATION_MS = 2000;
+const EXIT_ANIMATION_MS = 220;
+const ENTER_ANIMATION_MS = 260;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 interface PreparedMask {
   mask: MaskedEmailWithAccount;
@@ -139,7 +150,10 @@ export function App({ surface }: AppProps) {
   } | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
-  const [lingeringKeys, setLingeringKeys] = useState<Set<string>>(() => new Set());
+  const [lingeringStates, setLingeringStates] = useState<Map<string, LingerPhase>>(
+    () => new Map(),
+  );
+  const [newlyAddedKeys, setNewlyAddedKeys] = useState<Set<string>>(() => new Set());
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const contentRef = useRef<HTMLElement>(null);
@@ -148,6 +162,7 @@ export function App({ surface }: AppProps) {
   const clearSiteTimerRef = useRef<number | null>(null);
   const currentWindowIdRef = useRef<number | undefined>(undefined);
   const lingerTimersRef = useRef<Map<string, number>>(new Map());
+  const newlyAddedTimersRef = useRef<Map<string, number>>(new Map());
   const stateFilterRef = useRef<StateFilter>(stateFilter);
   stateFilterRef.current = stateFilter;
   const accountsRef = useRef<FastmailAccount[]>(accounts);
@@ -162,9 +177,9 @@ export function App({ surface }: AppProps) {
       window.clearTimeout(timer);
       lingerTimersRef.current.delete(key);
     }
-    setLingeringKeys((prev) => {
+    setLingeringStates((prev) => {
       if (!prev.has(key)) return prev;
-      const next = new Set(prev);
+      const next = new Map(prev);
       next.delete(key);
       return next;
     });
@@ -175,7 +190,7 @@ export function App({ surface }: AppProps) {
       window.clearTimeout(timer);
     }
     lingerTimersRef.current.clear();
-    setLingeringKeys((prev) => (prev.size === 0 ? prev : new Set()));
+    setLingeringStates((prev) => (prev.size === 0 ? prev : new Map()));
   }, []);
 
   const scheduleLingerKey = useCallback((key: string) => {
@@ -183,22 +198,67 @@ export function App({ surface }: AppProps) {
     if (existingTimer !== undefined) {
       window.clearTimeout(existingTimer);
     }
-    setLingeringKeys((prev) => {
+    setLingeringStates((prev) => {
+      if (prev.get(key) === "lingering") return prev;
+      const next = new Map(prev);
+      next.set(key, "lingering");
+      return next;
+    });
+    const timer = window.setTimeout(() => {
+      if (prefersReducedMotion()) {
+        lingerTimersRef.current.delete(key);
+        setLingeringStates((prev) => {
+          if (!prev.has(key)) return prev;
+          const next = new Map(prev);
+          next.delete(key);
+          return next;
+        });
+        return;
+      }
+
+      setLingeringStates((prev) => {
+        if (!prev.has(key) || prev.get(key) === "exiting") return prev;
+        const next = new Map(prev);
+        next.set(key, "exiting");
+        return next;
+      });
+
+      const exitTimer = window.setTimeout(() => {
+        lingerTimersRef.current.delete(key);
+        setLingeringStates((prev) => {
+          if (!prev.has(key)) return prev;
+          const next = new Map(prev);
+          next.delete(key);
+          return next;
+        });
+      }, EXIT_ANIMATION_MS);
+      lingerTimersRef.current.set(key, exitTimer);
+    }, LINGER_DURATION_MS);
+    lingerTimersRef.current.set(key, timer);
+  }, []);
+
+  const markNewlyAdded = useCallback((key: string) => {
+    if (prefersReducedMotion()) return;
+    const existingTimer = newlyAddedTimersRef.current.get(key);
+    if (existingTimer !== undefined) {
+      window.clearTimeout(existingTimer);
+    }
+    setNewlyAddedKeys((prev) => {
       if (prev.has(key)) return prev;
       const next = new Set(prev);
       next.add(key);
       return next;
     });
     const timer = window.setTimeout(() => {
-      lingerTimersRef.current.delete(key);
-      setLingeringKeys((prev) => {
+      newlyAddedTimersRef.current.delete(key);
+      setNewlyAddedKeys((prev) => {
         if (!prev.has(key)) return prev;
         const next = new Set(prev);
         next.delete(key);
         return next;
       });
-    }, LINGER_DURATION_MS);
-    lingerTimersRef.current.set(key, timer);
+    }, ENTER_ANIMATION_MS);
+    newlyAddedTimersRef.current.set(key, timer);
   }, []);
 
   const commitMasksByAccount = useCallback(
@@ -236,6 +296,10 @@ export function App({ surface }: AppProps) {
         window.clearTimeout(timer);
       }
       lingerTimersRef.current.clear();
+      for (const timer of newlyAddedTimersRef.current.values()) {
+        window.clearTimeout(timer);
+      }
+      newlyAddedTimersRef.current.clear();
     };
   }, []);
 
@@ -789,6 +853,7 @@ export function App({ surface }: AppProps) {
       ...prev,
       [account.id]: [created, ...(prev[account.id] ?? [])],
     }));
+    markNewlyAdded(`${account.id}:${created.id}`);
 
     const isVisibleInCurrentFilter =
       selectedAccountId === ALL_ACCOUNTS_FILTER || selectedAccountId === account.id;
@@ -940,7 +1005,7 @@ export function App({ surface }: AppProps) {
 
     return visibleMasks.filter((entry) => {
       const key = `${entry.mask.accountId}:${entry.mask.id}`;
-      const isLingering = lingeringKeys.has(key);
+      const isLingering = lingeringStates.has(key);
       const state = entry.mask.state;
       if (!isLingering) {
         if (stateFilter === "active" && state !== "enabled" && state !== "pending") {
@@ -957,7 +1022,7 @@ export function App({ surface }: AppProps) {
       }
       return true;
     });
-  }, [visibleMasks, stateFilter, searchQuery, lingeringKeys]);
+  }, [visibleMasks, stateFilter, searchQuery, lingeringStates]);
 
   const currentSiteMasks = useMemo(() => {
     if (!currentSite || searchQuery.trim() || showCreateForm) return [];
@@ -1229,6 +1294,7 @@ export function App({ surface }: AppProps) {
                 defaultAccountId={defaultCreateAccountId}
                 defaultForDomain={currentSite?.origin ?? ""}
                 defaultDescription={currentSite ? suggestDescriptionForDomain(currentSite.domain) : ""}
+                autoPrefixAddresses={settings.autoPrefixAddresses}
                 onCreate={handleCreateMask}
                 onCancel={() => setShowCreateForm(false)}
               />
@@ -1291,7 +1357,8 @@ export function App({ surface }: AppProps) {
                           mask={entry.mask}
                           resolvedDomain={entry.resolvedDomain}
                           highlighted
-                          lingering={lingeringKeys.has(maskKey)}
+                          lingerState={lingeringStates.get(maskKey)}
+                          entering={newlyAddedKeys.has(maskKey)}
                           showAccountBadge={showAccountBadge}
                           remoteFaviconFallback={settings.remoteFaviconFallback}
                           isCopied={copiedEmail === entry.mask.email}
@@ -1365,7 +1432,8 @@ export function App({ surface }: AppProps) {
                         key={maskKey}
                         mask={entry.mask}
                         resolvedDomain={entry.resolvedDomain}
-                        lingering={lingeringKeys.has(maskKey)}
+                        lingerState={lingeringStates.get(maskKey)}
+                        entering={newlyAddedKeys.has(maskKey)}
                         showAccountBadge={showAccountBadge}
                         remoteFaviconFallback={settings.remoteFaviconFallback}
                         isCopied={copiedEmail === entry.mask.email}

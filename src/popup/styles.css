@@ -776,6 +776,52 @@ button:disabled {
   gap: 8px;
 }
 
+.mask-item-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-bottom: 0;
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    margin-bottom 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mask-item-slot-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.mask-item-slot.lingering {
+  opacity: 0.62;
+}
+
+.mask-item-slot.exiting {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: -8px;
+  pointer-events: none;
+}
+
+.mask-item-slot:last-child.exiting {
+  margin-bottom: 0;
+}
+
+@keyframes fme-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mask-item-slot.entering {
+  animation: fme-card-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .mask-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -785,13 +831,21 @@ button:disabled {
   flex-direction: column;
   gap: 7px;
   box-shadow: var(--shadow-sm);
-  transition: border-color 120ms ease, opacity 180ms ease;
+  transition:
+    border-color 120ms ease,
+    opacity 180ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   content-visibility: auto;
   contain-intrinsic-size: auto 112px;
 }
 
-.mask-card-lingering {
-  opacity: 0.62;
+.mask-item-slot.lingering .mask-card,
+.mask-item-slot.exiting .mask-card {
+  content-visibility: visible;
+}
+
+.mask-item-slot.exiting .mask-card {
+  transform: scale(0.985);
 }
 
 .load-more-row {
@@ -841,6 +895,10 @@ button:disabled {
   display: flex;
   align-items: flex-start;
   gap: 9px;
+}
+
+.mask-header .badge.state-deleted {
+  margin-top: 2px;
 }
 
 .mask-switch {
@@ -1838,6 +1896,7 @@ button:disabled {
   .input,
   .search-input,
   .pill,
+  .mask-item-slot,
   .mask-card,
   .mask-address-row,
   .mask-copy-indicator,
@@ -1855,6 +1914,7 @@ button:disabled {
 
   .is-spinning,
   .skeleton-block,
+  .mask-item-slot.entering,
   .btn-icon-action[aria-busy="true"],
   .mask-switch[aria-busy="true"] {
     animation: none;

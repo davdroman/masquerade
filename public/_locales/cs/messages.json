@@ -209,6 +209,14 @@
   "lastMailDate": {
     "message": "Poslední e-mail $1"
   },
+  "lastMessageRelative": {
+    "message": "Poslední zpráva $1",
+    "description": "Metadata text on a mask card showing relative time since the last email was received. $1 is a localized relative time phrase such as 'today', '5 days ago', or '6 weeks ago'."
+  },
+  "noMessagesReceived": {
+    "message": "Žádné přijaté zprávy",
+    "description": "Metadata text on a mask card when the masked email has not received any messages yet"
+  },
   "createdDate": {
     "message": "Vytvořeno $1"
   },
@@ -322,6 +330,14 @@
   },
   "settingInlineExistingDesc": {
     "message": "Zobrazovat také maskované e-maily, které už pro daný web máte, abyste je mohli vyplnit jedním kliknutím."
+  },
+  "settingAutoPrefixTitle": {
+    "message": "Automatická předpona nových adres",
+    "description": "Setting title for automatically pre-filling the custom email prefix from the description"
+  },
+  "settingAutoPrefixDesc": {
+    "message": "Nové maskované e-maily budou začínat názvem z popisu (např. slack.word1234@) místo náhodných slov.",
+    "description": "Setting description explaining that new masked emails will start with a prefix derived from the description"
   },
   "settingSiteIconsTitle": {
     "message": "Ikony webů přes DuckDuckGo"
