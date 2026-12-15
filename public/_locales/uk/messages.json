@@ -158,6 +158,14 @@
   "emptySearchResults": {
     "message": "За запитом «$1» маскованих адрес не знайдено."
   },
+  "searchMatchesInOtherTabsOne": {
+    "message": "Показати 1 збіг в «Усі»",
+    "description": "Button shown in the search empty state when 1 matching masked email exists in another state tab"
+  },
+  "searchMatchesInOtherTabs": {
+    "message": "Показати збіги ($1) в «Усі»",
+    "description": "Button shown in the search empty state when multiple matching masked emails exist in other state tabs. $1 is the number of matches."
+  },
   "emptyMasksAll": {
     "message": "Маскованих адрес не знайдено."
   },
@@ -488,6 +496,14 @@
   },
   "backupImportPassphrasePlaceholder": {
     "message": "Введіть кодову фразу для розшифрування"
+  },
+  "showPassphraseAria": {
+    "message": "Показати парольну фразу",
+    "description": "Aria-label for the button that reveals a backup encryption passphrase"
+  },
+  "hidePassphraseAria": {
+    "message": "Сховати парольну фразу",
+    "description": "Aria-label for the button that hides a backup encryption passphrase"
   },
   "backupReadyAccounts": {
     "message": "Готово до імпорту акаунтів: $1."

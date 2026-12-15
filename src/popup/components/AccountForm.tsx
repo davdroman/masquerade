@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { fetchFastmailSession } from "../../lib/fastmail";
 import { t } from "../../lib/i18n";
 import type { FastmailAccount } from "../../lib/types";
@@ -17,6 +17,7 @@ export function AccountForm({ onAdded, onCancel, submitLabel }: AccountFormProps
   const [showToken, setShowToken] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const tokenInputRef = useRef<HTMLInputElement>(null);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -25,6 +26,7 @@ export function AccountForm({ onAdded, onCancel, submitLabel }: AccountFormProps
     const token = apiToken.trim();
     if (!token) {
       setError(t("errorEnterApiToken"));
+      tokenInputRef.current?.focus();
       return;
     }
 
@@ -66,6 +68,7 @@ export function AccountForm({ onAdded, onCancel, submitLabel }: AccountFormProps
         <label htmlFor="fme-api-token">{t("fieldApiToken")}</label>
         <div className="input-row">
           <input
+            ref={tokenInputRef}
             id="fme-api-token"
             className="input"
             type={showToken ? "text" : "password"}
@@ -121,7 +124,7 @@ export function AccountForm({ onAdded, onCancel, submitLabel }: AccountFormProps
             {t("cancel")}
           </button>
         )}
-        <button type="submit" className="btn-primary" disabled={submitting || !apiToken.trim()}>
+        <button type="submit" className="btn-primary" disabled={submitting}>
           {submitting ? t("verifying") : effectiveSubmitLabel}
         </button>
       </div>

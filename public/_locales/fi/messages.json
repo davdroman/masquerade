@@ -158,6 +158,14 @@
   "emptySearchResults": {
     "message": "Yksikään peitesähköposti ei vastaa hakua ”$1”."
   },
+  "searchMatchesInOtherTabsOne": {
+    "message": "Näytä 1 osuma välilehdessä Kaikki",
+    "description": "Button shown in the search empty state when 1 matching masked email exists in another state tab"
+  },
+  "searchMatchesInOtherTabs": {
+    "message": "Näytä $1 osumaa välilehdessä Kaikki",
+    "description": "Button shown in the search empty state when multiple matching masked emails exist in other state tabs. $1 is the number of matches."
+  },
   "emptyMasksAll": {
     "message": "Peitesähköposteja ei löytynyt."
   },
@@ -488,6 +496,14 @@
   },
   "backupImportPassphrasePlaceholder": {
     "message": "Syötä tunnuslause purkamista varten"
+  },
+  "showPassphraseAria": {
+    "message": "Näytä tunnuslause",
+    "description": "Aria-label for the button that reveals a backup encryption passphrase"
+  },
+  "hidePassphraseAria": {
+    "message": "Piilota tunnuslause",
+    "description": "Aria-label for the button that hides a backup encryption passphrase"
   },
   "backupReadyAccounts": {
     "message": "Valmis tuomaan $1 tiliä."

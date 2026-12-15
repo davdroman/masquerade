@@ -158,6 +158,14 @@
   "emptySearchResults": {
     "message": "Nessuna email mascherata corrisponde a \"$1\"."
   },
+  "searchMatchesInOtherTabsOne": {
+    "message": "Mostra 1 risultato in Tutti",
+    "description": "Button shown in the search empty state when 1 matching masked email exists in another state tab"
+  },
+  "searchMatchesInOtherTabs": {
+    "message": "Mostra $1 risultati in Tutti",
+    "description": "Button shown in the search empty state when multiple matching masked emails exist in other state tabs. $1 is the number of matches."
+  },
   "emptyMasksAll": {
     "message": "Nessuna email mascherata trovata."
   },
@@ -488,6 +496,14 @@
   },
   "backupImportPassphrasePlaceholder": {
     "message": "Inserisci la passphrase per decrittografare"
+  },
+  "showPassphraseAria": {
+    "message": "Mostra passphrase",
+    "description": "Aria-label for the button that reveals a backup encryption passphrase"
+  },
+  "hidePassphraseAria": {
+    "message": "Nascondi passphrase",
+    "description": "Aria-label for the button that hides a backup encryption passphrase"
   },
   "backupReadyAccounts": {
     "message": "Pronto per importare $1 account."

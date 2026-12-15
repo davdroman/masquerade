@@ -158,6 +158,14 @@
   "emptySearchResults": {
     "message": "Brak maskowanych e-maili pasujących do „$1”."
   },
+  "searchMatchesInOtherTabsOne": {
+    "message": "Pokaż 1 wynik w Wszystkie",
+    "description": "Button shown in the search empty state when 1 matching masked email exists in another state tab"
+  },
+  "searchMatchesInOtherTabs": {
+    "message": "Pokaż $1 wyników w Wszystkie",
+    "description": "Button shown in the search empty state when multiple matching masked emails exist in other state tabs. $1 is the number of matches."
+  },
   "emptyMasksAll": {
     "message": "Nie znaleziono maskowanych e-maili."
   },
@@ -488,6 +496,14 @@
   },
   "backupImportPassphrasePlaceholder": {
     "message": "Wpisz frazę hasła, aby odszyfrować"
+  },
+  "showPassphraseAria": {
+    "message": "Pokaż hasło",
+    "description": "Aria-label for the button that reveals a backup encryption passphrase"
+  },
+  "hidePassphraseAria": {
+    "message": "Ukryj hasło",
+    "description": "Aria-label for the button that hides a backup encryption passphrase"
   },
   "backupReadyAccounts": {
     "message": "Liczba kont gotowych do importu: $1."

@@ -107,6 +107,7 @@ interface BackupImportPanelProps {
 function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
   const [rawText, setRawText] = useState("");
   const [passphrase, setPassphrase] = useState("");
+  const [showPassphrase, setShowPassphrase] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<{
@@ -115,7 +116,14 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const errorBannerRef = useRef<HTMLDivElement>(null);
   const hasInlinePermRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    if (error) {
+      errorBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [error]);
 
   useEffect(() => {
     let active = true;
@@ -143,6 +151,7 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
     setError(null);
     setSuccess(null);
     setPassphrase("");
+    setShowPassphrase(false);
     try {
       const content = await file.text();
       setRawText(content);
@@ -185,6 +194,7 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
 
       setRawText("");
       setPassphrase("");
+      setShowPassphrase(false);
       setSuccess({
         summary: formatImportSuccess(result.added, result.updated),
         needsInlinePermission: result.needsInlinePermission,
@@ -258,30 +268,42 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
       {inspection?.valid && inspection.encrypted && (
         <div className="field">
           <label htmlFor={`${idPrefix}-passphrase`}>{t("backupImportPassphraseLabel")}</label>
-          <input
-            id={`${idPrefix}-passphrase`}
-            className="input"
-            type="password"
-            autoComplete="current-password"
-            placeholder={t("backupImportPassphrasePlaceholder")}
-            value={passphrase}
-            disabled={busy}
-            onChange={(e) => {
-              setPassphrase(e.target.value);
-              setError(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                void handleImport();
-              }
-            }}
-          />
+          <div className="input-row">
+            <input
+              id={`${idPrefix}-passphrase`}
+              className="input"
+              type={showPassphrase ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder={t("backupImportPassphrasePlaceholder")}
+              value={passphrase}
+              disabled={busy}
+              onChange={(e) => {
+                setPassphrase(e.target.value);
+                setError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleImport();
+                }
+              }}
+            />
+            <button
+              type="button"
+              className="btn-secondary"
+              aria-pressed={showPassphrase}
+              aria-label={showPassphrase ? t("hidePassphraseAria") : t("showPassphraseAria")}
+              onClick={() => setShowPassphrase((v) => !v)}
+              disabled={busy}
+            >
+              {showPassphrase ? t("hide") : t("show")}
+            </button>
+          </div>
         </div>
       )}
 
       {error && (
-        <div className="banner error" role="alert">
+        <div ref={errorBannerRef} className="banner error" role="alert">
           {error}
         </div>
       )}
@@ -341,7 +363,9 @@ export function AccountsView({
 
   const [backupTab, setBackupTab] = useState<"export" | "import">("export");
   const [exportPassphrase, setExportPassphrase] = useState("");
-  const [exportBusy, setExportBusy] = useState(false);
+  const [showExportPassphrase, setShowExportPassphrase] = useState(false);
+  const [exportBusyAction, setExportBusyAction] = useState<"download" | "copy" | null>(null);
+  const exportBusy = exportBusyAction !== null;
   const [exportCopied, setExportCopied] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -560,7 +584,7 @@ export function AccountsView({
 
   async function handleDownloadBackup() {
     setExportError(null);
-    setExportBusy(true);
+    setExportBusyAction("download");
     try {
       const json = await exportBackup(
         { accounts, selectedAccountId, settings },
@@ -578,13 +602,13 @@ export function AccountsView({
     } catch (err) {
       setExportError(formatBackupError(err));
     } finally {
-      setExportBusy(false);
+      setExportBusyAction(null);
     }
   }
 
   async function handleCopyBackup() {
     setExportError(null);
-    setExportBusy(true);
+    setExportBusyAction("copy");
     try {
       const json = await exportBackup(
         { accounts, selectedAccountId, settings },
@@ -601,7 +625,7 @@ export function AccountsView({
     } catch (err) {
       setExportError(formatBackupError(err));
     } finally {
-      setExportBusy(false);
+      setExportBusyAction(null);
     }
   }
 
@@ -811,7 +835,14 @@ export function AccountsView({
           <AccountForm onAdded={onAddAccount} submitLabel={t("connectFastmailButton")} />
         </div>
 
-        <details className="card prefs-disclosure">
+        <details
+          className="card prefs-disclosure"
+          onToggle={(e) => {
+            if (e.currentTarget.open) {
+              e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }}
+        >
           <summary className="prefs-summary">{t("onboardingTransferSummary")}</summary>
           <div className="prefs-disclosure-body onboarding-transfer-body">
             <div className="onboarding-sync-row">
@@ -850,7 +881,14 @@ export function AccountsView({
           </div>
         </details>
 
-        <details className="card prefs-disclosure">
+        <details
+          className="card prefs-disclosure"
+          onToggle={(e) => {
+            if (e.currentTarget.open) {
+              e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }}
+        >
           <summary className="prefs-summary">{t("displayPrivacyPrefsSummary")}</summary>
           <div className="settings-card prefs-disclosure-body">{preferencesContent}</div>
         </details>
@@ -937,7 +975,14 @@ export function AccountsView({
             ))}
         </div>
 
-        <details className="prefs-disclosure backup-disclosure">
+        <details
+          className="prefs-disclosure backup-disclosure"
+          onToggle={(e) => {
+            if (e.currentTarget.open) {
+              e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }
+          }}
+        >
           <summary className="prefs-summary">{t("backupDisclosureSummary")}</summary>
           <div className="backup-disclosure-body">
             <div className="segmented backup-segmented" role="group" aria-label={t("backupModeAria")}>
@@ -968,19 +1013,33 @@ export function AccountsView({
                   <label htmlFor="settings-export-passphrase">
                     {t("backupExportPassphraseLabel")}
                   </label>
-                  <input
-                    id="settings-export-passphrase"
-                    className="input"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder={t("backupExportPassphrasePlaceholder")}
-                    value={exportPassphrase}
-                    disabled={exportBusy}
-                    onChange={(e) => {
-                      setExportPassphrase(e.target.value);
-                      setExportError(null);
-                    }}
-                  />
+                  <div className="input-row">
+                    <input
+                      id="settings-export-passphrase"
+                      className="input"
+                      type={showExportPassphrase ? "text" : "password"}
+                      autoComplete="new-password"
+                      placeholder={t("backupExportPassphrasePlaceholder")}
+                      value={exportPassphrase}
+                      disabled={exportBusy}
+                      onChange={(e) => {
+                        setExportPassphrase(e.target.value);
+                        setExportError(null);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      aria-pressed={showExportPassphrase}
+                      aria-label={
+                        showExportPassphrase ? t("hidePassphraseAria") : t("showPassphraseAria")
+                      }
+                      onClick={() => setShowExportPassphrase((v) => !v)}
+                      disabled={exportBusy}
+                    >
+                      {showExportPassphrase ? t("hide") : t("show")}
+                    </button>
+                  </div>
                   <span className="field-hint">
                     {exportPassphrase.length > 0
                       ? t("backupExportEncryptedHint")
@@ -1001,7 +1060,7 @@ export function AccountsView({
                     disabled={exportBusy}
                     onClick={() => void handleDownloadBackup()}
                   >
-                    {exportBusy && exportPassphrase.length > 0
+                    {exportBusyAction === "download" && exportPassphrase.length > 0
                       ? t("backupExporting")
                       : t("backupDownloadButton")}
                   </button>
@@ -1011,7 +1070,11 @@ export function AccountsView({
                     disabled={exportBusy}
                     onClick={() => void handleCopyBackup()}
                   >
-                    {exportCopied ? t("copied") : t("backupCopyButton")}
+                    {exportBusyAction === "copy" && exportPassphrase.length > 0
+                      ? t("backupExporting")
+                      : exportCopied
+                        ? t("copied")
+                        : t("backupCopyButton")}
                   </button>
                 </div>
               </div>
@@ -1087,17 +1150,17 @@ export function AccountsView({
                   />
                   <button
                     type="button"
-                    className="btn-primary"
-                    onClick={() => void saveRename(account.id)}
-                  >
-                    {t("save")}
-                  </button>
-                  <button
-                    type="button"
                     className="btn-secondary"
                     onClick={() => setEditingId(null)}
                   >
                     {t("cancel")}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => void saveRename(account.id)}
+                  >
+                    {t("save")}
                   </button>
                 </div>
               ) : (

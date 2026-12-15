@@ -67,6 +67,7 @@ const PAGE_SIZE = 50;
 const LINGER_DURATION_MS = 2000;
 const EXIT_ANIMATION_MS = 220;
 const ENTER_ANIMATION_MS = 260;
+const RECENTLY_CREATED_DISMISS_MS = 7000;
 
 function prefersReducedMotion(): boolean {
   return (
@@ -166,6 +167,11 @@ export function App({ surface }: AppProps) {
   const contentRef = useRef<HTMLElement>(null);
   const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
+  const recentlyCreatedTimerRef = useRef<number | null>(null);
+  const recentlyCreatedRemainingRef = useRef(RECENTLY_CREATED_DISMISS_MS);
+  const recentlyCreatedStartedAtRef = useRef<number | null>(null);
+  const recentlyCreatedHoveredRef = useRef(false);
+  const recentlyCreatedFocusedRef = useRef(false);
   const clearSiteTimerRef = useRef<number | null>(null);
   const currentWindowIdRef = useRef<number | undefined>(undefined);
   const lingerTimersRef = useRef<Map<string, number>>(new Map());
@@ -290,11 +296,68 @@ export function App({ surface }: AppProps) {
     });
   }, []);
 
+  const clearRecentlyCreatedTimer = useCallback(() => {
+    if (recentlyCreatedTimerRef.current !== null) {
+      window.clearTimeout(recentlyCreatedTimerRef.current);
+      recentlyCreatedTimerRef.current = null;
+    }
+    recentlyCreatedStartedAtRef.current = null;
+  }, []);
+
+  const pauseRecentlyCreatedDismiss = useCallback(() => {
+    if (recentlyCreatedTimerRef.current !== null) {
+      window.clearTimeout(recentlyCreatedTimerRef.current);
+      recentlyCreatedTimerRef.current = null;
+      if (recentlyCreatedStartedAtRef.current !== null) {
+        const elapsed = Date.now() - recentlyCreatedStartedAtRef.current;
+        recentlyCreatedRemainingRef.current = Math.max(
+          0,
+          recentlyCreatedRemainingRef.current - elapsed,
+        );
+        recentlyCreatedStartedAtRef.current = null;
+      }
+    }
+  }, []);
+
+  const scheduleRecentlyCreatedDismiss = useCallback(() => {
+    if (recentlyCreatedHoveredRef.current || recentlyCreatedFocusedRef.current) {
+      return;
+    }
+    clearRecentlyCreatedTimer();
+    const remaining = recentlyCreatedRemainingRef.current;
+    if (remaining <= 0) {
+      setRecentlyCreated(null);
+      return;
+    }
+    recentlyCreatedStartedAtRef.current = Date.now();
+    recentlyCreatedTimerRef.current = window.setTimeout(() => {
+      recentlyCreatedTimerRef.current = null;
+      recentlyCreatedStartedAtRef.current = null;
+      setRecentlyCreated(null);
+    }, remaining);
+  }, [clearRecentlyCreatedTimer]);
+
+  useEffect(() => {
+    if (!recentlyCreated) {
+      recentlyCreatedHoveredRef.current = false;
+      recentlyCreatedFocusedRef.current = false;
+      recentlyCreatedRemainingRef.current = RECENTLY_CREATED_DISMISS_MS;
+      clearRecentlyCreatedTimer();
+      return;
+    }
+    recentlyCreatedRemainingRef.current = RECENTLY_CREATED_DISMISS_MS;
+    scheduleRecentlyCreatedDismiss();
+    return clearRecentlyCreatedTimer;
+  }, [recentlyCreated, scheduleRecentlyCreatedDismiss, clearRecentlyCreatedTimer]);
+
   useEffect(() => {
     return () => {
       fetchRequestIdRef.current += 1;
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
+      }
+      if (recentlyCreatedTimerRef.current !== null) {
+        window.clearTimeout(recentlyCreatedTimerRef.current);
       }
       if (clearSiteTimerRef.current !== null) {
         window.clearTimeout(clearSiteTimerRef.current);
@@ -701,6 +764,7 @@ export function App({ surface }: AppProps) {
   }, [initialized, accountsFetchKey, fetchAllMasks]);
 
   async function handleSelectAccount(nextId: string) {
+    setRecentlyCreated(null);
     setSelectedAccountId(nextId);
     await saveSelectedAccountId(nextId);
   }
@@ -823,6 +887,7 @@ export function App({ surface }: AppProps) {
   }
 
   async function handleAddAccount(account: Omit<FastmailAccount, "id" | "addedAt">) {
+    const wasEmpty = accountsRef.current.length === 0;
     const next = await addAccount(account);
     if (
       next.selectedAccountId &&
@@ -834,7 +899,9 @@ export function App({ surface }: AppProps) {
     accountsRef.current = next.accounts;
     setAccounts(next.accounts);
     setSelectedAccountId(next.selectedAccountId);
-    setView("masks");
+    if (wasEmpty) {
+      setView("masks");
+    }
   }
 
   async function handleRenameAccount(accountId: string, label: string) {
@@ -1058,6 +1125,28 @@ export function App({ surface }: AppProps) {
       return true;
     });
   }, [visibleMasks, stateFilter, searchQuery, lingeringStates]);
+
+  const crossTabSearchMatchCount = useMemo(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed || stateFilter === "all" || filteredMasks.length > 0) {
+      return 0;
+    }
+    const tokens = trimmed.toLowerCase().split(/\s+/).filter(Boolean);
+    let count = 0;
+    for (const entry of visibleMasks) {
+      let matches = true;
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (!entry.searchHaystack.includes(tokens[i]!)) {
+          matches = false;
+          break;
+        }
+      }
+      if (matches) {
+        count += 1;
+      }
+    }
+    return count;
+  }, [visibleMasks, stateFilter, searchQuery, filteredMasks.length]);
 
   const currentSiteMasks = useMemo(() => {
     if (!currentSite || searchQuery.trim() || showCreateForm) return [];
@@ -1290,7 +1379,29 @@ export function App({ surface }: AppProps) {
         ) : (
           <>
             {recentlyCreated && (
-              <div className="banner success" role="status">
+              <div
+                className="banner success"
+                role="status"
+                onMouseEnter={() => {
+                  recentlyCreatedHoveredRef.current = true;
+                  pauseRecentlyCreatedDismiss();
+                }}
+                onMouseLeave={() => {
+                  recentlyCreatedHoveredRef.current = false;
+                  scheduleRecentlyCreatedDismiss();
+                }}
+                onFocus={() => {
+                  recentlyCreatedFocusedRef.current = true;
+                  pauseRecentlyCreatedDismiss();
+                }}
+                onBlur={(e) => {
+                  if (e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                    return;
+                  }
+                  recentlyCreatedFocusedRef.current = false;
+                  scheduleRecentlyCreatedDismiss();
+                }}
+              >
                 <div className="banner-body">
                   <span>{t("createdAndCopiedBanner", [recentlyCreated.accountLabel])}</span>
                   <span className="banner-mono">{recentlyCreated.email}</span>
@@ -1367,12 +1478,18 @@ export function App({ surface }: AppProps) {
                     aria-label={t("searchMaskedEmailsAria")}
                     placeholder={t("searchPlaceholder")}
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setRecentlyCreated(null);
+                    }}
                   />
                   <button
                     type="button"
                     className={showUnmatchedCurrentSitePrompt ? "btn-secondary" : "btn-primary"}
-                    onClick={() => setShowCreateForm(true)}
+                    onClick={() => {
+                      setRecentlyCreated(null);
+                      setShowCreateForm(true);
+                    }}
                   >
                     {t("newMaskButton")}
                   </button>
@@ -1392,7 +1509,10 @@ export function App({ surface }: AppProps) {
                       type="button"
                       aria-pressed={stateFilter === value}
                       className={`pill${stateFilter === value ? " active" : ""}`}
-                      onClick={() => setStateFilter(value)}
+                      onClick={() => {
+                        setStateFilter(value);
+                        setRecentlyCreated(null);
+                      }}
                     >
                       {label}
                     </button>
@@ -1451,7 +1571,10 @@ export function App({ surface }: AppProps) {
                       type="button"
                       className="btn-primary site-create-btn"
                       title={t("createForSite", [currentSite.domain])}
-                      onClick={() => setShowCreateForm(true)}
+                      onClick={() => {
+                        setRecentlyCreated(null);
+                        setShowCreateForm(true);
+                      }}
                     >
                       <span className="site-create-btn-label">
                         {t("createForSite", [currentSite.domain])}
@@ -1517,15 +1640,33 @@ export function App({ surface }: AppProps) {
               </>
             ) : currentSiteMasks.length === 0 ? (
               <div className="empty-state">
-                {searchQuery.trim()
-                  ? t("emptySearchResults", [searchQuery.trim()])
-                  : stateFilter === "active"
-                    ? t("emptyMasksActive")
-                    : stateFilter === "disabled"
-                      ? t("emptyMasksDisabled")
-                      : stateFilter === "deleted"
-                        ? t("emptyMasksDeleted")
-                        : t("emptyMasksAll")}
+                {searchQuery.trim() ? (
+                  <>
+                    <div>{t("emptySearchResults", [searchQuery.trim()])}</div>
+                    {crossTabSearchMatchCount > 0 && (
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => {
+                          setRecentlyCreated(null);
+                          setStateFilter("all");
+                        }}
+                      >
+                        {crossTabSearchMatchCount === 1
+                          ? t("searchMatchesInOtherTabsOne")
+                          : t("searchMatchesInOtherTabs", [String(crossTabSearchMatchCount)])}
+                      </button>
+                    )}
+                  </>
+                ) : stateFilter === "active" ? (
+                  t("emptyMasksActive")
+                ) : stateFilter === "disabled" ? (
+                  t("emptyMasksDisabled")
+                ) : stateFilter === "deleted" ? (
+                  t("emptyMasksDeleted")
+                ) : (
+                  t("emptyMasksAll")
+                )}
               </div>
             ) : null}
           </>

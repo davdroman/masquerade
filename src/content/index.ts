@@ -1401,6 +1401,7 @@ function installInlineHelper(): void {
         const desc = document.createElement("span");
         desc.className = "fme-existing-desc";
         desc.textContent = mask.description.trim() || mask.email;
+        desc.title = desc.textContent ?? "";
         top.appendChild(desc);
 
         if (context.accounts.length > 1) {

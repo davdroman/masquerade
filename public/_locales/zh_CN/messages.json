@@ -158,6 +158,14 @@
   "emptySearchResults": {
     "message": "未找到与“$1”匹配的掩码邮箱。"
   },
+  "searchMatchesInOtherTabsOne": {
+    "message": "在“全部”中显示 1 条匹配项",
+    "description": "Button shown in the search empty state when 1 matching masked email exists in another state tab"
+  },
+  "searchMatchesInOtherTabs": {
+    "message": "在“全部”中显示 $1 条匹配项",
+    "description": "Button shown in the search empty state when multiple matching masked emails exist in other state tabs. $1 is the number of matches."
+  },
   "emptyMasksAll": {
     "message": "未找到掩码邮箱。"
   },
@@ -488,6 +496,14 @@
   },
   "backupImportPassphrasePlaceholder": {
     "message": "输入口令以解密"
+  },
+  "showPassphraseAria": {
+    "message": "显示密码短语",
+    "description": "Aria-label for the button that reveals a backup encryption passphrase"
+  },
+  "hidePassphraseAria": {
+    "message": "隐藏密码短语",
+    "description": "Aria-label for the button that hides a backup encryption passphrase"
   },
   "backupReadyAccounts": {
     "message": "准备导入 $1 个账户。"
