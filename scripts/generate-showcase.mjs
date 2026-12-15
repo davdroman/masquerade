@@ -365,19 +365,19 @@ function buildScreenshot1Html(images) {
   return buildCwsSplitHtml({
     images,
     eyebrow: "Masquerade for Fastmail",
-    headline: "Manage every Fastmail Masked Email in one place",
+    headline: "Every Fastmail Masked Email, one click away",
     bullets: [
       {
-        title: "Multi-account switching",
-        detail: "Connect Personal, Work, or custom accounts and search them all together.",
+        title: "Works with multiple accounts",
+        detail: "Keep Personal, Work, or family Fastmail accounts together and search them all at once.",
       },
       {
-        title: "Instant current-site matching",
-        detail: "Surfaces matching masked emails automatically as you switch tabs.",
+        title: "Finds the right address for this site",
+        detail: "Automatically highlights the masked email for whichever website you're visiting.",
       },
       {
-        title: "0 ms local caching",
-        detail: "Opens instantaneously from device cache while syncing fresh changes.",
+        title: "Create and copy in seconds",
+        detail: "Generate a fresh address with an optional custom prefix and copy it straight to your clipboard.",
       },
     ],
     stageStyles: `
@@ -414,20 +414,20 @@ function buildScreenshot1Html(images) {
 function buildScreenshot2Html(images) {
   return buildCwsSplitHtml({
     images,
-    eyebrow: "Inline Email Field Helper",
-    headline: "Create or fill right on any email field",
+    eyebrow: "Sign-Up Helper",
+    headline: "Fill or create right on any email field",
     bullets: [
       {
-        title: "Opt-in site access",
-        detail: "Zero content scripts registered until you enable the helper in Settings.",
+        title: "One-click sign-in",
+        detail: "Already have a masked email for this site? Pick it directly from the email field.",
       },
       {
-        title: "1-click existing address fill",
-        detail: "Fill an existing masked email for the site without leaving the form.",
+        title: "Create without leaving the form",
+        detail: "Generate a brand-new address and fill it in automatically while signing up.",
       },
       {
-        title: "Auto-prefilled descriptions",
-        detail: "Detects the site domain and label automatically when creating new masks.",
+        title: "Always your choice",
+        detail: "Turn the in-page helper on or off anytime in Settings.",
       },
     ],
     stageStyles: `
@@ -490,20 +490,20 @@ function buildScreenshot2Html(images) {
 function buildScreenshot3Html(images) {
   return buildCwsSplitHtml({
     images,
-    eyebrow: "Native Fastmail Look",
-    headline: "Designed to feel native to Fastmail",
+    eyebrow: "Built for Fastmail",
+    headline: "Feels right at home in your browser",
     bullets: [
       {
-        title: "Auto, Light & Dark themes",
-        detail: "Matches your system appearance automatically or pins Light or Dark.",
+        title: "Light & Dark themes",
+        detail: "Matches Fastmail's look and adapts automatically to your system theme.",
       },
       {
-        title: "Side panel or floating popup",
-        detail: "Keep Masquerade docked while browsing or switch to a classic popup anytime.",
+        title: "Side panel or popup",
+        detail: "Keep it docked on the side while you browse, or switch to a compact popup.",
       },
       {
-        title: "On-device favicons",
-        detail: "Renders crisp site icons from Chrome's local cache with zero tracking.",
+        title: "Easy to scan",
+        detail: "Recognize every service at a glance with website icons and clear labels.",
       },
     ],
     stageStyles: `
@@ -537,20 +537,20 @@ function buildScreenshot3Html(images) {
 function buildScreenshot4Html(images) {
   return buildCwsSplitHtml({
     images,
-    eyebrow: "Privacy First · Open Source",
-    headline: "Private by default. Built to audit.",
+    eyebrow: "Private & Open Source",
+    headline: "Private by default. Open for anyone to verify.",
     bullets: [
       {
-        title: "Device-only token storage",
-        detail: "API tokens stay in chrome.storage.local and never sync to the cloud.",
+        title: "No inbox access",
+        detail: "Only asks for Masked Email permission, so it can never read or send your mail.",
       },
       {
-        title: "Custom keyboard shortcut",
-        detail: "Assign a browser shortcut to open and close Masquerade from any tab.",
+        title: "Stays on your device",
+        detail: "Your account token never leaves your computer and is only sent to Fastmail.",
       },
       {
-        title: "GPLv3 open source",
-        detail: "Minimal runtime dependencies; inspect every line of code on GitHub.",
+        title: "Keyboard shortcut & open source",
+        detail: "Toggle Masquerade from any tab, with every line of code public on GitHub.",
       },
     ],
     stageStyles: `
@@ -600,30 +600,16 @@ function buildSmallPromoTileHtml(images) {
     align-items: center;
     justify-content: center;
     text-align: center;
-    background:
-      radial-gradient(320px 210px at 50% 24%, rgba(0, 103, 185, 0.34), transparent 70%),
-      radial-gradient(240px 160px at 80% 90%, rgba(105, 179, 231, 0.16), transparent 65%),
-      linear-gradient(160deg, #121416 0%, #161d26 58%, #1a2431 100%);
-  }
-
-  .tile-ring {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(105, 179, 231, 0.08);
-    border: 1px solid rgba(105, 179, 231, 0.24);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-    margin-bottom: 16px;
+    background: linear-gradient(180deg, #16191d 0%, #121416 100%);
   }
 
   .tile-icon {
-    width: 72px;
-    height: 72px;
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
     display: block;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+    margin-bottom: 16px;
   }
 
   .tile-title {
@@ -638,16 +624,14 @@ function buildSmallPromoTileHtml(images) {
     margin-top: 8px;
     font-size: 15px;
     font-weight: 500;
-    color: #a7bacd;
+    color: #9ba5b0;
     letter-spacing: -0.005em;
   }
 </style>
 </head>
 <body>
   <div class="tile">
-    <div class="tile-ring">
-      <img class="tile-icon" src="${images.icon128}" alt="Masquerade" />
-    </div>
+    <img class="tile-icon" src="${images.icon128}" alt="Masquerade" />
     <div class="tile-title">Masquerade</div>
     <div class="tile-tagline">Masked Emails for Fastmail</div>
   </div>
