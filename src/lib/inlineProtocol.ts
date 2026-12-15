@@ -97,6 +97,6 @@ export function buildInlineExistingMasks(
     }
   }
 
-  matched.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  matched.sort((a, b) => (b.createdAt > a.createdAt ? 1 : b.createdAt < a.createdAt ? -1 : 0));
   return matched.map((entry) => entry.item);
 }

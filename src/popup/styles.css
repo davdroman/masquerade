@@ -52,7 +52,7 @@
 
   --warn: #6a311c;
   --warn-bar: #ffc107;
-  --warn-bg: #fffcf2;
+  --warn-bg: #fef3c7;
   --warn-border: #ffe69b;
 
   --neutral-bar: #5b646c;
@@ -435,6 +435,10 @@ button:disabled {
   color: var(--danger);
 }
 
+.btn-ghost:disabled {
+  opacity: 0.32;
+}
+
 /* Cards & Banners */
 .card {
   background: var(--surface);
@@ -577,6 +581,12 @@ button:disabled {
 .search-input:focus {
   outline: none;
   border-color: var(--accent);
+}
+
+.input[aria-invalid="true"],
+.input[aria-invalid="true"]:hover:not(:disabled),
+.input[aria-invalid="true"]:focus {
+  border-color: var(--danger);
 }
 
 .btn-primary:focus-visible,
@@ -739,6 +749,14 @@ button:disabled {
   gap: 7px;
   box-shadow: var(--shadow-sm);
   transition: border-color 120ms ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 112px;
+}
+
+.load-more-row {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0 8px;
 }
 
 .mask-card.highlighted {
@@ -1091,18 +1109,6 @@ button:disabled {
   font-size: 12.5px;
 }
 
-.privacy-note {
-  font-size: 11.5px;
-  color: var(--text-muted);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--border-highlight-soft);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 8px 10px;
-  line-height: 1.45;
-}
-
-.privacy-note code,
 .setting-desc code,
 .field-hint code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1363,25 +1369,14 @@ button:disabled {
 .shortcut-controls {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
-.shortcut-keys-btn {
+.shortcut-keys {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
-}
-
-.shortcut-keys-btn:hover .shortcut-key {
-  border-color: var(--border-highlight-soft);
-  background: var(--surface-hover);
 }
 
 .shortcut-key {
@@ -1400,7 +1395,6 @@ button:disabled {
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
-  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .shortcut-edit-btn {
@@ -1623,16 +1617,6 @@ button:disabled {
   margin: 0;
 }
 
-.privacy-disclosure-body a {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.privacy-disclosure-body a:hover {
-  text-decoration: underline;
-}
-
 /* Motion & Skeleton Loading */
 @keyframes fme-spin {
   to {
@@ -1700,17 +1684,39 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .account-select,
+  .icon-btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-danger,
+  .btn-ghost,
+  .input,
+  .search-input,
+  .pill,
+  .mask-card,
+  .mask-address-row,
+  .mask-copy-indicator,
+  .copy-chip,
+  .account-row,
+  .segmented-btn,
+  .toggle-checkbox,
+  .toggle-checkbox::after,
+  .prefs-summary,
+  .prefs-summary::after,
+  .privacy-summary,
+  .privacy-summary::after {
+    transition: none;
   }
 
   .is-spinning,
   .skeleton-block {
-    animation: none !important;
+    animation: none;
+  }
+
+  .icon-btn[aria-busy="true"] {
+    opacity: 1;
+    border-color: var(--border-highlight);
+    background: var(--surface-selected);
+    color: var(--accent);
   }
 }

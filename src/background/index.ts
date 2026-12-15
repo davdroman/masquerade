@@ -11,6 +11,7 @@ import {
 } from "../lib/inlineProtocol";
 import { suggestDescriptionForDomain } from "../lib/serviceDomains";
 import {
+  MASKED_EMAILS_CACHE_KEY,
   loadMaskedEmailsCache,
   loadStorage,
   onAccountsChanged,
@@ -20,15 +21,71 @@ import {
   updateSettings,
   upsertCachedMaskedEmail,
 } from "../lib/storage";
-import type { DisplayMode, FastmailAccount } from "../lib/types";
+import type { DisplayMode, FastmailAccount, MaskedEmail } from "../lib/types";
 import {
   MENU_CONFIGURE_ID,
   buildContextMenuEntries,
   parseCreateAccountId,
 } from "./contextMenu";
 
+const ACCOUNT_FETCH_BACKOFF_MS = 60_000;
+
 let menuSyncChain: Promise<void> = Promise.resolve();
 let inlineSyncChain: Promise<void> = Promise.resolve();
+let cachedMasksByAccount: Record<string, MaskedEmail[]> | null = null;
+const inflightAccountFetches = new Map<string, Promise<MaskedEmail[] | null>>();
+const accountFetchFailedAt = new Map<string, number>();
+
+let lastMenuSignature: string | null = null;
+let lastDisplayMode: DisplayMode | null = null;
+let lastInlineEnabled: boolean | null = null;
+
+function getContextMenuSignature(accounts: FastmailAccount[]): string {
+  return JSON.stringify(buildContextMenuEntries(accounts));
+}
+
+function getAccountsCredentialSignature(accounts: FastmailAccount[]): string {
+  return accounts
+    .map((a) => `${a.id}:${a.apiToken}:${a.apiUrl}:${a.jmapAccountId}`)
+    .sort()
+    .join("|");
+}
+
+async function getMaskedEmailsCache(): Promise<Record<string, MaskedEmail[]>> {
+  if (cachedMasksByAccount !== null) {
+    return cachedMasksByAccount;
+  }
+  const loaded = await loadMaskedEmailsCache();
+  cachedMasksByAccount = loaded;
+  return loaded;
+}
+
+function fetchAccountMasksDeduplicated(
+  account: FastmailAccount,
+): Promise<MaskedEmail[] | null> {
+  const existing = inflightAccountFetches.get(account.id);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = listMaskedEmails(account)
+    .then((masks) => {
+      accountFetchFailedAt.delete(account.id);
+      return masks;
+    })
+    .catch(() => {
+      accountFetchFailedAt.set(account.id, Date.now());
+      return null;
+    })
+    .finally(() => {
+      if (inflightAccountFetches.get(account.id) === promise) {
+        inflightAccountFetches.delete(account.id);
+      }
+    });
+
+  inflightAccountFetches.set(account.id, promise);
+  return promise;
+}
 
 function removeAllMenus(): Promise<void> {
   return new Promise((resolve) => {
@@ -48,7 +105,8 @@ function createMenu(entry: chrome.contextMenus.CreateProperties): Promise<void> 
   });
 }
 
-function syncContextMenus(accounts: FastmailAccount[]): Promise<void> {
+function syncContextMenus(accounts: FastmailAccount[], signature?: string): Promise<void> {
+  const nextSignature = signature ?? getContextMenuSignature(accounts);
   menuSyncChain = menuSyncChain
     .then(async () => {
       await removeAllMenus();
@@ -56,6 +114,7 @@ function syncContextMenus(accounts: FastmailAccount[]): Promise<void> {
       for (const entry of entries) {
         await createMenu(entry);
       }
+      lastMenuSignature = nextSignature;
     })
     .catch((error) => {
       console.error("[masquerade] Failed to sync context menus:", error);
@@ -74,6 +133,7 @@ async function applyDisplayMode(displayMode: DisplayMode): Promise<void> {
       }
       await chrome.action.setPopup({ popup: "popup.html" });
     }
+    lastDisplayMode = displayMode;
   } catch (error) {
     console.error("[masquerade] Failed to apply display mode:", error);
   }
@@ -85,9 +145,11 @@ function reconcileInlineHelper(enabled: boolean): Promise<void> {
       if (enabled && !(await hasInlineHostPermission())) {
         await updateSettings({ inlineEmailHelper: false });
         await syncInlineContentScript(false);
+        lastInlineEnabled = false;
         return;
       }
       await syncInlineContentScript(enabled);
+      lastInlineEnabled = enabled;
     })
     .catch((error) => {
       console.error("[masquerade] Failed to reconcile inline helper:", error);
@@ -138,25 +200,35 @@ async function handleGetInlineContext(
     const detectedDomains: Record<string, string> = {};
 
     if (settings.inlineEmailHelper && settings.inlineShowExisting && site?.domain && accounts.length > 0) {
-      const cache = await loadMaskedEmailsCache();
-      const uncachedAccounts = accounts.filter(
-        (acc) => !Object.prototype.hasOwnProperty.call(cache, acc.id),
-      );
+      const cache = await getMaskedEmailsCache();
+      const now = Date.now();
+      const uncachedAccounts = accounts.filter((acc) => {
+        if (Object.prototype.hasOwnProperty.call(cache, acc.id)) {
+          return false;
+        }
+        const failedAt = accountFetchFailedAt.get(acc.id);
+        if (failedAt !== undefined && now - failedAt < ACCOUNT_FETCH_BACKOFF_MS) {
+          return false;
+        }
+        return true;
+      });
 
+      let effectiveCache = cache;
       if (uncachedAccounts.length > 0) {
-        const results = await Promise.allSettled(
-          uncachedAccounts.map((acc) => listMaskedEmails(acc)),
+        const results = await Promise.all(
+          uncachedAccounts.map((acc) => fetchAccountMasksDeduplicated(acc)),
         );
         let cacheUpdated = false;
+        const nextCache: Record<string, MaskedEmail[]> = { ...cache };
 
-        results.forEach((result, idx) => {
+        results.forEach((masks, idx) => {
           const acc = uncachedAccounts[idx]!;
-          if (result.status === "fulfilled") {
-            cache[acc.id] = result.value;
+          if (masks !== null) {
+            nextCache[acc.id] = masks;
             cacheUpdated = true;
             const sample =
-              result.value.find((m) => m.state !== "deleted" && m.email.includes("@")) ??
-              result.value.find((m) => m.email.includes("@"));
+              masks.find((m) => m.state !== "deleted" && m.email.includes("@")) ??
+              masks.find((m) => m.email.includes("@"));
             const domain = sample?.email.split("@")[1];
             if (domain && domain !== acc.defaultMaskDomain) {
               detectedDomains[acc.id] = domain;
@@ -165,14 +237,16 @@ async function handleGetInlineContext(
         });
 
         if (cacheUpdated) {
-          await saveMaskedEmailsCache(cache).catch(() => {});
+          effectiveCache = nextCache;
+          cachedMasksByAccount = nextCache;
+          await saveMaskedEmailsCache(nextCache).catch(() => {});
         }
         if (Object.keys(detectedDomains).length > 0) {
           void updateAccountMaskDomains(detectedDomains).catch(() => {});
         }
       }
 
-      existingMasks = buildInlineExistingMasks(accounts, cache, site.domain);
+      existingMasks = buildInlineExistingMasks(accounts, effectiveCache, site.domain);
     }
 
     return {
@@ -517,13 +591,38 @@ chrome.runtime.onStartup.addListener(() => {
   void syncFromStorage();
 });
 
-onAccountsChanged((accounts) => {
-  void syncContextMenus(accounts);
+chrome.storage.onChanged.addListener((changes, areaName) => {
+  if (areaName === "local" && changes[MASKED_EMAILS_CACHE_KEY]) {
+    cachedMasksByAccount = null;
+  }
 });
 
-onSettingsChanged((settings) => {
-  void applyDisplayMode(settings.displayMode);
-  void reconcileInlineHelper(settings.inlineEmailHelper);
+onAccountsChanged((accounts, prevAccounts) => {
+  const nextCredSig = getAccountsCredentialSignature(accounts);
+  const prevCredSig = prevAccounts ? getAccountsCredentialSignature(prevAccounts) : undefined;
+  if (prevCredSig === undefined || nextCredSig !== prevCredSig) {
+    accountFetchFailedAt.clear();
+  }
+
+  const nextMenuSig = getContextMenuSignature(accounts);
+  const prevMenuSig = prevAccounts ? getContextMenuSignature(prevAccounts) : lastMenuSignature;
+  if (prevMenuSig !== null && nextMenuSig === prevMenuSig) {
+    lastMenuSignature = nextMenuSig;
+    return;
+  }
+  void syncContextMenus(accounts, nextMenuSig);
+});
+
+onSettingsChanged((settings, prevSettings) => {
+  const prevDisplayMode = prevSettings?.displayMode ?? lastDisplayMode;
+  if (prevDisplayMode === null || settings.displayMode !== prevDisplayMode) {
+    void applyDisplayMode(settings.displayMode);
+  }
+
+  const prevInlineEnabled = prevSettings?.inlineEmailHelper ?? lastInlineEnabled;
+  if (prevInlineEnabled === null || settings.inlineEmailHelper !== prevInlineEnabled) {
+    void reconcileInlineHelper(settings.inlineEmailHelper);
+  }
 });
 
 chrome.permissions?.onRemoved?.addListener(() => {

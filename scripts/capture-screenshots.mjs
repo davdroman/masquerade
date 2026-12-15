@@ -9,6 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const distDir = path.join(repoRoot, "dist");
 const outDir = path.join(repoRoot, ".screenshots");
+const verifyOnly = process.argv.includes("--verify-only");
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -139,6 +140,23 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
     },
   ],
 };
+
+const GITHUB_EXISTING_MASKS = [
+  {
+    id: "mask-github",
+    email: "github.cobalt48@relay.example.com",
+    description: "GitHub",
+    forDomain: "https://github.com",
+    accountId: "acc-personal",
+    accountLabel: "Personal",
+  },
+];
+
+function assert(condition, message) {
+  if (!condition) {
+    throw new Error(`UI assertion failed: ${message}`);
+  }
+}
 
 function startStaticServer(rootDir) {
   return new Promise((resolve, reject) => {
@@ -321,6 +339,7 @@ function installChromeMock(config) {
         return [];
       },
       async registerContentScripts() {},
+      async updateContentScripts() {},
       async unregisterContentScripts() {},
       async executeScript() {
         return [];
@@ -486,6 +505,40 @@ const SCENARIOS = [
     async interact(page) {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByText("Settings & Accounts").waitFor({ state: "visible" });
+      await page.locator(".shortcut-key").first().waitFor({ state: "visible" });
+      const keycaps = await page.locator(".shortcut-key").allTextContents();
+      assert(
+        JSON.stringify(keycaps) === JSON.stringify(["⇧", "⌘", "M"]),
+        `Expected dark settings shortcut keycaps ["⇧","⌘","M"], got ${JSON.stringify(keycaps)}`,
+      );
+    },
+  },
+  {
+    name: "sidepanel-light-settings.png",
+    viewport: { width: 390, height: 860 },
+    colorScheme: "light",
+    path: "/popup.html?surface=sidepanel",
+    activeTabUrl: "https://github.com/settings",
+    accounts: MOCK_ACCOUNTS,
+    selectedAccountId: "__all__",
+    settings: {
+      displayMode: "sidepanel",
+      remoteFaviconFallback: false,
+      theme: "light",
+      inlineEmailHelper: true,
+      inlineShowExisting: true,
+    },
+    readySelector: ".mask-card",
+    async interact(page) {
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByText("Settings & Accounts").waitFor({ state: "visible" });
+      await page.getByText("Site Icons via DuckDuckGo").waitFor({ state: "visible" });
+      await page.locator(".shortcut-key").first().waitFor({ state: "visible" });
+      const keycaps = await page.locator(".shortcut-key").allTextContents();
+      assert(
+        JSON.stringify(keycaps) === JSON.stringify(["⇧", "⌘", "M"]),
+        `Expected light settings shortcut keycaps ["⇧","⌘","M"], got ${JSON.stringify(keycaps)}`,
+      );
     },
   },
   {
@@ -505,6 +558,31 @@ const SCENARIOS = [
     },
     readySelector: 'button:has-text("Connect Fastmail")',
   },
+  {
+    name: "sidepanel-dark-privacy-open.png",
+    viewport: { width: 390, height: 820 },
+    colorScheme: "dark",
+    path: "/popup.html?surface=sidepanel",
+    activeTabUrl: "https://github.com/settings",
+    accounts: [],
+    selectedAccountId: null,
+    settings: {
+      displayMode: "sidepanel",
+      remoteFaviconFallback: false,
+      theme: "dark",
+      inlineEmailHelper: false,
+      inlineShowExisting: true,
+    },
+    readySelector: 'button:has-text("Connect Fastmail")',
+    async interact(page) {
+      await page.locator(".privacy-summary").click();
+      const githubLink = page.locator(
+        '.privacy-disclosure-body a[href="https://github.com/davdroman/masquerade"]',
+      );
+      await githubLink.waitFor({ state: "visible" });
+      await githubLink.scrollIntoViewIfNeeded();
+    },
+  },
 ];
 
 const INLINE_SCENARIOS = [
@@ -512,23 +590,75 @@ const INLINE_SCENARIOS = [
     name: "inline-dark-pill.png",
     colorScheme: "dark",
     theme: "dark",
+    pageUrl: "https://github.com/signup",
+    siteDomain: "github.com",
+    siteOrigin: "https://github.com",
+    suggestedDescription: "GitHub",
+    pageTitle: "Create your account — GitHub",
+    heading: "Sign up for GitHub",
+    subtitle: "Start building with a free personal account.",
+    existingMasks: GITHUB_EXISTING_MASKS,
+    expandPopover: false,
+  },
+  {
+    name: "inline-dark-pill-unmatched.png",
+    colorScheme: "dark",
+    theme: "dark",
+    pageUrl: "https://app.revenuecat.com/login",
+    siteDomain: "app.revenuecat.com",
+    siteOrigin: "https://app.revenuecat.com",
+    suggestedDescription: "RevenueCat",
+    pageTitle: "Sign in — RevenueCat",
+    heading: "Sign in to RevenueCat",
+    subtitle: "Enter your work or personal email to continue.",
+    existingMasks: [],
     expandPopover: false,
   },
   {
     name: "inline-dark-popover.png",
     colorScheme: "dark",
     theme: "dark",
+    pageUrl: "https://github.com/signup",
+    siteDomain: "github.com",
+    siteOrigin: "https://github.com",
+    suggestedDescription: "GitHub",
+    pageTitle: "Create your account — GitHub",
+    heading: "Sign up for GitHub",
+    subtitle: "Start building with a free personal account.",
+    existingMasks: GITHUB_EXISTING_MASKS,
+    expandPopover: true,
+  },
+  {
+    name: "inline-dark-popover-long-domain.png",
+    colorScheme: "dark",
+    theme: "dark",
+    pageUrl: "https://app.revenuecat.com/login",
+    siteDomain: "app.revenuecat.com",
+    siteOrigin: "https://app.revenuecat.com",
+    suggestedDescription: "RevenueCat",
+    pageTitle: "Sign in — RevenueCat",
+    heading: "Sign in to RevenueCat",
+    subtitle: "Enter your work or personal email to continue.",
+    existingMasks: [],
     expandPopover: true,
   },
   {
     name: "inline-light-popover.png",
     colorScheme: "light",
     theme: "light",
+    pageUrl: "https://github.com/signup",
+    siteDomain: "github.com",
+    siteOrigin: "https://github.com",
+    suggestedDescription: "GitHub",
+    pageTitle: "Create your account — GitHub",
+    heading: "Sign up for GitHub",
+    subtitle: "Start building with a free personal account.",
+    existingMasks: GITHUB_EXISTING_MASKS,
     expandPopover: true,
   },
 ];
 
-function buildSignupPageHtml(isDark) {
+function buildSignupPageHtml({ isDark, pageTitle, heading, subtitle }) {
   const bg = isDark ? "#0d1117" : "#f6f8fa";
   const cardBg = isDark ? "#161b22" : "#ffffff";
   const border = isDark ? "#30363d" : "#d0d7de";
@@ -539,7 +669,7 @@ function buildSignupPageHtml(isDark) {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Create your account — GitHub</title>
+    <title>${pageTitle}</title>
     <style>
       * { box-sizing: border-box; }
       body {
@@ -582,8 +712,8 @@ function buildSignupPageHtml(isDark) {
   </head>
   <body>
     <main class="signup-card">
-      <h1>Sign up for GitHub</h1>
-      <p>Start building with a free personal account.</p>
+      <h1>${heading}</h1>
+      <p>${subtitle}</p>
       <label for="email">Email address</label>
       <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
       <label for="password">Password</label>
@@ -594,6 +724,22 @@ function buildSignupPageHtml(isDark) {
 }
 
 function installInlineChromeMock(mockConfig) {
+  if (mockConfig.observeClosedShadow) {
+    const origAttachShadow = Element.prototype.attachShadow;
+    const shadowRoots = new WeakMap();
+    Element.prototype.attachShadow = function (init) {
+      const root = origAttachShadow.call(this, init);
+      shadowRoots.set(this, root);
+      return root;
+    };
+    window.__getFmeShadowRoot = () => {
+      const host = document.querySelector('[data-fme-inline-host="true"]');
+      return host ? (shadowRoots.get(host) ?? null) : null;
+    };
+  }
+
+  window.__fmeMockCreateRequests = [];
+
   window.chrome = {
     runtime: {
       lastError: null,
@@ -602,28 +748,39 @@ function installInlineChromeMock(mockConfig) {
           callback({
             ok: true,
             enabled: true,
-            showExisting: true,
+            showExisting: mockConfig.showExisting ?? true,
             theme: mockConfig.theme,
-            siteDomain: "github.com",
-            siteOrigin: "https://github.com",
-            suggestedDescription: "GitHub",
+            siteDomain: mockConfig.siteDomain,
+            siteOrigin: mockConfig.siteOrigin,
+            suggestedDescription: mockConfig.suggestedDescription,
             accounts: mockConfig.accounts.map((a) => ({
               id: a.id,
               label: a.label,
               username: a.username,
               defaultMaskDomain: a.defaultMaskDomain,
             })),
-            selectedAccountId: "acc-personal",
-            existingMasks: [
-              {
-                id: "mask-github",
-                email: "github.cobalt48@relay.example.com",
-                description: "GitHub",
-                forDomain: "https://github.com",
-                accountId: "acc-personal",
-                accountLabel: "Personal",
-              },
-            ],
+            selectedAccountId: mockConfig.selectedAccountId ?? "acc-personal",
+            existingMasks: structuredClone(mockConfig.existingMasks ?? []),
+          });
+          return;
+        }
+        if (message?.type === "FME_CREATE_MASKED_EMAIL") {
+          window.__fmeMockCreateRequests.push(structuredClone(message));
+          const account =
+            mockConfig.accounts.find((a) => a.id === message.accountId) ?? mockConfig.accounts[0];
+          const domain = account?.defaultMaskDomain || "relay.example.com";
+          const prefix =
+            typeof message.emailPrefix === "string" && message.emailPrefix.trim()
+              ? message.emailPrefix.trim()
+              : "masked";
+          const email = `${prefix}.orchid42@${domain}`;
+          callback({
+            ok: true,
+            email,
+            accountId: account?.id ?? message.accountId,
+            accountLabel: account?.label ?? "Personal",
+            description: message.description ?? "",
+            forDomain: message.forDomain ?? mockConfig.siteOrigin,
           });
           return;
         }
@@ -631,6 +788,13 @@ function installInlineChromeMock(mockConfig) {
       },
     },
   };
+
+  if (!navigator.clipboard) {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { async writeText() {} },
+      configurable: true,
+    });
+  }
 }
 
 async function waitForVisualStability(page) {
@@ -653,6 +817,445 @@ async function waitForVisualStability(page) {
   });
 }
 
+async function waitForShadowSelector(page, selector, { visible = true, timeout = 3000 } = {}) {
+  await page.waitForFunction(
+    ({ sel, wantVisible }) => {
+      const root = window.__getFmeShadowRoot?.();
+      const el = root ? root.querySelector(sel) : null;
+      if (!wantVisible) {
+        return !el;
+      }
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    },
+    { sel: selector, wantVisible: visible },
+    { timeout },
+  );
+}
+
+async function clickShadowElement(page, selector) {
+  const rect = await page.evaluate((sel) => {
+    const root = window.__getFmeShadowRoot?.();
+    const el = root ? root.querySelector(sel) : null;
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { x: r.x, y: r.y, width: r.width, height: r.height };
+  }, selector);
+  assert(rect && rect.width > 0 && rect.height > 0, `Shadow element ${selector} not clickable`);
+  await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+}
+
+async function createInlineTestPage(browser, contentScriptCode, config) {
+  const context = await browser.newContext({
+    viewport: { width: 520, height: 640 },
+    deviceScaleFactor: 2,
+    colorScheme: config.colorScheme,
+  });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (err) => pageErrors.push(err.message));
+
+  await page.route("**/*", async (route) => {
+    if (route.request().url() === config.pageUrl) {
+      await route.fulfill({
+        status: 200,
+        contentType: "text/html; charset=utf-8",
+        body: buildSignupPageHtml({
+          isDark: config.colorScheme === "dark",
+          pageTitle: config.pageTitle,
+          heading: config.heading,
+          subtitle: config.subtitle,
+        }),
+      });
+      return;
+    }
+    await route.abort("blockedbyclient");
+  });
+
+  await page.addInitScript(installInlineChromeMock, {
+    theme: config.theme,
+    accounts: MOCK_ACCOUNTS,
+    siteDomain: config.siteDomain,
+    siteOrigin: config.siteOrigin,
+    suggestedDescription: config.suggestedDescription,
+    existingMasks: config.existingMasks,
+    observeClosedShadow: config.observeClosedShadow ?? false,
+  });
+
+  await page.goto(config.pageUrl, { waitUntil: "domcontentloaded" });
+  await page.addScriptTag({ content: contentScriptCode });
+
+  return { context, page, pageErrors };
+}
+
+async function runInlineBehavioralChecks(browser, contentScriptCode) {
+  // 1. Matched site: Stage 1 existing-masks dropdown, 1-click fill, Create-only popover, Back, × close, keyboard & Escape refocus
+  {
+    const { context, page, pageErrors } = await createInlineTestPage(browser, contentScriptCode, {
+      colorScheme: "dark",
+      theme: "dark",
+      pageUrl: "https://github.com/signup",
+      siteDomain: "github.com",
+      siteOrigin: "https://github.com",
+      suggestedDescription: "GitHub",
+      pageTitle: "Create your account — GitHub",
+      heading: "Sign up for GitHub",
+      subtitle: "Start building with a free personal account.",
+      existingMasks: GITHUB_EXISTING_MASKS,
+      observeClosedShadow: true,
+    });
+
+    try {
+      const emailInput = page.locator("#email");
+
+      // Focus #email -> Stage 1 menu appears directly with existing mask + Create new action
+      await emailInput.focus();
+      await waitForShadowSelector(page, ".fme-menu");
+
+      const stage1Info = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        const menu = root?.querySelector(".fme-menu");
+        const existingRow = menu?.querySelector(".fme-existing-row");
+        const createBtn = menu?.querySelector(".fme-menu-create-btn");
+        return {
+          hasPill: Boolean(root?.querySelector(".fme-pill")),
+          existingCount: menu?.querySelectorAll(".fme-existing-row").length ?? 0,
+          existingText: existingRow?.textContent?.trim() ?? "",
+          createText: createBtn?.textContent?.trim() ?? "",
+          createHasPopup: createBtn?.getAttribute("aria-haspopup") ?? null,
+          createExpanded: createBtn?.getAttribute("aria-expanded") ?? null,
+        };
+      });
+      assert(!stage1Info.hasPill, "Matched site should render .fme-menu instead of .fme-pill");
+      assert(stage1Info.existingCount === 1, `Expected 1 existing row in Stage 1 menu, got ${stage1Info.existingCount}`);
+      assert(
+        stage1Info.existingText.includes("github.cobalt48@relay.example.com") &&
+          stage1Info.existingText.includes("Fill"),
+        `Unexpected Stage 1 existing row text: "${stage1Info.existingText}"`,
+      );
+      assert(
+        stage1Info.createText.includes("Create new masked email"),
+        `Expected Stage 1 create action to mention "Create new masked email", got "${stage1Info.createText}"`,
+      );
+      assert(
+        stage1Info.createHasPopup === "dialog" && stage1Info.createExpanded === "false",
+        `Expected Stage 1 create button aria-haspopup="dialog" aria-expanded="false", got ${JSON.stringify(stage1Info)}`,
+      );
+
+      // Click "Create new masked email" -> opens Stage 2 Create-only popover (NO existing rows inside!)
+      await clickShadowElement(page, ".fme-menu-create-btn");
+      await waitForShadowSelector(page, ".fme-popover");
+
+      const popoverInfo = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        const popover = root?.querySelector(".fme-popover");
+        return {
+          activeClass: root?.activeElement?.className ?? null,
+          existingRowsInsidePopover: popover?.querySelectorAll(".fme-existing-row").length ?? -1,
+          hasBackBtn: Boolean(popover?.querySelector(".fme-back-btn")),
+        };
+      });
+      assert(
+        popoverInfo.existingRowsInsidePopover === 0,
+        `Create popover must contain ZERO .fme-existing-row elements, got ${popoverInfo.existingRowsInsidePopover}`,
+      );
+      assert(popoverInfo.hasBackBtn, "Create popover opened from matched site should show a Back button");
+      assert(
+        popoverInfo.activeClass === "fme-popover",
+        `Expected mouse open to focus .fme-popover, got "${popoverInfo.activeClass}"`,
+      );
+
+      // Click Back button -> returns cleanly to Stage 1 menu
+      await clickShadowElement(page, ".fme-back-btn");
+      await waitForShadowSelector(page, ".fme-menu");
+      await waitForShadowSelector(page, ".fme-popover", { visible: false });
+
+      // Open Create popover again -> click × close -> click #email -> Stage 1 menu reappears
+      await clickShadowElement(page, ".fme-menu-create-btn");
+      await waitForShadowSelector(page, ".fme-popover");
+
+      await clickShadowElement(page, ".fme-close-btn");
+      await waitForShadowSelector(page, ".fme-popover", { visible: false });
+      await waitForShadowSelector(page, ".fme-menu", { visible: false });
+
+      await emailInput.click();
+      await waitForShadowSelector(page, ".fme-menu");
+
+      // Keyboard navigation in Stage 1 dropdown: ArrowDown -> existing row -> ArrowDown -> create btn -> ArrowUp -> existing row
+      await page.keyboard.press("ArrowDown");
+      const firstNavClass = await page.evaluate(
+        () => window.__getFmeShadowRoot?.()?.activeElement?.className ?? null,
+      );
+      assert(
+        firstNavClass === "fme-existing-row",
+        `Expected ArrowDown from #email to focus .fme-existing-row, got "${firstNavClass}"`,
+      );
+
+      await page.keyboard.press("ArrowDown");
+      const secondNavClass = await page.evaluate(
+        () => window.__getFmeShadowRoot?.()?.activeElement?.className ?? null,
+      );
+      assert(
+        secondNavClass === "fme-menu-create-btn",
+        `Expected second ArrowDown to focus .fme-menu-create-btn, got "${secondNavClass}"`,
+      );
+
+      await page.keyboard.press("ArrowUp");
+      const upNavClass = await page.evaluate(
+        () => window.__getFmeShadowRoot?.()?.activeElement?.className ?? null,
+      );
+      assert(
+        upNavClass === "fme-existing-row",
+        `Expected ArrowUp to return focus to .fme-existing-row, got "${upNavClass}"`,
+      );
+
+      // Activate "Create new masked email" via keyboard -> opens Create popover & focuses #fme-inline-desc
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Enter");
+      await waitForShadowSelector(page, ".fme-popover");
+      const keyboardCreateFocusId = await page.evaluate(
+        () => window.__getFmeShadowRoot?.()?.activeElement?.id ?? null,
+      );
+      assert(
+        keyboardCreateFocusId === "fme-inline-desc",
+        `Expected keyboard Create activation to focus #fme-inline-desc, got "${keyboardCreateFocusId}"`,
+      );
+
+      // Escape refocus regression from Stage 2 popover
+      await page.keyboard.press("Escape");
+      await waitForShadowSelector(page, ".fme-popover", { visible: false });
+      await page.waitForTimeout(150);
+
+      const stateAfterEscape = await page.evaluate(() => ({
+        activeId: document.activeElement?.id ?? null,
+        hasMenu: Boolean(window.__getFmeShadowRoot?.()?.querySelector(".fme-menu")),
+        hasPopover: Boolean(window.__getFmeShadowRoot?.()?.querySelector(".fme-popover")),
+      }));
+      assert(
+        stateAfterEscape.activeId === "email",
+        `Expected focus to return to #email after Escape, got ${stateAfterEscape.activeId}`,
+      );
+      assert(!stateAfterEscape.hasMenu, "Menu should not immediately reopen after Escape");
+      assert(!stateAfterEscape.hasPopover, "Popover should remain closed after Escape");
+
+      await emailInput.evaluate((el) => el.blur());
+      await emailInput.focus();
+      await waitForShadowSelector(page, ".fme-menu");
+
+      // Escape from focused Stage 1 menu row -> hides cleanly and refocuses #email without reopening
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("Escape");
+      await waitForShadowSelector(page, ".fme-menu", { visible: false });
+      await page.waitForTimeout(150);
+
+      const stateAfterMenuEscape = await page.evaluate(() => ({
+        activeId: document.activeElement?.id ?? null,
+        hasMenu: Boolean(window.__getFmeShadowRoot?.()?.querySelector(".fme-menu")),
+      }));
+      assert(
+        stateAfterMenuEscape.activeId === "email",
+        `Expected focus to return to #email after Stage 1 menu Escape, got ${stateAfterMenuEscape.activeId}`,
+      );
+      assert(!stateAfterMenuEscape.hasMenu, "Menu should not immediately reopen after Stage 1 Escape");
+
+      // Refocus #email -> 1-click fill directly from Stage 1 existing row -> fills #email & shows toast
+      await emailInput.evaluate((el) => el.blur());
+      await emailInput.focus();
+      await waitForShadowSelector(page, ".fme-menu");
+
+      await clickShadowElement(page, ".fme-existing-row");
+      await page.waitForFunction(
+        () => document.querySelector("#email")?.value === "github.cobalt48@relay.example.com",
+        null,
+        { timeout: 3000 },
+      );
+      await waitForShadowSelector(page, ".fme-menu", { visible: false });
+      await waitForShadowSelector(page, ".fme-toast");
+
+      const fillToastText = await page.evaluate(
+        () => window.__getFmeShadowRoot?.()?.querySelector(".fme-toast")?.textContent ?? "",
+      );
+      assert(
+        fillToastText.includes("github.cobalt48@relay.example.com"),
+        `Expected toast after 1-click fill to show existing mask, got "${fillToastText}"`,
+      );
+
+      assert(pageErrors.length === 0, `Page errors during matched Stage 1/2 checks: ${pageErrors.join("; ")}`);
+      console.log(
+        "Verified matched Stage 1 menu (1-click fill, keyboard nav), Create-only popover, Back, × close, and Escape refocus",
+      );
+    } finally {
+      await context.close();
+    }
+  }
+
+  // 2. Unmatched pill, keyboard ArrowDown, long domain badge non-truncation, and Create & Fill flow
+  {
+    const { context, page, pageErrors } = await createInlineTestPage(browser, contentScriptCode, {
+      colorScheme: "dark",
+      theme: "dark",
+      pageUrl: "https://app.revenuecat.com/login",
+      siteDomain: "app.revenuecat.com",
+      siteOrigin: "https://app.revenuecat.com",
+      suggestedDescription: "RevenueCat",
+      pageTitle: "Sign in — RevenueCat",
+      heading: "Sign in to RevenueCat",
+      subtitle: "Enter your work or personal email to continue.",
+      existingMasks: [],
+      observeClosedShadow: true,
+    });
+
+    try {
+      const emailInput = page.locator("#email");
+      await emailInput.focus();
+      await waitForShadowSelector(page, ".fme-pill");
+
+      const pillInfo = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        const pill = root?.querySelector(".fme-pill");
+        const trigger = pill?.querySelector(".fme-pill-trigger");
+        return {
+          text: pill?.textContent?.trim() ?? "",
+          hasCloseBtn: Boolean(pill?.querySelector(".fme-close-btn")),
+          hasMenu: Boolean(root?.querySelector(".fme-menu")),
+          hasPopup: trigger?.getAttribute("aria-haspopup") ?? null,
+          expanded: trigger?.getAttribute("aria-expanded") ?? null,
+        };
+      });
+      assert(
+        pillInfo.text === "Create Masked Email",
+        `Expected unmatched pill text "Create Masked Email", got "${pillInfo.text}"`,
+      );
+      assert(!pillInfo.hasCloseBtn, "Unmatched inline pill must not render a × close button");
+      assert(!pillInfo.hasMenu, "Unmatched site must render compact pill, not .fme-menu");
+      assert(
+        pillInfo.hasPopup === "dialog" && pillInfo.expanded === "false",
+        `Expected pill trigger aria-haspopup="dialog" aria-expanded="false", got ${JSON.stringify(pillInfo)}`,
+      );
+
+      // Keyboard ArrowDown on unmatched pill -> opens Create popover & focuses #fme-inline-desc
+      await page.keyboard.press("ArrowDown");
+      await waitForShadowSelector(page, ".fme-popover");
+      const arrowDownFocusId = await page.evaluate(
+        () => window.__getFmeShadowRoot?.()?.activeElement?.id ?? null,
+      );
+      assert(
+        arrowDownFocusId === "fme-inline-desc",
+        `Expected ArrowDown on unmatched pill to focus #fme-inline-desc, got "${arrowDownFocusId}"`,
+      );
+
+      await page.keyboard.press("Escape");
+      await waitForShadowSelector(page, ".fme-popover", { visible: false });
+      await emailInput.evaluate((el) => el.blur());
+      await emailInput.focus();
+      await waitForShadowSelector(page, ".fme-pill");
+
+      // Mouse click on unmatched pill -> opens Create-only popover without Back button
+      await clickShadowElement(page, ".fme-pill-trigger");
+      await waitForShadowSelector(page, ".fme-popover");
+      await waitForVisualStability(page);
+
+      // Verify long domain header badge does not truncate & popover has no existing rows or back button
+      const badgeMetrics = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        const badge = root?.querySelector(".fme-site-badge");
+        const popover = root?.querySelector(".fme-popover");
+        if (!badge || !popover) return null;
+        return {
+          text: badge.textContent?.trim() ?? "",
+          badgeScrollWidth: badge.scrollWidth,
+          badgeClientWidth: badge.clientWidth,
+          popoverScrollWidth: popover.scrollWidth,
+          popoverClientWidth: popover.clientWidth,
+          existingRowsInsidePopover: popover.querySelectorAll(".fme-existing-row").length,
+          hasBackBtn: Boolean(popover.querySelector(".fme-back-btn")),
+          activeClass: root?.activeElement?.className ?? null,
+        };
+      });
+      assert(badgeMetrics !== null, "Site badge or popover missing in long-domain check");
+      assert(
+        badgeMetrics.text === "app.revenuecat.com",
+        `Expected site badge "app.revenuecat.com", got "${badgeMetrics.text}"`,
+      );
+      assert(
+        badgeMetrics.badgeScrollWidth <= badgeMetrics.badgeClientWidth,
+        `Long domain badge truncated: scrollWidth (${badgeMetrics.badgeScrollWidth}) > clientWidth (${badgeMetrics.badgeClientWidth})`,
+      );
+      assert(
+        badgeMetrics.popoverScrollWidth <= badgeMetrics.popoverClientWidth,
+        `Popover overflowed horizontally: scrollWidth (${badgeMetrics.popoverScrollWidth}) > clientWidth (${badgeMetrics.popoverClientWidth})`,
+      );
+      assert(
+        badgeMetrics.existingRowsInsidePopover === 0,
+        `Unmatched Create popover must have ZERO .fme-existing-row elements, got ${badgeMetrics.existingRowsInsidePopover}`,
+      );
+      assert(
+        !badgeMetrics.hasBackBtn,
+        "Unmatched Create popover must not show a Back button when no existing masks exist",
+      );
+      assert(
+        badgeMetrics.activeClass === "fme-popover",
+        `Expected mouse open on unmatched pill to focus .fme-popover, got "${badgeMetrics.activeClass}"`,
+      );
+
+      // Fill prefix and submit Create & Fill
+      await clickShadowElement(page, "#fme-inline-prefix");
+      await page.keyboard.type("billing");
+
+      const previewText = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        return root?.querySelector(".fme-hint")?.textContent?.trim() ?? "";
+      });
+      assert(
+        previewText.includes("billing.1234@relay.example.com"),
+        `Expected prefix preview to include billing.1234@relay.example.com, got "${previewText}"`,
+      );
+
+      await clickShadowElement(page, ".fme-btn-primary");
+      await page.waitForFunction(
+        () => document.querySelector("#email")?.value === "billing.orchid42@relay.example.com",
+        null,
+        { timeout: 3000 },
+      );
+
+      await waitForShadowSelector(page, ".fme-popover", { visible: false });
+      await waitForShadowSelector(page, ".fme-toast");
+
+      const createCheck = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        return {
+          filledValue: document.querySelector("#email")?.value ?? "",
+          toastText: root?.querySelector(".fme-toast")?.textContent ?? "",
+          requests: window.__fmeMockCreateRequests ?? [],
+        };
+      });
+      assert(
+        createCheck.filledValue === "billing.orchid42@relay.example.com",
+        `Expected #email to be filled with created mask, got "${createCheck.filledValue}"`,
+      );
+      assert(
+        createCheck.toastText.includes("billing.orchid42@relay.example.com"),
+        `Expected toast to display created email, got "${createCheck.toastText}"`,
+      );
+      assert(createCheck.requests.length === 1, `Expected 1 create request, got ${createCheck.requests.length}`);
+      assert(
+        createCheck.requests[0].emailPrefix === "billing" &&
+          createCheck.requests[0].forDomain === "https://app.revenuecat.com",
+        `Unexpected create payload: ${JSON.stringify(createCheck.requests[0])}`,
+      );
+
+      assert(
+        pageErrors.length === 0,
+        `Page errors during long-domain & Create & Fill checks: ${pageErrors.join("; ")}`,
+      );
+      console.log("Verified unmatched pill, ArrowDown open, long domain non-truncation, and Create & Fill flow");
+    } finally {
+      await context.close();
+    }
+  }
+}
+
 async function main() {
   const popupHtmlPath = path.join(distDir, "popup.html");
   if (!existsSync(popupHtmlPath)) {
@@ -662,7 +1265,9 @@ async function main() {
     process.exit(1);
   }
 
-  await mkdir(outDir, { recursive: true });
+  if (!verifyOnly) {
+    await mkdir(outDir, { recursive: true });
+  }
 
   const { server, baseUrl } = await startStaticServer(distDir);
   let browser;
@@ -698,72 +1303,74 @@ async function main() {
 
       await waitForVisualStability(page);
 
-      const outPath = path.join(outDir, scenario.name);
-      await page.screenshot({ path: outPath });
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      assert(
+        overflow.scrollWidth <= overflow.innerWidth,
+        `Horizontal overflow in ${scenario.name}: scrollWidth (${overflow.scrollWidth}) > innerWidth (${overflow.innerWidth})`,
+      );
+
+      if (!verifyOnly) {
+        const outPath = path.join(outDir, scenario.name);
+        await page.screenshot({ path: outPath });
+        console.log(`Captured ${path.relative(repoRoot, outPath)}`);
+      } else {
+        console.log(`Verified ${scenario.name} (no horizontal overflow)`);
+      }
+
       await context.close();
 
       if (pageErrors.length > 0) {
         throw new Error(`Page errors during ${scenario.name}:\n${pageErrors.join("\n")}`);
       }
-      console.log(`Captured ${path.relative(repoRoot, outPath)}`);
     }
 
     const contentScriptPath = path.join(distDir, "content.js");
-    if (existsSync(contentScriptPath)) {
-      const contentScriptCode = await readFile(contentScriptPath, "utf8");
+    assert(
+      existsSync(contentScriptPath),
+      `${contentScriptPath} does not exist. Build the content script first.`,
+    );
+    const contentScriptCode = await readFile(contentScriptPath, "utf8");
+
+    if (!verifyOnly) {
       for (const inlineScenario of INLINE_SCENARIOS) {
-        const context = await browser.newContext({
-          viewport: { width: 520, height: 640 },
-          deviceScaleFactor: 2,
-          colorScheme: inlineScenario.colorScheme,
-        });
-        const page = await context.newPage();
-        const pageErrors = [];
-        page.on("pageerror", (err) => pageErrors.push(err.message));
+        const hasExisting = (inlineScenario.existingMasks?.length ?? 0) > 0;
+        const { context, page, pageErrors } = await createInlineTestPage(
+          browser,
+          contentScriptCode,
+          { ...inlineScenario, observeClosedShadow: true },
+        );
 
-        await page.route("**/*", async (route) => {
-          const reqUrl = route.request().url();
-          if (reqUrl === "https://github.com/signup") {
-            await route.fulfill({
-              status: 200,
-              contentType: "text/html; charset=utf-8",
-              body: buildSignupPageHtml(inlineScenario.colorScheme === "dark"),
-            });
-            return;
+        try {
+          const emailInput = page.locator("#email");
+          await emailInput.focus();
+          await waitForShadowSelector(page, hasExisting ? ".fme-menu" : ".fme-pill");
+
+          if (inlineScenario.expandPopover) {
+            await clickShadowElement(
+              page,
+              hasExisting ? ".fme-menu-create-btn" : ".fme-pill-trigger",
+            );
+            await waitForShadowSelector(page, ".fme-popover");
           }
-          await route.abort("blockedbyclient");
-        });
 
-        await page.addInitScript(installInlineChromeMock, {
-          theme: inlineScenario.theme,
-          accounts: MOCK_ACCOUNTS,
-        });
-
-        await page.goto("https://github.com/signup", { waitUntil: "domcontentloaded" });
-        await page.addScriptTag({ content: contentScriptCode });
-
-        const emailInput = page.locator("#email");
-        await emailInput.focus();
-        await page.waitForTimeout(150);
-
-        if (inlineScenario.expandPopover) {
-          const box = await emailInput.boundingBox();
-          if (!box) throw new Error("Email input bounding box not found");
-          await page.mouse.click(box.x + 80, box.y + box.height + 20);
-          await page.waitForTimeout(180);
+          await waitForVisualStability(page);
+          const outPath = path.join(outDir, inlineScenario.name);
+          await page.screenshot({ path: outPath });
+          console.log(`Captured ${path.relative(repoRoot, outPath)}`);
+        } finally {
+          await context.close();
         }
-
-        await waitForVisualStability(page);
-        const outPath = path.join(outDir, inlineScenario.name);
-        await page.screenshot({ path: outPath });
-        await context.close();
 
         if (pageErrors.length > 0) {
           throw new Error(`Page errors during ${inlineScenario.name}:\n${pageErrors.join("\n")}`);
         }
-        console.log(`Captured ${path.relative(repoRoot, outPath)}`);
       }
     }
+
+    await runInlineBehavioralChecks(browser, contentScriptCode);
   } finally {
     if (browser) {
       await browser.close();

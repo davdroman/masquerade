@@ -8,6 +8,7 @@
 
 const PROBE_URL = "https://fme-uncached-probe.invalid";
 const localCache = new Map<string, string | null>();
+const inflightLookups = new Map<string, Promise<string | null>>();
 let defaultGlobeSignaturePromise: Promise<string | null> | null = null;
 
 export function getLocalFaviconEndpoint(pageUrl: string, size = 32): string {
@@ -62,31 +63,64 @@ function getDefaultGlobeSignature(size: number): Promise<string | null> {
 }
 
 /**
+ * Synchronously reads a previously checked local favicon result from memory.
+ * Returns `undefined` when `domain` has not yet been checked, or `string | null` once resolved.
+ */
+export function getCachedLocalFavicon(domain: string): string | null | undefined {
+  const key = domain.toLowerCase();
+  if (!localCache.has(key)) {
+    return undefined;
+  }
+  return localCache.get(key) ?? null;
+}
+
+/**
  * Checks whether the browser has a real (non-default-globe) cached favicon locally for `domain`.
  * Returns the local `/_favicon/` URL if found, or `null` if uncached.
+ * Concurrent lookups for the same domain share a single in-flight request.
  */
-export async function lookupLocalCachedFavicon(
+export function lookupLocalCachedFavicon(
   domain: string,
   size = 32,
 ): Promise<string | null> {
   const key = domain.toLowerCase();
   if (localCache.has(key)) {
-    return localCache.get(key) ?? null;
+    return Promise.resolve(localCache.get(key) ?? null);
   }
 
-  const defaultSig = await getDefaultGlobeSignature(size);
-  const candidates = [`https://${key}`, `https://www.${key}`];
+  const inflight = inflightLookups.get(key);
+  if (inflight) {
+    return inflight;
+  }
 
-  for (const candidate of candidates) {
-    const result = await fetchLocalSignature(candidate, size);
-    if (result && result.signature !== defaultSig) {
-      localCache.set(key, result.endpoint);
-      return result.endpoint;
+  const lookupPromise = (async () => {
+    try {
+      const defaultSig = await getDefaultGlobeSignature(size);
+      const candidates = [`https://${key}`, `https://www.${key}`];
+
+      for (const candidate of candidates) {
+        const result = await fetchLocalSignature(candidate, size);
+        if (result && result.signature !== defaultSig) {
+          localCache.set(key, result.endpoint);
+          return result.endpoint;
+        }
+      }
+
+      localCache.set(key, null);
+      return null;
+    } finally {
+      inflightLookups.delete(key);
     }
-  }
+  })();
 
-  localCache.set(key, null);
-  return null;
+  inflightLookups.set(key, lookupPromise);
+  return lookupPromise;
+}
+
+export function __resetFaviconCacheForTesting(): void {
+  localCache.clear();
+  inflightLookups.clear();
+  defaultGlobeSignaturePromise = null;
 }
 
 const MONOGRAM_COLORS = [

@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  extractTabSiteInfo,
-  matchesDomain,
-  matchesSearchQuery,
-  type TabSiteInfo,
-} from "../lib/domain";
+import { extractTabSiteInfo, matchesDomain, type TabSiteInfo } from "../lib/domain";
 import {
   createMaskedEmail,
   destroyMaskedEmail,
   listMaskedEmails,
   updateMaskedEmail,
 } from "../lib/fastmail";
-import { resolveMaskDomain, suggestDescriptionForDomain } from "../lib/serviceDomains";
+import {
+  resolveMaskDomain,
+  suggestDescriptionForDomain,
+  type ResolvedDomain,
+} from "../lib/serviceDomains";
 import {
   ALL_ACCOUNTS_FILTER,
   DEFAULT_SETTINGS,
@@ -53,6 +52,39 @@ import { SiteIcon } from "./components/SiteIcon";
 type ViewMode = "masks" | "settings";
 type StateFilter = "active" | "disabled" | "deleted" | "all";
 
+const PAGE_SIZE = 50;
+
+interface PreparedMask {
+  mask: MaskedEmailWithAccount;
+  resolvedDomain: ResolvedDomain | null;
+  searchHaystack: string;
+}
+
+function getAccountSyncSignature(account: FastmailAccount): string {
+  return `${account.apiToken}:${account.apiUrl}:${account.jmapAccountId}`;
+}
+
+function compareCreatedAtDesc(a: { createdAt: string }, b: { createdAt: string }): number {
+  return b.createdAt > a.createdAt ? 1 : b.createdAt < a.createdAt ? -1 : 0;
+}
+
+function prepareMask(mask: MaskedEmail, account: FastmailAccount): PreparedMask {
+  const enriched: MaskedEmailWithAccount = {
+    ...mask,
+    accountId: account.id,
+    accountLabel: account.label,
+    accountUsername: account.username,
+  };
+  const resolvedDomain = resolveMaskDomain(enriched);
+  const searchHaystack =
+    `${enriched.email} ${enriched.forDomain} ${resolvedDomain?.domain ?? ""} ${enriched.description} ${enriched.state} ${enriched.createdBy} ${enriched.accountLabel}`.toLowerCase();
+  return {
+    mask: enriched,
+    resolvedDomain,
+    searchHaystack,
+  };
+}
+
 interface AppProps {
   surface: DisplayMode;
 }
@@ -72,6 +104,7 @@ export function App({ surface }: AppProps) {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [stateFilter, setStateFilter] = useState<StateFilter>("active");
+  const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [recentlyCreated, setRecentlyCreated] = useState<{
     email: string;
@@ -81,10 +114,13 @@ export function App({ surface }: AppProps) {
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLElement>(null);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
   const accountsRef = useRef<FastmailAccount[]>(accounts);
   accountsRef.current = accounts;
   const masksByAccountRef = useRef<Record<string, MaskedEmail[]>>({});
+  const syncedAccountsRef = useRef<Map<string, string>>(new Map());
   const fetchRequestIdRef = useRef(0);
 
   const commitMasksByAccount = useCallback(
@@ -121,9 +157,12 @@ export function App({ surface }: AppProps) {
   const refreshActiveTabSite = useCallback(async () => {
     try {
       const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-      setCurrentSite(extractTabSiteInfo(tabs[0]?.url));
+      const next = extractTabSiteInfo(tabs[0]?.url);
+      setCurrentSite((prev) =>
+        prev?.origin === next?.origin && prev?.domain === next?.domain ? prev : next,
+      );
     } catch {
-      setCurrentSite(null);
+      setCurrentSite((prev) => (prev === null ? prev : null));
     }
   }, []);
 
@@ -284,10 +323,15 @@ export function App({ surface }: AppProps) {
       const detectedDomains: Record<string, string> = {};
       const fetchedByAccountId: Record<string, MaskedEmail[]> = {};
 
+      const liveAccountIds = new Set(accountsRef.current.map((a) => a.id));
+
       results.forEach((result, idx) => {
         const account = accountsToLoad[idx]!;
         if (result.status === "fulfilled") {
           fetchedByAccountId[account.id] = result.value;
+          if (liveAccountIds.has(account.id)) {
+            syncedAccountsRef.current.set(account.id, getAccountSyncSignature(account));
+          }
           const recentActive = result.value.find(
             (m) => m.state !== "deleted" && m.email.includes("@"),
           );
@@ -304,8 +348,6 @@ export function App({ surface }: AppProps) {
           errors.push(`${liveAccount.label}: ${reason}`);
         }
       });
-
-      const liveAccountIds = new Set(accountsRef.current.map((a) => a.id));
 
       commitMasksByAccount((prev) => {
         const next: Record<string, MaskedEmail[]> = {};
@@ -338,7 +380,7 @@ export function App({ surface }: AppProps) {
   const accountsFetchKey = useMemo(
     () =>
       accounts
-        .map((a) => `${a.id}:${a.apiToken}:${a.apiUrl}`)
+        .map((a) => `${a.id}:${getAccountSyncSignature(a)}`)
         .sort()
         .join("|"),
     [accounts],
@@ -346,7 +388,28 @@ export function App({ surface }: AppProps) {
 
   useEffect(() => {
     if (!initialized) return;
-    void fetchAllMasks(accountsRef.current);
+
+    const currentAccounts = accountsRef.current;
+    const liveIds = new Set(currentAccounts.map((a) => a.id));
+    for (const syncedId of syncedAccountsRef.current.keys()) {
+      if (!liveIds.has(syncedId)) {
+        syncedAccountsRef.current.delete(syncedId);
+      }
+    }
+
+    if (currentAccounts.length === 0) {
+      void fetchAllMasks([]);
+      return;
+    }
+
+    const accountsToSync = currentAccounts.filter(
+      (account) => syncedAccountsRef.current.get(account.id) !== getAccountSyncSignature(account),
+    );
+    if (accountsToSync.length === 0) {
+      return;
+    }
+
+    void fetchAllMasks(accountsToSync);
   }, [initialized, accountsFetchKey, fetchAllMasks]);
 
   async function handleSelectAccount(nextId: string) {
@@ -408,6 +471,7 @@ export function App({ surface }: AppProps) {
       setHasLoadedOnce(false);
       setLoading(true);
     }
+    accountsRef.current = next.accounts;
     setAccounts(next.accounts);
     setSelectedAccountId(next.selectedAccountId);
     setView("masks");
@@ -425,15 +489,20 @@ export function App({ surface }: AppProps) {
 
   async function handleRemoveAccount(accountId: string) {
     const next = await removeAccount(accountId);
+    syncedAccountsRef.current.delete(accountId);
+    accountsRef.current = next.accounts;
     setAccounts(next.accounts);
     setSelectedAccountId(next.selectedAccountId);
-    commitMasksByAccount((prev) => {
-      if (!Object.prototype.hasOwnProperty.call(prev, accountId)) return prev;
-      const updated = { ...prev };
+    // `removeAccount` already prunes `maskedEmailsCache` in storage; avoid a duplicate write.
+    if (Object.prototype.hasOwnProperty.call(masksByAccountRef.current, accountId)) {
+      const updated = { ...masksByAccountRef.current };
       delete updated[accountId];
-      return updated;
-    });
+      masksByAccountRef.current = updated;
+      setMasksByAccount(updated);
+    }
     if (next.accounts.length === 0) {
+      setLoadErrors([]);
+      setLoading(false);
       setHasLoadedOnce(false);
       setView("settings");
     }
@@ -471,79 +540,71 @@ export function App({ surface }: AppProps) {
     copyToClipboard(created.email);
   }
 
-  async function handleUpdateMask(
-    accountId: string,
-    maskId: string,
-    patch: UpdateMaskedEmailInput,
-  ) {
-    const account = accounts.find((a) => a.id === accountId);
-    if (!account) throw new Error("Account not found.");
+  const handleUpdateMask = useCallback(
+    async (accountId: string, maskId: string, patch: UpdateMaskedEmailInput) => {
+      const account = accountsRef.current.find((a) => a.id === accountId);
+      if (!account) throw new Error("Account not found.");
 
-    await updateMaskedEmail(account, maskId, patch);
-    commitMasksByAccount((prev) => {
-      const list = prev[accountId];
-      if (!list) return prev;
-      return {
-        ...prev,
-        [accountId]: list.map((m) =>
-          m.id === maskId
-            ? {
-                ...m,
-                state: patch.state ?? m.state,
-                forDomain: patch.forDomain !== undefined ? patch.forDomain.trim() : m.forDomain,
-                description:
-                  patch.description !== undefined ? patch.description.trim() : m.description,
-              }
-            : m,
-        ),
-      };
-    });
-  }
+      await updateMaskedEmail(account, maskId, patch);
+      commitMasksByAccount((prev) => {
+        const list = prev[accountId];
+        if (!list) return prev;
+        return {
+          ...prev,
+          [accountId]: list.map((m) =>
+            m.id === maskId
+              ? {
+                  ...m,
+                  state: patch.state ?? m.state,
+                  forDomain: patch.forDomain !== undefined ? patch.forDomain.trim() : m.forDomain,
+                  description:
+                    patch.description !== undefined ? patch.description.trim() : m.description,
+                }
+              : m,
+          ),
+        };
+      });
+    },
+    [commitMasksByAccount],
+  );
 
-  async function handleDestroyMask(accountId: string, maskId: string) {
-    const account = accounts.find((a) => a.id === accountId);
-    if (!account) throw new Error("Account not found.");
+  const handleDestroyMask = useCallback(
+    async (accountId: string, maskId: string) => {
+      const account = accountsRef.current.find((a) => a.id === accountId);
+      if (!account) throw new Error("Account not found.");
 
-    await destroyMaskedEmail(account, maskId);
-    commitMasksByAccount((prev) => {
-      const list = prev[accountId];
-      if (!list) return prev;
-      return {
-        ...prev,
-        [accountId]: list.filter((m) => m.id !== maskId),
-      };
-    });
-  }
+      await destroyMaskedEmail(account, maskId);
+      commitMasksByAccount((prev) => {
+        const list = prev[accountId];
+        if (!list) return prev;
+        return {
+          ...prev,
+          [accountId]: list.filter((m) => m.id !== maskId),
+        };
+      });
+    },
+    [commitMasksByAccount],
+  );
 
-  const visibleMasks = useMemo<MaskedEmailWithAccount[]>(() => {
+  const visibleMasks = useMemo<PreparedMask[]>(() => {
     if (accounts.length === 0) return [];
 
     if (selectedAccountId === ALL_ACCOUNTS_FILTER) {
-      const combined: MaskedEmailWithAccount[] = [];
+      const combined: PreparedMask[] = [];
       for (const account of accounts) {
         const list = masksByAccount[account.id] ?? [];
         for (const mask of list) {
-          combined.push({
-            ...mask,
-            accountId: account.id,
-            accountLabel: account.label,
-            accountUsername: account.username,
-          });
+          combined.push(prepareMask(mask, account));
         }
       }
-      combined.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      combined.sort((a, b) => compareCreatedAtDesc(a.mask, b.mask));
       return combined;
     }
 
     const activeAccount = accounts.find((a) => a.id === selectedAccountId) ?? accounts[0]!;
     const list = masksByAccount[activeAccount.id] ?? [];
-    const enriched = list.map<MaskedEmailWithAccount>((mask) => ({
-      ...mask,
-      accountId: activeAccount.id,
-      accountLabel: activeAccount.label,
-      accountUsername: activeAccount.username,
-    }));
-    enriched.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const enriched = list.map((mask) => prepareMask(mask, activeAccount));
+    enriched.sort((a, b) => compareCreatedAtDesc(a.mask, b.mask));
     return enriched;
   }, [accounts, masksByAccount, selectedAccountId]);
 
@@ -551,43 +612,95 @@ export function App({ surface }: AppProps) {
     let active = 0;
     let disabled = 0;
     let deleted = 0;
-    for (const m of visibleMasks) {
-      if (m.state === "enabled" || m.state === "pending") active += 1;
-      else if (m.state === "disabled") disabled += 1;
-      else if (m.state === "deleted") deleted += 1;
+    for (const entry of visibleMasks) {
+      const state = entry.mask.state;
+      if (state === "enabled" || state === "pending") active += 1;
+      else if (state === "disabled") disabled += 1;
+      else if (state === "deleted") deleted += 1;
     }
     return { active, disabled, deleted, all: visibleMasks.length };
   }, [visibleMasks]);
 
   const filteredMasks = useMemo(() => {
-    return visibleMasks.filter((mask) => {
-      if (stateFilter === "active" && mask.state !== "enabled" && mask.state !== "pending") {
+    const trimmed = searchQuery.trim();
+    const tokens = trimmed ? trimmed.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const hasQuery = tokens.length > 0;
+
+    return visibleMasks.filter((entry) => {
+      const state = entry.mask.state;
+      if (stateFilter === "active" && state !== "enabled" && state !== "pending") {
         return false;
       }
-      if (stateFilter === "disabled" && mask.state !== "disabled") return false;
-      if (stateFilter === "deleted" && mask.state !== "deleted") return false;
-      const resolved = resolveMaskDomain(mask);
-      return matchesSearchQuery(mask, searchQuery, mask.accountLabel, resolved?.domain);
+      if (stateFilter === "disabled" && state !== "disabled") return false;
+      if (stateFilter === "deleted" && state !== "deleted") return false;
+      if (!hasQuery) return true;
+      for (let i = 0; i < tokens.length; i += 1) {
+        if (!entry.searchHaystack.includes(tokens[i]!)) {
+          return false;
+        }
+      }
+      return true;
     });
   }, [visibleMasks, stateFilter, searchQuery]);
 
   const currentSiteMasks = useMemo(() => {
     if (!currentSite || searchQuery.trim() || showCreateForm) return [];
-    return filteredMasks.filter((mask) => {
-      const resolved = resolveMaskDomain(mask);
-      return resolved ? matchesDomain(resolved.domain, currentSite.domain) : false;
-    });
+    return filteredMasks.filter((entry) =>
+      entry.resolvedDomain ? matchesDomain(entry.resolvedDomain.domain, currentSite.domain) : false,
+    );
   }, [currentSite, searchQuery, showCreateForm, filteredMasks]);
 
   const currentSiteIdSet = useMemo(
-    () => new Set(currentSiteMasks.map((m) => `${m.accountId}:${m.id}`)),
+    () => new Set(currentSiteMasks.map((entry) => `${entry.mask.accountId}:${entry.mask.id}`)),
     [currentSiteMasks],
   );
 
   const remainingMasks = useMemo(
-    () => filteredMasks.filter((m) => !currentSiteIdSet.has(`${m.accountId}:${m.id}`)),
+    () =>
+      currentSiteIdSet.size === 0
+        ? filteredMasks
+        : filteredMasks.filter(
+            (entry) => !currentSiteIdSet.has(`${entry.mask.accountId}:${entry.mask.id}`),
+          ),
     [filteredMasks, currentSiteIdSet],
   );
+
+  useEffect(() => {
+    setVisibleLimit(PAGE_SIZE);
+  }, [searchQuery, stateFilter, selectedAccountId]);
+
+  const displayedRemainingMasks = useMemo(
+    () =>
+      remainingMasks.length <= visibleLimit
+        ? remainingMasks
+        : remainingMasks.slice(0, visibleLimit),
+    [remainingMasks, visibleLimit],
+  );
+
+  const hiddenRemainingCount = Math.max(0, remainingMasks.length - displayedRemainingMasks.length);
+
+  useEffect(() => {
+    if (hiddenRemainingCount === 0 || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleLimit((prev) => prev + PAGE_SIZE);
+        }
+      },
+      {
+        root: contentRef.current,
+        rootMargin: "240px 0px",
+      },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hiddenRemainingCount, visibleLimit]);
 
   const showUnmatchedCurrentSitePrompt = Boolean(
     currentSite &&
@@ -699,7 +812,7 @@ export function App({ surface }: AppProps) {
         </div>
       </header>
 
-      <main className="content">
+      <main className="content" ref={contentRef}>
         {statusNotice && (
           <div className="banner info" role="status">
             <span>{statusNotice}</span>
@@ -849,14 +962,15 @@ export function App({ surface }: AppProps) {
                     Current site · {currentSite.domain}
                   </h2>
                   <div className="mask-list">
-                    {currentSiteMasks.map((mask) => (
+                    {currentSiteMasks.map((entry) => (
                       <MaskItem
-                        key={`${mask.accountId}:${mask.id}`}
-                        mask={mask}
+                        key={`${entry.mask.accountId}:${entry.mask.id}`}
+                        mask={entry.mask}
+                        resolvedDomain={entry.resolvedDomain}
                         highlighted
                         showAccountBadge={showAccountBadge}
                         remoteFaviconFallback={settings.remoteFaviconFallback}
-                        copiedEmail={copiedEmail}
+                        isCopied={copiedEmail === entry.mask.email}
                         onCopy={copyToClipboard}
                         onUpdate={handleUpdateMask}
                         onDestroy={handleDestroyMask}
@@ -922,19 +1036,31 @@ export function App({ surface }: AppProps) {
                   <h2 className="section-title">Other masked emails ({remainingMasks.length})</h2>
                 )}
                 <div className="mask-list">
-                  {remainingMasks.map((mask) => (
+                  {displayedRemainingMasks.map((entry) => (
                     <MaskItem
-                      key={`${mask.accountId}:${mask.id}`}
-                      mask={mask}
+                      key={`${entry.mask.accountId}:${entry.mask.id}`}
+                      mask={entry.mask}
+                      resolvedDomain={entry.resolvedDomain}
                       showAccountBadge={showAccountBadge}
                       remoteFaviconFallback={settings.remoteFaviconFallback}
-                      copiedEmail={copiedEmail}
+                      isCopied={copiedEmail === entry.mask.email}
                       onCopy={copyToClipboard}
                       onUpdate={handleUpdateMask}
                       onDestroy={handleDestroyMask}
                     />
                   ))}
                 </div>
+                {hiddenRemainingCount > 0 && (
+                  <div ref={loadMoreSentinelRef} className="load-more-row">
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => setVisibleLimit((prev) => prev + PAGE_SIZE)}
+                    >
+                      Show more ({hiddenRemainingCount} remaining)
+                    </button>
+                  </div>
+                )}
               </>
             ) : currentSiteMasks.length === 0 ? (
               <div className="empty-state">

@@ -235,6 +235,9 @@ export interface ResolvedDomain {
   inferred: boolean;
 }
 
+const INFER_DOMAIN_CACHE_MAX_SIZE = 2000;
+const inferDomainCache = new Map<string, string | null>();
+
 /**
  * Infers a domain from a free-text description (e.g. "Slack workspace" -> "slack.com",
  * or "Account for linear.app" -> "linear.app").
@@ -243,28 +246,47 @@ export function inferDomainFromText(text: string): string | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
 
+  if (inferDomainCache.has(trimmed)) {
+    return inferDomainCache.get(trimmed) ?? null;
+  }
+
+  let result: string | null = null;
+
   // 1. Explicit domain or URL mentioned inside the description (avoid matching email addresses).
   const withoutEmails = trimmed.replace(/\S+@\S+\.\S+/g, " ");
   const domainMatch = EXPLICIT_DOMAIN_REGEX.exec(withoutEmails);
   if (domainMatch?.[1]) {
     const normalized = normalizeDomain(domainMatch[1]);
-    if (normalized) return normalized;
-  }
-
-  // 2. Exact match for short/ambiguous brand names like "X" or "Max".
-  const lower = trimmed.toLowerCase();
-  if (EXACT_ONLY_SERVICE_DOMAINS[lower]) {
-    return EXACT_ONLY_SERVICE_DOMAINS[lower]!;
-  }
-
-  // 3. Curated service name match on word boundaries.
-  for (const entry of COMPILED_PATTERNS) {
-    if (entry.regex.test(lower)) {
-      return entry.domain;
+    if (normalized) {
+      result = normalized;
     }
   }
 
-  return null;
+  if (result === null) {
+    // 2. Exact match for short/ambiguous brand names like "X" or "Max".
+    const lower = trimmed.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(EXACT_ONLY_SERVICE_DOMAINS, lower)) {
+      result = EXACT_ONLY_SERVICE_DOMAINS[lower]!;
+    } else {
+      // 3. Curated service name match on word boundaries.
+      for (const entry of COMPILED_PATTERNS) {
+        if (entry.regex.test(lower)) {
+          result = entry.domain;
+          break;
+        }
+      }
+    }
+  }
+
+  if (inferDomainCache.size >= INFER_DOMAIN_CACHE_MAX_SIZE) {
+    const oldestKey = inferDomainCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      inferDomainCache.delete(oldestKey);
+    }
+  }
+  inferDomainCache.set(trimmed, result);
+
+  return result;
 }
 
 /**

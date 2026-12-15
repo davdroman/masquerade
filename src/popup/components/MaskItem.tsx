@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { resolveMaskDomain } from "../../lib/serviceDomains";
+import { memo, useEffect, useState, type FormEvent } from "react";
+import { resolveMaskDomain, type ResolvedDomain } from "../../lib/serviceDomains";
 import type {
   MaskedEmailState,
   MaskedEmailWithAccount,
@@ -12,10 +12,11 @@ type BusyAction = "toggle" | "delete" | "destroy" | "edit" | null;
 
 interface MaskItemProps {
   mask: MaskedEmailWithAccount;
+  resolvedDomain?: ResolvedDomain | null;
   highlighted?: boolean;
   showAccountBadge: boolean;
   remoteFaviconFallback: boolean;
-  copiedEmail: string | null;
+  isCopied: boolean;
   onCopy: (email: string) => void;
   onUpdate: (
     accountId: string,
@@ -25,23 +26,33 @@ interface MaskItemProps {
   onDestroy: (accountId: string, maskId: string) => Promise<void>;
 }
 
+const SAME_YEAR_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+});
+
+const OTHER_YEAR_DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
+
 function formatDate(iso: string): string {
   if (!iso) return "";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
-  });
+  return date.getFullYear() === new Date().getFullYear()
+    ? SAME_YEAR_DATE_FORMATTER.format(date)
+    : OTHER_YEAR_DATE_FORMATTER.format(date);
 }
 
-export function MaskItem({
+export const MaskItem = memo(function MaskItem({
   mask,
+  resolvedDomain,
   highlighted = false,
   showAccountBadge,
   remoteFaviconFallback,
-  copiedEmail,
+  isCopied,
   onCopy,
   onUpdate,
   onDestroy,
@@ -60,6 +71,7 @@ export function MaskItem({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      event.stopPropagation();
       if (editing) {
         setEditing(false);
         setDraftDomain(mask.forDomain);
@@ -68,12 +80,11 @@ export function MaskItem({
         setConfirmMode(null);
       }
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [editing, confirmMode, mask.forDomain, mask.description]);
 
-  const isCopied = copiedEmail === mask.email;
-  const resolved = resolveMaskDomain(mask);
+  const resolved = resolvedDomain !== undefined ? resolvedDomain : resolveMaskDomain(mask);
   const isMuted = mask.state === "disabled" || mask.state === "deleted";
   const isEnabledOrPending = mask.state === "enabled" || mask.state === "pending";
   const canDestroy = mask.lastMessageAt === null;
@@ -321,7 +332,7 @@ export function MaskItem({
       </div>
     </div>
   );
-}
+});
 
 function modeLabel(mode: "delete" | "destroy"): string {
   return mode === "destroy" ? "Delete Forever" : "Delete";

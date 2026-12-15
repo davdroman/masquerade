@@ -6,6 +6,7 @@ import {
   requestInlineHostPermission,
   syncInlineContentScript,
 } from "../../lib/inlineHelper";
+import { parseShortcutKeys } from "../../lib/shortcut";
 import type { DisplayMode, ExtensionSettings, FastmailAccount } from "../../lib/types";
 import { AccountForm } from "./AccountForm";
 import { ArrowDownIcon, ArrowUpIcon, DragGripIcon } from "./Icons";
@@ -20,36 +21,6 @@ interface AccountsViewProps {
   onReorderAccounts: (fromIndex: number, toIndex: number) => Promise<void>;
   onRemoveAccount: (accountId: string) => Promise<void>;
   onBack: () => void;
-}
-
-const MAC_MODIFIER_GLYPHS = new Set(["⌘", "⇧", "⌥", "⌃", "⌫", "⏎", "⇥", "⎋", "↑", "↓", "←", "→"]);
-
-function parseShortcutKeys(shortcut: string): string[] {
-  const trimmed = shortcut.trim();
-  if (!trimmed) return [];
-  if (trimmed.includes("+")) {
-    return trimmed
-      .split("+")
-      .map((part) => part.trim())
-      .filter(Boolean);
-  }
-  const tokens: string[] = [];
-  let rest = "";
-  for (const ch of Array.from(trimmed)) {
-    if (MAC_MODIFIER_GLYPHS.has(ch)) {
-      if (rest) {
-        tokens.push(rest);
-        rest = "";
-      }
-      tokens.push(ch);
-    } else if (ch.trim()) {
-      rest += ch;
-    }
-  }
-  if (rest) {
-    tokens.push(rest);
-  }
-  return tokens;
 }
 
 export function AccountsView({
@@ -160,11 +131,12 @@ export function AccountsView({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         setConfirmRemoveId(null);
       }
     }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [confirmRemoveId]);
 
   async function saveRename(accountId: string) {
@@ -239,22 +211,17 @@ export function AccountsView({
         <div className="shortcut-controls">
           {shortcut ? (
             <>
-              <button
-                type="button"
-                className="shortcut-keys-btn"
-                title="Change keyboard shortcut"
-                aria-label={`Keyboard shortcut ${shortcut}. Click to change`}
-                onClick={handleOpenShortcuts}
-              >
+              <span className="shortcut-keys" aria-hidden="true">
                 {parseShortcutKeys(shortcut).map((key, i) => (
                   <kbd key={`${key}-${i}`} className="shortcut-key">
                     {key}
                   </kbd>
                 ))}
-              </button>
+              </span>
               <button
                 type="button"
                 className="btn-ghost shortcut-edit-btn"
+                aria-label={`Edit keyboard shortcut (${shortcut})`}
                 onClick={handleOpenShortcuts}
               >
                 Edit
@@ -290,6 +257,7 @@ export function AccountsView({
           </div>
           <input
             type="checkbox"
+            role="switch"
             className="toggle-checkbox"
             checked={settings.inlineEmailHelper}
             disabled={inlineBusy}
@@ -308,6 +276,7 @@ export function AccountsView({
             </div>
             <input
               type="checkbox"
+              role="switch"
               className="toggle-checkbox"
               checked={settings.inlineShowExisting}
               onChange={(e) => void onUpdateSettings({ inlineShowExisting: e.target.checked })}
@@ -328,6 +297,7 @@ export function AccountsView({
         </div>
         <input
           type="checkbox"
+          role="switch"
           className="toggle-checkbox"
           checked={settings.remoteFaviconFallback}
           onChange={(e) => void onUpdateSettings({ remoteFaviconFallback: e.target.checked })}
@@ -348,6 +318,7 @@ export function AccountsView({
         <p>
           This extension is open source, so you can inspect every line of code on{" "}
           <a
+            className="inline-link"
             href="https://github.com/davdroman/masquerade"
             target="_blank"
             rel="noreferrer"
@@ -438,12 +409,14 @@ export function AccountsView({
                 <div className="input-row">
                   <input
                     className="input"
+                    aria-label={`Account name for ${account.username}`}
                     value={draftLabel}
                     onChange={(e) => setDraftLabel(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") void saveRename(account.id);
                       if (e.key === "Escape") {
                         e.preventDefault();
+                        e.stopPropagation();
                         setEditingId(null);
                       }
                     }}

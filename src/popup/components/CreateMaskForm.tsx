@@ -48,6 +48,8 @@ export function CreateMaskForm({
   const prefixError = validateEmailPrefix(emailPrefix);
   const selectedAccount = accounts.find((a) => a.id === accountId) ?? accounts[0];
   const selectedMaskDomain = selectedAccount ? getAccountMaskDomain(selectedAccount) : "";
+  const prefixFeedbackId = "fme-create-prefix-feedback";
+  const hasPrefixFeedback = Boolean(prefixError || (emailPrefix.trim() && selectedMaskDomain));
 
   function handleForDomainChange(nextDomain: string) {
     setForDomain(nextDomain);
@@ -146,15 +148,17 @@ export function CreateMaskForm({
             onChange={(e) => setEmailPrefix(e.target.value.toLowerCase())}
             disabled={submitting}
             spellCheck={false}
+            aria-invalid={Boolean(prefixError)}
+            aria-describedby={hasPrefixFeedback ? prefixFeedbackId : undefined}
           />
           {prefixError ? (
-            <span className="field-error" role="alert">
+            <span id={prefixFeedbackId} className="field-error" role="alert">
               {prefixError}
             </span>
           ) : (
             emailPrefix.trim() &&
             selectedMaskDomain && (
-              <span className="field-hint">
+              <span id={prefixFeedbackId} className="field-hint">
                 Preview: <code>{emailPrefix.trim()}.1234@{selectedMaskDomain}</code>
               </span>
             )

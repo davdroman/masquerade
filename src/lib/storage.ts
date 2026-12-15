@@ -11,7 +11,7 @@ import type {
 const ACCOUNTS_KEY = "fastmail_accounts";
 const SELECTED_ACCOUNT_KEY = "selected_account_id";
 const SETTINGS_KEY = "extension_settings";
-const MASKED_EMAILS_CACHE_KEY = "maskedEmailsCache";
+export const MASKED_EMAILS_CACHE_KEY = "maskedEmailsCache";
 
 const VALID_MASKED_EMAIL_STATES = new Set<MaskedEmailState>([
   "enabled",
@@ -312,7 +312,9 @@ export async function removeAccount(accountId: string): Promise<StorageData> {
   };
 }
 
-export function onAccountsChanged(callback: (accounts: FastmailAccount[]) => void): () => void {
+export function onAccountsChanged(
+  callback: (accounts: FastmailAccount[], prevAccounts?: FastmailAccount[]) => void,
+): () => void {
   const listener = (
     changes: Record<string, chrome.storage.StorageChange>,
     areaName: string,
@@ -321,7 +323,10 @@ export function onAccountsChanged(callback: (accounts: FastmailAccount[]) => voi
       const next = Array.isArray(changes[ACCOUNTS_KEY].newValue)
         ? (changes[ACCOUNTS_KEY].newValue as FastmailAccount[])
         : [];
-      callback(next);
+      const prev = Array.isArray(changes[ACCOUNTS_KEY].oldValue)
+        ? (changes[ACCOUNTS_KEY].oldValue as FastmailAccount[])
+        : undefined;
+      callback(next, prev);
     }
   };
   chrome.storage.onChanged.addListener(listener);
@@ -329,14 +334,19 @@ export function onAccountsChanged(callback: (accounts: FastmailAccount[]) => voi
 }
 
 export function onSettingsChanged(
-  callback: (settings: ExtensionSettings) => void,
+  callback: (settings: ExtensionSettings, prevSettings?: ExtensionSettings) => void,
 ): () => void {
   const listener = (
     changes: Record<string, chrome.storage.StorageChange>,
     areaName: string,
   ) => {
     if (areaName === "local" && changes[SETTINGS_KEY]) {
-      callback(parseSettings(changes[SETTINGS_KEY].newValue));
+      const next = parseSettings(changes[SETTINGS_KEY].newValue);
+      const prev =
+        changes[SETTINGS_KEY].oldValue !== undefined
+          ? parseSettings(changes[SETTINGS_KEY].oldValue)
+          : undefined;
+      callback(next, prev);
     }
   };
   chrome.storage.onChanged.addListener(listener);

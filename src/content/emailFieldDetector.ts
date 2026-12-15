@@ -117,10 +117,28 @@ export function isEmailInputCandidate(input: EmailInputDescriptor): boolean {
 }
 
 /**
- * DOM element check combining visibility with `isEmailInputCandidate`.
+ * DOM element check combining `isEmailInputCandidate` with visibility checks.
+ * Runs cheap attribute checks first to avoid forced synchronous layout on non-email inputs.
  */
 export function isEmailFieldElement(el: Element | null): el is HTMLInputElement {
   if (!el || !(el instanceof HTMLInputElement)) {
+    return false;
+  }
+
+  if (
+    !isEmailInputCandidate({
+      tagName: el.tagName,
+      type: el.getAttribute("type") ?? el.type ?? "",
+      name: el.name || "",
+      id: el.id || "",
+      autocomplete: el.getAttribute("autocomplete") ?? "",
+      placeholder: el.placeholder || "",
+      ariaLabel: el.getAttribute("aria-label") ?? "",
+      role: el.getAttribute("role") ?? "",
+      disabled: el.disabled,
+      readOnly: el.readOnly,
+    })
+  ) {
     return false;
   }
 
@@ -136,18 +154,7 @@ export function isEmailFieldElement(el: Element | null): el is HTMLInputElement 
     }
   }
 
-  return isEmailInputCandidate({
-    tagName: el.tagName,
-    type: el.getAttribute("type") ?? el.type ?? "",
-    name: el.name || "",
-    id: el.id || "",
-    autocomplete: el.getAttribute("autocomplete") ?? "",
-    placeholder: el.placeholder || "",
-    ariaLabel: el.getAttribute("aria-label") ?? "",
-    role: el.getAttribute("role") ?? "",
-    disabled: el.disabled,
-    readOnly: el.readOnly,
-  });
+  return true;
 }
 
 /**

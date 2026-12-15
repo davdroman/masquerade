@@ -18,6 +18,9 @@ const VIEWPORT_MARGIN = 8;
 const ANCHOR_GAP = 6;
 const POPOVER_WIDTH = 320;
 const TOAST_DURATION_MS = 2800;
+const CONTEXT_CACHE_TTL_MS = 10_000;
+
+let cachedShadowSheet: CSSStyleSheet | null | undefined;
 
 type SuccessContext = Extract<InlineContextResponse, { ok: true }>;
 type OverlayMode = "hidden" | "pill" | "popover";
@@ -193,20 +196,6 @@ const SHADOW_STYLES = `
     flex-shrink: 0;
   }
 
-  .fme-pill-chip {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: var(--surface-selected);
-    border: 1px solid var(--border-highlight-soft);
-    color: var(--accent);
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.35;
-    font-variant-numeric: tabular-nums;
-  }
-
   .fme-pill-domain {
     color: var(--text-muted);
     font-size: 11.5px;
@@ -223,10 +212,11 @@ const SHADOW_STYLES = `
     flex-shrink: 0;
   }
 
-  /* Expanded Popover */
-  .fme-popover {
+  /* Stage 1: Existing Masks Dropdown Menu */
+  .fme-menu {
     width: ${POPOVER_WIDTH}px;
     max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -236,15 +226,213 @@ const SHADOW_STYLES = `
     flex-direction: column;
   }
 
+  .fme-existing-list {
+    display: flex;
+    flex-direction: column;
+    padding: 4px;
+    gap: 2px;
+    max-height: 180px;
+    overflow-y: auto;
+    min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .fme-existing-row {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text);
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font: inherit;
+    transition: border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .fme-existing-row:hover {
+    background: var(--surface-highlight);
+    border-color: var(--border-highlight-soft);
+  }
+
+  .fme-existing-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--surface-highlight);
+  }
+
+  .fme-row-icon {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .fme-existing-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .fme-existing-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .fme-existing-desc {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .fme-account-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--surface-selected);
+    border: 1px solid var(--border-highlight-soft);
+    border-radius: 4px;
+    padding: 0 5px;
+    line-height: 1.45;
+    flex-shrink: 0;
+    max-width: 88px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fme-existing-email {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .fme-fill-hint {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+    padding-left: 4px;
+  }
+
+  .fme-menu-footer {
+    padding: 4px;
+    border-top: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .fme-menu-create-btn {
+    appearance: none;
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-strong);
+    padding: 7px 9px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .fme-menu-create-btn:hover {
+    background: var(--surface-hover);
+  }
+
+  .fme-menu-create-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: var(--surface-hover);
+  }
+
+  .fme-menu-create-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--surface-selected);
+    border: 1px solid var(--border-highlight-soft);
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .fme-menu-create-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .fme-menu-chevron {
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Stage 2: Create New Popover */
+  .fme-popover {
+    width: ${POPOVER_WIDTH}px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-popover);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fme-popover:focus {
+    outline: none;
+  }
+
   .fme-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 9px 10px 9px 11px;
+    padding: 9px 10px;
     background: var(--header-bg);
     border-bottom: 1px solid var(--header-border);
     color: var(--header-fg);
+    flex-shrink: 0;
+  }
+
+  .fme-header-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
   }
 
   .fme-brand {
@@ -283,6 +471,7 @@ const SHADOW_STYLES = `
     white-space: nowrap;
   }
 
+  .fme-icon-btn,
   .fme-close-btn {
     appearance: none;
     border: 1px solid transparent;
@@ -300,11 +489,13 @@ const SHADOW_STYLES = `
     transition: background-color 120ms ease, color 120ms ease;
   }
 
+  .fme-icon-btn:hover,
   .fme-close-btn:hover {
     background: var(--btn-subtle-bg-hover);
     color: var(--btn-subtle-fg-hover);
   }
 
+  .fme-icon-btn:focus-visible,
   .fme-close-btn:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
@@ -316,135 +507,10 @@ const SHADOW_STYLES = `
     flex-direction: column;
     gap: 10px;
     background: var(--surface);
-  }
-
-  .fme-section {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .fme-section-label {
-    margin: 0;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
-  .fme-section-label-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .fme-divider {
-    height: 1px;
-    background: var(--border-subtle);
-    margin: 0;
-    border: 0;
-  }
-
-  /* Existing Masks List */
-  .fme-existing-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    max-height: 204px;
     overflow-y: auto;
+    min-height: 0;
     scrollbar-width: thin;
     scrollbar-color: var(--scrollbar-thumb) transparent;
-  }
-
-  .fme-existing-row {
-    appearance: none;
-    width: 100%;
-    text-align: left;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    background: var(--surface-subtle);
-    color: var(--text);
-    padding: 7px 9px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    cursor: pointer;
-    font: inherit;
-    transition: border-color 120ms ease, background-color 120ms ease;
-  }
-
-  .fme-existing-row:hover {
-    background: var(--surface-highlight);
-    border-color: var(--border-highlight-soft);
-  }
-
-  .fme-existing-row:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-
-  .fme-existing-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .fme-existing-desc {
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-strong);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-  }
-
-  .fme-account-badge {
-    font-size: 10.5px;
-    font-weight: 600;
-    color: var(--accent);
-    background: var(--surface-selected);
-    border: 1px solid var(--border-highlight-soft);
-    border-radius: 4px;
-    padding: 0 6px;
-    line-height: 1.5;
-    flex-shrink: 0;
-    max-width: 92px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .fme-existing-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .fme-existing-email {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11.5px;
-    color: var(--text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-  }
-
-  .fme-fill-hint {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--accent);
-    flex-shrink: 0;
   }
 
   /* Create New Form */
@@ -491,6 +557,12 @@ const SHADOW_STYLES = `
   .fme-input:focus {
     outline: none;
     border-color: var(--accent);
+  }
+
+  .fme-input[aria-invalid="true"],
+  .fme-input[aria-invalid="true"]:hover:not(:disabled),
+  .fme-input[aria-invalid="true"]:focus {
+    border-color: var(--danger);
   }
 
   .fme-input:focus-visible {
@@ -570,8 +642,14 @@ const SHADOW_STYLES = `
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
     transition: background-color 120ms ease;
+  }
+
+  .fme-btn-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .fme-btn-primary:hover:not(:disabled) {
@@ -628,7 +706,7 @@ const SHADOW_STYLES = `
     gap: 6px;
     font-size: 12px;
     font-weight: 600;
-    color: var(--accent);
+    color: var(--success);
   }
 
   .fme-toast-actions {
@@ -640,6 +718,7 @@ const SHADOW_STYLES = `
 
   .fme-toast-copy {
     appearance: none;
+    min-height: 24px;
     border: 1px solid var(--border);
     background: var(--surface-subtle);
     color: var(--text-strong);
@@ -648,6 +727,9 @@ const SHADOW_STYLES = `
     font: inherit;
     font-size: 11px;
     font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     transition: border-color 120ms ease, background-color 120ms ease;
   }
@@ -657,11 +739,30 @@ const SHADOW_STYLES = `
     background: var(--surface-hover);
   }
 
+  .fme-toast-copy:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
   .fme-toast-email {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 11.5px;
     color: var(--text-strong);
     word-break: break-all;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fme-pill,
+    .fme-pill-trigger,
+    .fme-icon-btn,
+    .fme-close-btn,
+    .fme-existing-row,
+    .fme-menu-create-btn,
+    .fme-input,
+    .fme-btn-primary,
+    .fme-toast-copy {
+      transition: none;
+    }
   }
 `;
 
@@ -690,6 +791,24 @@ function createBrandMaskSvg(size: number): SVGSVGElement {
 function createChevronDownSvg(): SVGSVGElement {
   const wrapper = document.createElement("div");
   wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><polyline points="6.25 9.13 12 14.88 17.75 9.13"/></svg>`;
+  return wrapper.firstElementChild as SVGSVGElement;
+}
+
+function createChevronRightSvg(): SVGSVGElement {
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><polyline points="9.13 6.25 14.88 12 9.13 17.75"/></svg>`;
+  return wrapper.firstElementChild as SVGSVGElement;
+}
+
+function createPlusSvg(size = 11): SVGSVGElement {
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+  return wrapper.firstElementChild as SVGSVGElement;
+}
+
+function createArrowLeftSvg(size = 13): SVGSVGElement {
+  const wrapper = document.createElement("div");
+  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`;
   return wrapper.firstElementChild as SVGSVGElement;
 }
 
@@ -756,6 +875,27 @@ function sendRuntimeMessage<T>(message: InlineRequest): Promise<T | null> {
   });
 }
 
+function getShadowStyleSheet(): CSSStyleSheet | null {
+  if (cachedShadowSheet !== undefined) {
+    return cachedShadowSheet;
+  }
+  try {
+    if (
+      typeof CSSStyleSheet !== "undefined" &&
+      typeof CSSStyleSheet.prototype.replaceSync === "function"
+    ) {
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(SHADOW_STYLES);
+      cachedShadowSheet = sheet;
+      return sheet;
+    }
+  } catch {
+    // Fall back to <style> element when constructable stylesheets are unavailable.
+  }
+  cachedShadowSheet = null;
+  return null;
+}
+
 function clamp(value: number, min: number, max: number): number {
   if (max < min) return min;
   return Math.min(Math.max(value, min), max);
@@ -774,20 +914,69 @@ function installInlineHelper(): void {
   let suppressNextFocusTarget: HTMLInputElement | null = null;
 
   let host: HTMLDivElement | null = null;
+  let shadowRoot: ShadowRoot | null = null;
   let rootEl: HTMLDivElement | null = null;
   let overlayEl: HTMLDivElement | null = null;
   let toastWrapEl: HTMLDivElement | null = null;
 
   let activeInput: HTMLInputElement | null = null;
   let currentContext: SuccessContext | null = null;
+  let cachedContext: SuccessContext | null = null;
+  let cachedContextUrl = "";
+  let cachedContextAt = 0;
   let currentThemeMode: ThemeMode = "system";
   let mode: OverlayMode = "hidden";
   let requestSeq = 0;
   let repositionRaf: number | null = null;
   let toastTimer: number | null = null;
+  let toastVisible = false;
+  let activeListenersAttached = false;
+  let colorSchemeQuery: MediaQueryList | null = null;
+
+  function invalidateContextCache(): void {
+    cachedContext = null;
+    cachedContextUrl = "";
+    cachedContextAt = 0;
+  }
+
+  function handleColorSchemeChange(): void {
+    if (currentThemeMode === "system" && rootEl) {
+      rootEl.dataset.theme = resolveTheme("system");
+    }
+  }
+
+  function attachColorSchemeListener(): void {
+    if (colorSchemeQuery || typeof window.matchMedia !== "function") return;
+    colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    colorSchemeQuery.addEventListener?.("change", handleColorSchemeChange);
+  }
+
+  function detachColorSchemeListener(): void {
+    if (!colorSchemeQuery) return;
+    colorSchemeQuery.removeEventListener?.("change", handleColorSchemeChange);
+    colorSchemeQuery = null;
+  }
+
+  function attachActiveListeners(): void {
+    if (activeListenersAttached) return;
+    activeListenersAttached = true;
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    window.addEventListener("keydown", handleKeyDown, true);
+    window.addEventListener("scroll", scheduleReposition, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleReposition, { passive: true });
+  }
+
+  function detachActiveListeners(): void {
+    if (!activeListenersAttached) return;
+    activeListenersAttached = false;
+    document.removeEventListener("pointerdown", handlePointerDown, true);
+    window.removeEventListener("keydown", handleKeyDown, true);
+    window.removeEventListener("scroll", scheduleReposition, true);
+    window.removeEventListener("resize", scheduleReposition);
+  }
 
   function ensureShadowHost(): void {
-    if (host && host.isConnected && rootEl && overlayEl && toastWrapEl) {
+    if (host && host.isConnected && shadowRoot && rootEl && overlayEl && toastWrapEl) {
       return;
     }
 
@@ -799,9 +988,22 @@ function installInlineHelper(): void {
       "position:fixed;inset:0;width:0;height:0;overflow:visible;z-index:2147483647;pointer-events:none;";
 
     const shadow = host.attachShadow({ mode: "closed" });
+    shadowRoot = shadow;
 
-    const style = document.createElement("style");
-    style.textContent = SHADOW_STYLES;
+    const sheet = getShadowStyleSheet();
+    if (sheet && "adoptedStyleSheets" in shadow) {
+      try {
+        shadow.adoptedStyleSheets = [sheet];
+      } catch {
+        const style = document.createElement("style");
+        style.textContent = SHADOW_STYLES;
+        shadow.appendChild(style);
+      }
+    } else {
+      const style = document.createElement("style");
+      style.textContent = SHADOW_STYLES;
+      shadow.appendChild(style);
+    }
 
     rootEl = document.createElement("div");
     rootEl.className = "fme-root";
@@ -816,10 +1018,10 @@ function installInlineHelper(): void {
 
     rootEl.appendChild(overlayEl);
     rootEl.appendChild(toastWrapEl);
-    shadow.appendChild(style);
     shadow.appendChild(rootEl);
 
     (document.documentElement || document.body)?.appendChild(host);
+    attachColorSchemeListener();
   }
 
   function applyTheme(themeMode: ThemeMode): void {
@@ -830,9 +1032,11 @@ function installInlineHelper(): void {
   }
 
   function cleanupHostIfIdle(): void {
-    if (mode === "hidden" && toastTimer === null && host) {
+    if (mode === "hidden" && !toastVisible && toastTimer === null && host) {
+      detachColorSchemeListener();
       host.remove();
       host = null;
+      shadowRoot = null;
       rootEl = null;
       overlayEl = null;
       toastWrapEl = null;
@@ -843,6 +1047,7 @@ function installInlineHelper(): void {
     mode = "hidden";
     activeInput = null;
     currentContext = null;
+    detachActiveListeners();
     if (repositionRaf !== null) {
       window.cancelAnimationFrame(repositionRaf);
       repositionRaf = null;
@@ -900,15 +1105,40 @@ function installInlineHelper(): void {
       );
     });
 
-    const dismissToast = () => {
+    let remainingMs = TOAST_DURATION_MS;
+    let startedAt = Date.now();
+    let isHovered = false;
+    let isFocused = false;
+
+    const clearToastTimer = () => {
       if (toastTimer !== null) {
         window.clearTimeout(toastTimer);
         toastTimer = null;
       }
+    };
+
+    const dismissToast = () => {
+      clearToastTimer();
+      toastVisible = false;
       if (toastWrapEl) {
         toastWrapEl.textContent = "";
       }
       cleanupHostIfIdle();
+    };
+
+    const startToastTimer = () => {
+      if (!toastVisible || !toast.isConnected || isHovered || isFocused || toastTimer !== null) {
+        return;
+      }
+      startedAt = Date.now();
+      toastTimer = window.setTimeout(dismissToast, Math.max(remainingMs, 500));
+    };
+
+    const pauseToastTimer = () => {
+      if (toastTimer !== null) {
+        remainingMs = Math.max(0, remainingMs - (Date.now() - startedAt));
+        clearToastTimer();
+      }
     };
 
     const closeBtn = document.createElement("button");
@@ -931,7 +1161,27 @@ function installInlineHelper(): void {
     toast.appendChild(emailEl);
     toastWrapEl.appendChild(toast);
 
-    toastTimer = window.setTimeout(dismissToast, TOAST_DURATION_MS);
+    toast.addEventListener("mouseenter", () => {
+      isHovered = true;
+      pauseToastTimer();
+    });
+    toast.addEventListener("mouseleave", () => {
+      isHovered = false;
+      startToastTimer();
+    });
+    toast.addEventListener("focusin", () => {
+      isFocused = true;
+      pauseToastTimer();
+    });
+    toast.addEventListener("focusout", (event) => {
+      const nextTarget = event.relatedTarget as Node | null;
+      if (nextTarget && toast.contains(nextTarget)) return;
+      isFocused = false;
+      startToastTimer();
+    });
+
+    toastVisible = true;
+    startToastTimer();
   }
 
   function positionOverlay(): void {
@@ -1024,157 +1274,50 @@ function installInlineHelper(): void {
     ensureShadowHost();
     if (!overlayEl) return;
 
-    applyTheme(currentContext.theme);
-    mode = "pill";
-    overlayEl.hidden = false;
-    overlayEl.textContent = "";
-
-    const pill = document.createElement("div");
-    pill.className = "fme-pill";
-    pill.setAttribute("role", "region");
-    pill.setAttribute("aria-label", "Masquerade");
-
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "fme-pill-trigger";
-    trigger.addEventListener("mousedown", (event) => {
-      event.preventDefault();
-    });
-    trigger.addEventListener("click", () => {
-      renderPopover();
-    });
-
-    const iconWrap = document.createElement("span");
-    iconWrap.className = "fme-pill-icon";
-    iconWrap.appendChild(createBrandMaskSvg(16));
-    trigger.appendChild(iconWrap);
-
-    const existingCount = currentContext.showExisting ? currentContext.existingMasks.length : 0;
-
-    if (existingCount > 0) {
-      const label = document.createElement("span");
-      label.textContent = "Masked Email";
-      trigger.appendChild(label);
-
-      const chip = document.createElement("span");
-      chip.className = "fme-pill-chip";
-      chip.textContent = `${existingCount} existing`;
-      trigger.appendChild(chip);
-    } else {
-      const label = document.createElement("span");
-      label.textContent = "Create Masked Email";
-      trigger.appendChild(label);
-
-      if (currentContext.accounts.length === 1 && currentContext.accounts[0]?.defaultMaskDomain) {
-        const domainHint = document.createElement("span");
-        domainHint.className = "fme-pill-domain";
-        domainHint.textContent = `@${currentContext.accounts[0].defaultMaskDomain}`;
-        trigger.appendChild(domainHint);
-      }
-    }
-
-    const chevron = document.createElement("span");
-    chevron.className = "fme-pill-chevron";
-    chevron.appendChild(createChevronDownSvg());
-    trigger.appendChild(chevron);
-
-    pill.appendChild(trigger);
-    overlayEl.appendChild(pill);
-
-    positionOverlay();
-  }
-
-  function renderPopover(): void {
-    if (!activeInput || !currentContext) return;
-    ensureShadowHost();
-    if (!overlayEl) return;
-
     const targetInput = activeInput;
     const context = currentContext;
 
     applyTheme(context.theme);
-    mode = "popover";
+    mode = "pill";
+    attachActiveListeners();
     overlayEl.hidden = false;
     overlayEl.textContent = "";
 
-    const popover = document.createElement("div");
-    popover.className = "fme-popover";
-    popover.setAttribute("role", "dialog");
-    popover.setAttribute("aria-label", "Masquerade");
+    const hasExisting = context.showExisting && context.existingMasks.length > 0;
 
-    // Header
-    const header = document.createElement("div");
-    header.className = "fme-header";
-
-    const brand = document.createElement("div");
-    brand.className = "fme-brand";
-    brand.appendChild(createBrandMaskSvg(18));
-    const titleSpan = document.createElement("span");
-    titleSpan.textContent = "Masquerade";
-    brand.appendChild(titleSpan);
-
-    const headerRight = document.createElement("div");
-    headerRight.className = "fme-header-right";
-
-    if (context.siteDomain) {
-      const siteBadge = document.createElement("span");
-      siteBadge.className = "fme-site-badge";
-      siteBadge.textContent = context.siteDomain;
-      siteBadge.title = context.siteDomain;
-      headerRight.appendChild(siteBadge);
-    }
-
-    const closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "fme-close-btn";
-    closeBtn.setAttribute("aria-label", "Close Masquerade");
-    closeBtn.title = "Close (Esc)";
-    closeBtn.appendChild(createCloseSvg(13));
-    closeBtn.addEventListener("click", (event) => {
-      hideOverlay();
-      if (event.detail === 0) {
-        refocusWithoutReopening(targetInput);
-      }
-    });
-    headerRight.appendChild(closeBtn);
-
-    header.appendChild(brand);
-    header.appendChild(headerRight);
-    popover.appendChild(header);
-
-    // Body
-    const body = document.createElement("div");
-    body.className = "fme-body";
-
-    const showExistingList = context.showExisting && context.existingMasks.length > 0;
-    let firstExistingBtn: HTMLButtonElement | null = null;
-
-    if (showExistingList) {
-      const existingSection = document.createElement("div");
-      existingSection.className = "fme-section";
-
-      const sectionLabel = document.createElement("div");
-      sectionLabel.className = "fme-section-label";
-      const labelText = document.createElement("span");
-      labelText.className = "fme-section-label-text";
-      labelText.textContent = context.siteDomain
-        ? `EXISTING FOR ${context.siteDomain.toUpperCase()}`
-        : "EXISTING MASKED EMAILS";
-      sectionLabel.appendChild(labelText);
-      existingSection.appendChild(sectionLabel);
+    if (hasExisting) {
+      // Stage 1 Case B: Dropdown menu listing 1-click existing masked emails + Create new action
+      const menu = document.createElement("div");
+      menu.className = "fme-menu";
+      menu.setAttribute("role", "menu");
+      menu.setAttribute(
+        "aria-label",
+        context.siteDomain ? `Masked emails for ${context.siteDomain}` : "Masquerade",
+      );
 
       const list = document.createElement("div");
       list.className = "fme-existing-list";
 
-      context.existingMasks.forEach((mask: InlineExistingMask, index: number) => {
+      for (const mask of context.existingMasks as InlineExistingMask[]) {
         const row = document.createElement("button");
         row.type = "button";
         row.className = "fme-existing-row";
+        row.setAttribute("role", "menuitem");
+        row.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+        });
         row.addEventListener("click", () => {
           completeFill(targetInput, mask.email, "Masked email filled");
         });
 
-        const top = document.createElement("div");
+        const iconWrap = document.createElement("span");
+        iconWrap.className = "fme-row-icon";
+        iconWrap.appendChild(createBrandMaskSvg(16));
+
+        const main = document.createElement("span");
+        main.className = "fme-existing-main";
+
+        const top = document.createElement("span");
         top.className = "fme-existing-top";
 
         const desc = document.createElement("span");
@@ -1190,48 +1333,198 @@ function installInlineHelper(): void {
           top.appendChild(accBadge);
         }
 
-        const bottom = document.createElement("div");
-        bottom.className = "fme-existing-bottom";
-
         const emailSpan = document.createElement("span");
         emailSpan.className = "fme-existing-email";
         emailSpan.textContent = mask.email;
         emailSpan.title = mask.email;
 
+        main.appendChild(top);
+        main.appendChild(emailSpan);
+
         const fillHint = document.createElement("span");
         fillHint.className = "fme-fill-hint";
         fillHint.textContent = "Fill";
 
-        bottom.appendChild(emailSpan);
-        bottom.appendChild(fillHint);
-
-        row.appendChild(top);
-        row.appendChild(bottom);
+        row.appendChild(iconWrap);
+        row.appendChild(main);
+        row.appendChild(fillHint);
         list.appendChild(row);
+      }
 
-        if (index === 0) {
-          firstExistingBtn = row;
-        }
+      const footer = document.createElement("div");
+      footer.className = "fme-menu-footer";
+
+      const createBtn = document.createElement("button");
+      createBtn.type = "button";
+      createBtn.className = "fme-menu-create-btn";
+      createBtn.setAttribute("role", "menuitem");
+      createBtn.setAttribute("aria-haspopup", "dialog");
+      createBtn.setAttribute("aria-expanded", "false");
+      createBtn.addEventListener("mousedown", (event) => {
+        event.preventDefault();
+      });
+      createBtn.addEventListener("click", (event) => {
+        renderPopover(event.detail === 0);
       });
 
-      existingSection.appendChild(list);
-      body.appendChild(existingSection);
+      const createIcon = document.createElement("span");
+      createIcon.className = "fme-menu-create-icon";
+      createIcon.appendChild(createPlusSvg(11));
 
-      const divider = document.createElement("hr");
-      divider.className = "fme-divider";
-      body.appendChild(divider);
+      const createLabel = document.createElement("span");
+      createLabel.className = "fme-menu-create-label";
+      createLabel.textContent = "Create new masked email";
+
+      const chevron = document.createElement("span");
+      chevron.className = "fme-menu-chevron";
+      chevron.appendChild(createChevronRightSvg());
+
+      createBtn.appendChild(createIcon);
+      createBtn.appendChild(createLabel);
+      createBtn.appendChild(chevron);
+      footer.appendChild(createBtn);
+
+      menu.appendChild(list);
+      menu.appendChild(footer);
+      overlayEl.appendChild(menu);
+
+      positionOverlay();
+      return;
     }
 
-    // Create New Section
-    const createSection = document.createElement("div");
-    createSection.className = "fme-section";
+    // Stage 1 Case A: Compact Create Masked Email pill (no existing masks for this site)
+    const pill = document.createElement("div");
+    pill.className = "fme-pill";
+    pill.setAttribute("role", "region");
+    pill.setAttribute("aria-label", "Masquerade");
 
-    if (showExistingList) {
-      const createLabel = document.createElement("div");
-      createLabel.className = "fme-section-label";
-      createLabel.textContent = "CREATE NEW";
-      createSection.appendChild(createLabel);
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "fme-pill-trigger";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.addEventListener("mousedown", (event) => {
+      event.preventDefault();
+    });
+    trigger.addEventListener("click", (event) => {
+      renderPopover(event.detail === 0);
+    });
+
+    const iconWrap = document.createElement("span");
+    iconWrap.className = "fme-pill-icon";
+    iconWrap.appendChild(createBrandMaskSvg(16));
+    trigger.appendChild(iconWrap);
+
+    const label = document.createElement("span");
+    label.textContent = "Create Masked Email";
+    trigger.appendChild(label);
+
+    if (context.accounts.length === 1 && context.accounts[0]?.defaultMaskDomain) {
+      const domainHint = document.createElement("span");
+      domainHint.className = "fme-pill-domain";
+      domainHint.textContent = `@${context.accounts[0].defaultMaskDomain}`;
+      trigger.appendChild(domainHint);
     }
+
+    const chevron = document.createElement("span");
+    chevron.className = "fme-pill-chevron";
+    chevron.appendChild(createChevronDownSvg());
+    trigger.appendChild(chevron);
+
+    pill.appendChild(trigger);
+    overlayEl.appendChild(pill);
+
+    positionOverlay();
+  }
+
+  function renderPopover(openedViaKeyboard = false): void {
+    if (!activeInput || !currentContext) return;
+    ensureShadowHost();
+    if (!overlayEl) return;
+
+    const targetInput = activeInput;
+    const context = currentContext;
+    const hasExisting = context.showExisting && context.existingMasks.length > 0;
+
+    applyTheme(context.theme);
+    mode = "popover";
+    attachActiveListeners();
+    overlayEl.hidden = false;
+    overlayEl.textContent = "";
+
+    const popover = document.createElement("div");
+    popover.className = "fme-popover";
+    popover.tabIndex = -1;
+    popover.setAttribute("role", "dialog");
+    popover.setAttribute("aria-label", "Create Masked Email");
+
+    // Header
+    const header = document.createElement("div");
+    header.className = "fme-header";
+
+    const headerLeft = document.createElement("div");
+    headerLeft.className = "fme-header-left";
+
+    if (hasExisting) {
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "fme-icon-btn fme-back-btn";
+      backBtn.setAttribute("aria-label", "Back to existing masked emails");
+      backBtn.title = "Back";
+      backBtn.appendChild(createArrowLeftSvg(13));
+      backBtn.addEventListener("click", (event) => {
+        const viaKeyboard = event.detail === 0;
+        renderPill();
+        if (viaKeyboard) {
+          const firstMenuItem = overlayEl?.querySelector<HTMLButtonElement>(".fme-menu button");
+          firstMenuItem?.focus();
+        } else {
+          refocusWithoutReopening(targetInput);
+        }
+      });
+      headerLeft.appendChild(backBtn);
+    }
+
+    const brand = document.createElement("div");
+    brand.className = "fme-brand";
+    brand.appendChild(createBrandMaskSvg(18));
+    const titleSpan = document.createElement("span");
+    titleSpan.textContent = "Masquerade";
+    brand.appendChild(titleSpan);
+    headerLeft.appendChild(brand);
+
+    const headerRight = document.createElement("div");
+    headerRight.className = "fme-header-right";
+
+    if (context.siteDomain) {
+      const siteBadge = document.createElement("span");
+      siteBadge.className = "fme-site-badge";
+      siteBadge.textContent = context.siteDomain;
+      siteBadge.title = context.siteDomain;
+      headerRight.appendChild(siteBadge);
+    }
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "fme-icon-btn fme-close-btn";
+    closeBtn.setAttribute("aria-label", "Close Masquerade");
+    closeBtn.title = "Close (Esc)";
+    closeBtn.appendChild(createCloseSvg(13));
+    closeBtn.addEventListener("click", (event) => {
+      hideOverlay();
+      if (event.detail === 0) {
+        refocusWithoutReopening(targetInput);
+      }
+    });
+    headerRight.appendChild(closeBtn);
+
+    header.appendChild(headerLeft);
+    header.appendChild(headerRight);
+    popover.appendChild(header);
+
+    // Body (Create New form only)
+    const body = document.createElement("div");
+    body.className = "fme-body";
 
     const form = document.createElement("form");
     form.className = "fme-form";
@@ -1279,7 +1572,7 @@ function installInlineHelper(): void {
     const descLabel = document.createElement("label");
     descLabel.className = "fme-label";
     descLabel.htmlFor = "fme-inline-desc";
-    descLabel.textContent = "Description";
+    descLabel.textContent = "Description (optional)";
 
     const descInput = document.createElement("input");
     descInput.id = "fme-inline-desc";
@@ -1310,7 +1603,9 @@ function installInlineHelper(): void {
     prefixInput.autocomplete = "off";
     prefixInput.spellcheck = false;
 
+    const prefixFeedbackId = "fme-inline-prefix-feedback";
     const prefixFeedback = document.createElement("div");
+    prefixFeedback.id = prefixFeedbackId;
     prefixFeedback.hidden = true;
 
     prefixField.appendChild(prefixLabel);
@@ -1329,6 +1624,9 @@ function installInlineHelper(): void {
     const submitBtn = document.createElement("button");
     submitBtn.type = "submit";
     submitBtn.className = "fme-btn-primary";
+    const submitLabel = document.createElement("span");
+    submitLabel.className = "fme-btn-label";
+    submitBtn.appendChild(submitLabel);
     form.appendChild(submitBtn);
 
     let submitting = false;
@@ -1339,12 +1637,16 @@ function installInlineHelper(): void {
       const prefixError = validateEmailPrefix(prefixValue);
 
       if (prefixError) {
+        prefixInput.setAttribute("aria-invalid", "true");
+        prefixInput.setAttribute("aria-describedby", prefixFeedbackId);
         prefixFeedback.hidden = false;
         prefixFeedback.className = "fme-field-error";
         prefixFeedback.setAttribute("role", "alert");
         prefixFeedback.textContent = prefixError;
       } else if (prefixValue) {
         const previewDomain = getPreviewDomain(account);
+        prefixInput.setAttribute("aria-invalid", "false");
+        prefixInput.setAttribute("aria-describedby", prefixFeedbackId);
         prefixFeedback.hidden = false;
         prefixFeedback.className = "fme-hint";
         prefixFeedback.removeAttribute("role");
@@ -1352,20 +1654,25 @@ function installInlineHelper(): void {
         prefixFeedback.append("Preview: ");
         const code = document.createElement("code");
         code.textContent = previewDomain
-          ? `${prefixValue}.xxxx@${previewDomain}`
-          : `${prefixValue}.xxxx`;
+          ? `${prefixValue}.1234@${previewDomain}`
+          : `${prefixValue}.1234`;
         prefixFeedback.appendChild(code);
       } else {
+        prefixInput.setAttribute("aria-invalid", "false");
+        prefixInput.removeAttribute("aria-describedby");
         prefixFeedback.hidden = true;
         prefixFeedback.textContent = "";
       }
 
       if (submitting) {
-        submitBtn.textContent = "Creating…";
+        submitLabel.textContent = "Creating…";
+        submitBtn.removeAttribute("title");
         submitBtn.disabled = true;
       } else {
         const knownDomain = account?.defaultMaskDomain;
-        submitBtn.textContent = knownDomain ? `Create & Fill @${knownDomain}` : "Create & Fill";
+        const labelText = knownDomain ? `Create & Fill @${knownDomain}` : "Create & Fill";
+        submitLabel.textContent = labelText;
+        submitBtn.title = labelText;
         submitBtn.disabled = Boolean(prefixError);
       }
     };
@@ -1410,6 +1717,7 @@ function installInlineHelper(): void {
       if (accountSelect) accountSelect.disabled = true;
       syncDynamicUi();
 
+      invalidateContextCache();
       void sendRuntimeMessage<InlineCreateResponse>({
         type: "FME_CREATE_MASKED_EMAIL",
         accountId: account.id,
@@ -1417,6 +1725,9 @@ function installInlineHelper(): void {
         description: descInput.value.trim(),
         emailPrefix: prefixValue || undefined,
       }).then((response) => {
+        if (response && response.ok) {
+          invalidateContextCache();
+        }
         if (mode !== "popover" || activeInput !== targetInput) {
           return;
         }
@@ -1440,19 +1751,18 @@ function installInlineHelper(): void {
 
     syncDynamicUi();
 
-    createSection.appendChild(form);
-    body.appendChild(createSection);
+    body.appendChild(form);
     popover.appendChild(body);
     overlayEl.appendChild(popover);
 
     positionOverlay();
 
-    if (firstExistingBtn) {
-      (firstExistingBtn as HTMLButtonElement).focus();
-    } else {
+    if (openedViaKeyboard) {
       descInput.focus();
       const len = descInput.value.length;
       descInput.setSelectionRange(len, len);
+    } else {
+      popover.focus({ preventScroll: true });
     }
   }
 
@@ -1468,17 +1778,35 @@ function installInlineHelper(): void {
     }
 
     const seq = ++requestSeq;
+    const pageUrl = window.location.href;
+    const now = Date.now();
+    if (
+      cachedContext &&
+      cachedContextUrl === pageUrl &&
+      now - cachedContextAt < CONTEXT_CACHE_TTL_MS
+    ) {
+      activeInput = target;
+      currentContext = cachedContext;
+      renderPill();
+      return;
+    }
+
     void sendRuntimeMessage<InlineContextResponse>({
       type: "FME_GET_INLINE_CONTEXT",
-      pageUrl: window.location.href,
+      pageUrl,
     }).then((response) => {
       if (seq !== requestSeq) return;
       if (!response || !response.ok || !response.enabled || response.accounts.length === 0) {
+        invalidateContextCache();
         if (mode !== "hidden") {
           hideOverlay();
         }
         return;
       }
+      cachedContext = response;
+      cachedContextUrl = pageUrl;
+      cachedContextAt = Date.now();
+
       if (!target.isConnected || getDeepActiveElement() !== target) {
         return;
       }
@@ -1518,33 +1846,121 @@ function installInlineHelper(): void {
     hideOverlay();
   }
 
+  function getMenuItems(): HTMLButtonElement[] {
+    const menu = overlayEl?.querySelector(".fme-menu");
+    if (!menu) return [];
+    const buttons = menu.querySelectorAll<HTMLButtonElement>("button:not([disabled])");
+    return Array.from(buttons).filter((el) => !el.hidden && !el.closest("[hidden]"));
+  }
+
+  function getPopoverFocusableElements(): HTMLElement[] {
+    const popover = overlayEl?.querySelector(".fme-popover");
+    if (!popover) return [];
+    const candidates = popover.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+    );
+    return Array.from(candidates).filter((el) => !el.hidden && !el.closest("[hidden]"));
+  }
+
   function handleKeyDown(event: KeyboardEvent): void {
-    if (mode === "hidden" || event.key !== "Escape") return;
+    if (mode === "hidden") return;
+
+    if (mode === "pill") {
+      const menuItems = getMenuItems();
+      if (menuItems.length > 0) {
+        if (
+          event.key === "ArrowDown" &&
+          activeInput &&
+          getDeepActiveElement() === activeInput
+        ) {
+          event.preventDefault();
+          event.stopPropagation();
+          menuItems[0]!.focus();
+          return;
+        }
+
+        const active = shadowRoot?.activeElement as HTMLButtonElement | null;
+        const activeIdx = active ? menuItems.indexOf(active) : -1;
+        if (activeIdx >= 0) {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            event.stopPropagation();
+            menuItems[(activeIdx + 1) % menuItems.length]!.focus();
+            return;
+          }
+          if (event.key === "ArrowUp") {
+            event.preventDefault();
+            event.stopPropagation();
+            menuItems[(activeIdx - 1 + menuItems.length) % menuItems.length]!.focus();
+            return;
+          }
+          if (event.key === "Home") {
+            event.preventDefault();
+            event.stopPropagation();
+            menuItems[0]!.focus();
+            return;
+          }
+          if (event.key === "End") {
+            event.preventDefault();
+            event.stopPropagation();
+            menuItems[menuItems.length - 1]!.focus();
+            return;
+          }
+        }
+      } else if (
+        event.key === "ArrowDown" &&
+        activeInput &&
+        getDeepActiveElement() === activeInput
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        renderPopover(true);
+        return;
+      }
+    }
+
+    if (mode === "popover" && event.key === "Tab") {
+      const focusables = getPopoverFocusableElements();
+      if (focusables.length === 0) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = shadowRoot?.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (!active || active === first || !focusables.includes(active)) {
+          event.preventDefault();
+          event.stopPropagation();
+          last.focus();
+        }
+      } else {
+        if (!active || active === last || !focusables.includes(active)) {
+          event.preventDefault();
+          event.stopPropagation();
+          first.focus();
+        }
+      }
+      return;
+    }
+
+    if (event.key !== "Escape") return;
     event.preventDefault();
     event.stopPropagation();
 
+    const focusWasInOverlay = Boolean(shadowRoot?.activeElement);
     const wasPopover = mode === "popover";
     const targetToFocus = activeInput;
     hideOverlay();
-    if (wasPopover && targetToFocus) {
+    if ((wasPopover || focusWasInOverlay) && targetToFocus) {
       refocusWithoutReopening(targetToFocus);
     }
   }
 
+  // While hidden, keep only a single capture-phase `focusin` listener attached for zero idle overhead.
   document.addEventListener("focusin", handleFocusIn, true);
-  document.addEventListener("pointerdown", handlePointerDown, true);
-  window.addEventListener("keydown", handleKeyDown, true);
-  window.addEventListener("scroll", scheduleReposition, true);
-  window.addEventListener("resize", scheduleReposition);
-
-  if (typeof window.matchMedia === "function") {
-    const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    colorSchemeQuery.addEventListener?.("change", () => {
-      if (currentThemeMode === "system" && rootEl) {
-        rootEl.dataset.theme = resolveTheme("system");
-      }
-    });
-  }
 
   // If the script was injected while an email field is already focused, activate immediately.
   const initiallyActive = getDeepActiveElement();

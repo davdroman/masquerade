@@ -75,6 +75,8 @@ export function AccountForm({ onAdded, submitLabel = "Connect Account" }: Accoun
           <button
             type="button"
             className="btn-secondary"
+            aria-pressed={showToken}
+            aria-label={showToken ? "Hide API token" : "Show API token"}
             onClick={() => setShowToken((v) => !v)}
             disabled={submitting}
           >

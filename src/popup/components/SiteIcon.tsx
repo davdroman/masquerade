@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
+  getCachedLocalFavicon,
   getDuckDuckGoFaviconUrl,
   getMonogramBadge,
   lookupLocalCachedFavicon,
@@ -13,29 +14,45 @@ interface SiteIconProps {
   size?: "sm" | "md";
 }
 
-export function SiteIcon({
+export const SiteIcon = memo(function SiteIcon({
   domain,
   fallbackLabel,
   remoteFallbackEnabled,
   inferred = false,
   size = "sm",
 }: SiteIconProps) {
-  const [localUrl, setLocalUrl] = useState<string | null>(null);
-  const [localChecked, setLocalChecked] = useState(false);
+  const normalizedDomain = domain ? domain.toLowerCase() : null;
+  const initialCached = normalizedDomain ? getCachedLocalFavicon(normalizedDomain) : null;
+
+  const [localUrl, setLocalUrl] = useState<string | null>(() =>
+    initialCached === undefined ? null : initialCached,
+  );
+  const [localChecked, setLocalChecked] = useState<boolean>(() =>
+    normalizedDomain === null ? true : initialCached !== undefined,
+  );
   const [remoteFailed, setRemoteFailed] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    setLocalUrl(null);
-    setLocalChecked(false);
     setRemoteFailed(false);
 
-    if (!domain) {
+    if (!normalizedDomain) {
+      setLocalUrl(null);
       setLocalChecked(true);
       return;
     }
 
-    void lookupLocalCachedFavicon(domain, 32).then((url) => {
+    const cached = getCachedLocalFavicon(normalizedDomain);
+    if (cached !== undefined) {
+      setLocalUrl(cached);
+      setLocalChecked(true);
+      return;
+    }
+
+    let cancelled = false;
+    setLocalUrl(null);
+    setLocalChecked(false);
+
+    void lookupLocalCachedFavicon(normalizedDomain, 32).then((url) => {
       if (cancelled) return;
       setLocalUrl(url);
       setLocalChecked(true);
@@ -44,7 +61,7 @@ export function SiteIcon({
     return () => {
       cancelled = true;
     };
-  }, [domain]);
+  }, [normalizedDomain]);
 
   const title = domain
     ? inferred
@@ -96,4 +113,4 @@ export function SiteIcon({
       {badge.letter}
     </span>
   );
-}
+});

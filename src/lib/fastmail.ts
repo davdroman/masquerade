@@ -249,7 +249,7 @@ export async function listMaskedEmails(
 
   return list
     .map(parseMaskedEmail)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    .sort((a, b) => (b.createdAt > a.createdAt ? 1 : b.createdAt < a.createdAt ? -1 : 0));
 }
 
 /**
