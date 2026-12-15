@@ -352,3 +352,18 @@ export function onSettingsChanged(
   chrome.storage.onChanged.addListener(listener);
   return () => chrome.storage.onChanged.removeListener(listener);
 }
+
+export function onMaskedEmailsCacheChanged(
+  callback: (cache: Record<string, MaskedEmail[]>) => void,
+): () => void {
+  const listener = (
+    changes: Record<string, chrome.storage.StorageChange>,
+    areaName: string,
+  ) => {
+    if (areaName === "local" && changes[MASKED_EMAILS_CACHE_KEY]) {
+      callback(parseMaskedEmailsCache(changes[MASKED_EMAILS_CACHE_KEY].newValue));
+    }
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+}

@@ -18,6 +18,7 @@ import {
   addAccount,
   loadMaskedEmailsCache,
   loadStorage,
+  onMaskedEmailsCacheChanged,
   onSettingsChanged,
   removeAccount,
   renameAccount,
@@ -249,6 +250,54 @@ export function App({ surface }: AppProps) {
   // Keep settings in sync if changed in another surface.
   useEffect(() => {
     return onSettingsChanged((next) => setSettings(next));
+  }, []);
+
+  // Keep masked email list in sync when another surface (context menu, inline helper,
+  // or another open window) creates or updates a masked email in chrome.storage.local.
+  useEffect(() => {
+    return onMaskedEmailsCacheChanged((nextCache) => {
+      const validAccountIds = new Set(accountsRef.current.map((a) => a.id));
+      const filtered: Record<string, MaskedEmail[]> = {};
+      for (const [accountId, list] of Object.entries(nextCache)) {
+        if (validAccountIds.has(accountId)) {
+          filtered[accountId] = list;
+        }
+      }
+
+      const prev = masksByAccountRef.current;
+      const prevKeys = Object.keys(prev);
+      const nextKeys = Object.keys(filtered);
+      const isSame =
+        prevKeys.length === nextKeys.length &&
+        nextKeys.every((key) => {
+          const prevList = prev[key];
+          const nextList = filtered[key];
+          if (!prevList || !nextList || prevList.length !== nextList.length) return false;
+          for (let i = 0; i < nextList.length; i += 1) {
+            const a = prevList[i]!;
+            const b = nextList[i]!;
+            if (
+              a.id !== b.id ||
+              a.email !== b.email ||
+              a.state !== b.state ||
+              a.forDomain !== b.forDomain ||
+              a.description !== b.description ||
+              a.url !== b.url ||
+              a.createdBy !== b.createdBy ||
+              a.createdAt !== b.createdAt ||
+              a.lastMessageAt !== b.lastMessageAt
+            ) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+      if (isSame) return;
+
+      masksByAccountRef.current = filtered;
+      setMasksByAccount(filtered);
+    });
   }, []);
 
   // Sync resolved theme ("light" | "dark") to <html data-theme="...">, tracking OS changes for "system".

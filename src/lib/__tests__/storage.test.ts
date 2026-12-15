@@ -3,6 +3,7 @@ import {
   DEFAULT_SETTINGS,
   loadMaskedEmailsCache,
   loadStorage,
+  onMaskedEmailsCacheChanged,
   parseMaskedEmailsCache,
   parseSettings,
   removeAccount,
@@ -17,6 +18,16 @@ import type { FastmailAccount, MaskedEmail } from "../types";
 
 function createMockChromeStorage(initial: Record<string, unknown> = {}) {
   const store: Record<string, unknown> = structuredClone(initial);
+  const listeners = new Set<
+    (changes: Record<string, { oldValue?: unknown; newValue?: unknown }>, areaName: string) => void
+  >();
+
+  const emitChanges = (changes: Record<string, { oldValue?: unknown; newValue?: unknown }>) => {
+    if (Object.keys(changes).length === 0) return;
+    for (const listener of listeners) {
+      listener(structuredClone(changes), "local");
+    }
+  };
 
   const local = {
     get: vi.fn(async (keys?: string | string[] | Record<string, unknown> | null) => {
@@ -40,19 +51,52 @@ function createMockChromeStorage(initial: Record<string, unknown> = {}) {
       return out;
     }),
     set: vi.fn(async (items: Record<string, unknown>) => {
+      const changes: Record<string, { oldValue?: unknown; newValue?: unknown }> = {};
       for (const [key, value] of Object.entries(items)) {
-        store[key] = structuredClone(value);
+        const oldValue = key in store ? structuredClone(store[key]) : undefined;
+        const newValue = structuredClone(value);
+        store[key] = newValue;
+        changes[key] = { oldValue, newValue };
       }
+      emitChanges(changes);
     }),
     remove: vi.fn(async (keys: string | string[]) => {
       const list = Array.isArray(keys) ? keys : [keys];
+      const changes: Record<string, { oldValue?: unknown; newValue?: unknown }> = {};
       for (const key of list) {
-        delete store[key];
+        if (key in store) {
+          changes[key] = { oldValue: structuredClone(store[key]), newValue: undefined };
+          delete store[key];
+        }
       }
+      emitChanges(changes);
     }),
   };
 
-  return { store, local };
+  const onChanged = {
+    addListener: vi.fn(
+      (
+        listener: (
+          changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
+          areaName: string,
+        ) => void,
+      ) => {
+        listeners.add(listener);
+      },
+    ),
+    removeListener: vi.fn(
+      (
+        listener: (
+          changes: Record<string, { oldValue?: unknown; newValue?: unknown }>,
+          areaName: string,
+        ) => void,
+      ) => {
+        listeners.delete(listener);
+      },
+    ),
+  };
+
+  return { store, local, onChanged };
 }
 
 const SAMPLE_MASK_PERSONAL: MaskedEmail = {
@@ -229,6 +273,7 @@ describe("maskedEmailsCache storage & removeAccount cleanup", () => {
     vi.stubGlobal("chrome", {
       storage: {
         local: mockStorage.local,
+        onChanged: mockStorage.onChanged,
       },
     });
   });
@@ -350,5 +395,24 @@ describe("maskedEmailsCache storage & removeAccount cleanup", () => {
       inlineEmailHelper: true,
       inlineShowExisting: true,
     });
+  });
+
+  it("notifies onMaskedEmailsCacheChanged listeners when background upserts a masked email", async () => {
+    const onChange = vi.fn();
+    const unsubscribe = onMaskedEmailsCacheChanged(onChange);
+
+    // Unrelated storage writes should not fire the cache listener.
+    await updateSettings({ theme: "dark" });
+    expect(onChange).not.toHaveBeenCalled();
+
+    await upsertCachedMaskedEmail("acc-personal", SAMPLE_MASK_PERSONAL);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenLastCalledWith({
+      "acc-personal": [SAMPLE_MASK_PERSONAL],
+    });
+
+    unsubscribe();
+    await upsertCachedMaskedEmail("acc-work", SAMPLE_MASK_WORK);
+    expect(onChange).toHaveBeenCalledTimes(1);
   });
 });

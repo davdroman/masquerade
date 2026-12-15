@@ -740,7 +740,10 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         void updateAccountMaskDomains({ [account.id]: createdDomain }).catch(() => {});
       }
 
-      await runInject(tabId, info.frameId, created.email, account.label, null);
+      await runInject(tabId, info.frameId, created.email, account.label, null).catch(() => {
+        // Restricted pages (e.g. Chrome Web Store, chrome://) block script injection.
+        // The masked email is already created and synced into the local cache.
+      });
     } catch (error) {
       const message =
         error instanceof Error ? error.message : t("errorUnexpectedCreateMask");
