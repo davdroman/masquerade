@@ -48,3 +48,9 @@ description = "Run typecheck, tests, and production build"
 [skills.impeccable]
 source = "github:pbakaus/impeccable"
 path = ".agents/skills/impeccable"
+
+[skills.humanizer]
+source = "github:blader/humanizer"
+
+[skills.copywriting]
+source = "github:coreyhaines31/marketingskills"

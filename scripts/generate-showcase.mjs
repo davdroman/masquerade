@@ -31,18 +31,6 @@ function toDataUri(filePath) {
   return `data:image/png;base64,${base64}`;
 }
 
-function escapeHtml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-}
-
-const CHECK_ICON_SVG = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-  <path d="M3.5 8.5L6.5 11.5L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-
 const BASE_STYLES = `
   * {
     box-sizing: border-box;
@@ -232,19 +220,7 @@ function buildReadmeShowcaseHtml(images) {
 </html>`;
 }
 
-function buildCwsSplitHtml({ images, eyebrow, headline, bullets, stageHtml, stageStyles = "" }) {
-  const bulletsMarkup = bullets
-    .map(
-      ({ title, detail }) => `
-        <li class="bullet">
-          <div class="bullet-text">
-            <strong>${escapeHtml(title)}</strong>
-            <span>${escapeHtml(detail)}</span>
-          </div>
-        </li>`,
-    )
-    .join("");
-
+function buildScreenshot1Html(images) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -252,108 +228,90 @@ function buildCwsSplitHtml({ images, eyebrow, headline, bullets, stageHtml, stag
 <style>
   ${BASE_STYLES}
 
-  .layout {
-    position: relative;
-    z-index: 1;
+  .s1-canvas {
     width: 100%;
     height: 100%;
-    padding: 52px 60px;
+    padding: 54px 64px 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 48px;
   }
 
-  .copy {
-    width: 432px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+  .s1-header {
+    text-align: center;
+    max-width: 760px;
+    margin-bottom: 42px;
   }
 
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .eyebrow-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    box-shadow: 0 4px 12px rgba(0, 103, 185, 0.35);
-  }
-
-  .eyebrow-text {
-    font-size: 12px;
+  .s1-headline {
+    font-size: 42px;
     font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: #69b3e7;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: #f3f6f9;
   }
 
-  .headline {
-    font-size: 38px;
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.028em;
-    color: #f4f7fa;
+  .s1-subline {
+    margin: 14px auto 0;
+    max-width: 600px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.48;
+    color: #9aa5b1;
   }
 
-  .bullets {
-    margin-top: 28px;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .bullet {
-    padding-left: 14px;
-    border-left: 2px solid #69b3e7;
-  }
-
-  .bullet-text {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    font-size: 15px;
-    line-height: 1.42;
-  }
-
-  .bullet-text strong {
-    color: #eff4f9;
-    font-weight: 600;
-  }
-
-  .bullet-text span {
-    color: #9ba5b0;
-    font-size: 14px;
-  }
-
-  .stage {
-    position: relative;
+  .s1-stage {
+    width: 100%;
     flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 36px;
+  }
+
+  .s1-panel {
+    width: 396px;
+    border-radius: 14px 14px 0 0;
+    overflow: hidden;
+    background: #1b1e20;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-bottom: 0;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.54),
+      0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  .s1-panel--primary {
     height: 100%;
   }
 
-  ${stageStyles}
+  .s1-panel--secondary {
+    margin-top: 26px;
+    height: calc(100% - 26px);
+  }
+
+  .s1-panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 </style>
 </head>
 <body>
   <div class="studio">
-    <div class="layout">
-      <div class="copy">
-        <div class="eyebrow">
-          <img class="eyebrow-icon" src="${images.icon128}" alt="Masquerade" />
-          <span class="eyebrow-text">${escapeHtml(eyebrow)}</span>
+    <div class="s1-canvas">
+      <header class="s1-header">
+        <h1 class="s1-headline">Fastmail Masked Emails<br />in your Chrome side panel</h1>
+        <p class="s1-subline">Finds the address for the tab you're on and creates new ones across your Fastmail accounts.</p>
+      </header>
+      <div class="s1-stage">
+        <div class="s1-panel s1-panel--primary">
+          <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel highlighting the current site" />
         </div>
-        <h1 class="headline">${escapeHtml(headline)}</h1>
-        <ul class="bullets">${bulletsMarkup}</ul>
-      </div>
-      <div class="stage">
-        ${stageHtml}
+        <div class="s1-panel s1-panel--secondary">
+          <img src="${images.sidepanelDarkCreate}" alt="Create new masked email form" />
+        </div>
       </div>
     </div>
   </div>
@@ -361,224 +319,340 @@ function buildCwsSplitHtml({ images, eyebrow, headline, bullets, stageHtml, stag
 </html>`;
 }
 
-function buildScreenshot1Html(images) {
-  return buildCwsSplitHtml({
-    images,
-    eyebrow: "Masquerade for Fastmail",
-    headline: "Every Fastmail Masked Email, one click away",
-    bullets: [
-      {
-        title: "Works with multiple accounts",
-        detail: "Keep Personal, Work, or family Fastmail accounts together and search them all at once.",
-      },
-      {
-        title: "Finds the right address for this site",
-        detail: "Automatically highlights the masked email for whichever website you're visiting.",
-      },
-      {
-        title: "Create and copy in seconds",
-        detail: "Generate a fresh address with an optional custom prefix and copy it straight to your clipboard.",
-      },
-    ],
-    stageStyles: `
-      .card-front {
-        position: absolute;
-        left: 0;
-        top: 10px;
-        width: 344px;
-        height: 670px;
-        z-index: 2;
-      }
-
-      .card-back {
-        position: absolute;
-        right: 0;
-        top: 56px;
-        width: 320px;
-        height: 624px;
-        z-index: 1;
-        opacity: 0.96;
-      }
-    `,
-    stageHtml: `
-      <div class="frame card-back">
-        <img src="${images.sidepanelDarkCreate}" alt="Create new masked email" />
-      </div>
-      <div class="frame card-front">
-        <img src="${images.sidepanelDarkMatched}" alt="Matched masked emails" />
-      </div>
-    `,
-  });
-}
-
 function buildScreenshot2Html(images) {
-  return buildCwsSplitHtml({
-    images,
-    eyebrow: "Sign-Up Helper",
-    headline: "Fill or create right on any email field",
-    bullets: [
-      {
-        title: "One-click sign-in",
-        detail: "Already have a masked email for this site? Pick it directly from the email field.",
-      },
-      {
-        title: "Create without leaving the form",
-        detail: "Generate a brand-new address and fill it in automatically while signing up.",
-      },
-      {
-        title: "Always your choice",
-        detail: "Turn the in-page helper on or off anytime in Settings.",
-      },
-    ],
-    stageStyles: `
-      .popover-window {
-        position: absolute;
-        left: 0;
-        top: 18px;
-        width: 410px;
-        height: 536px;
-        z-index: 1;
-      }
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  ${BASE_STYLES}
 
-      .popover-window .browser-body img {
-        object-fit: cover;
-        object-position: 50% 50%;
-      }
+  .s2-canvas {
+    width: 100%;
+    height: 100%;
+    padding: 52px 56px;
+    display: grid;
+    grid-template-columns: 556px 576px;
+    gap: 36px;
+    align-items: center;
+  }
 
-      .pill-callout {
-        position: absolute;
-        right: 0;
-        bottom: 20px;
-        width: 332px;
-        height: 288px;
-        z-index: 2;
-        border-color: rgba(105, 179, 231, 0.34);
-        box-shadow:
-          0 28px 64px rgba(0, 0, 0, 0.72),
-          0 6px 20px rgba(0, 0, 0, 0.45);
-      }
+  .s2-left {
+    height: 644px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
 
-      .pill-callout .browser-body img {
-        object-fit: cover;
-        object-position: 50% 24%;
-      }
-    `,
-    stageHtml: `
-      <div class="frame popover-window">
+  .s2-headline {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: #f3f6f9;
+  }
+
+  .s2-subline {
+    margin-top: 14px;
+    max-width: 500px;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #9aa5b1;
+  }
+
+  .s2-browser {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1b1e20;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.54),
+      0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  .s2-browser .browser-chrome {
+    height: 32px;
+  }
+
+  .s2-browser .browser-body {
+    height: calc(100% - 32px);
+  }
+
+  .s2-browser .browser-body img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .s2-pill-frame {
+    width: 556px;
+    height: 448px;
+  }
+
+  .s2-pill-frame .browser-body img {
+    object-position: 50% 4%;
+  }
+
+  .s2-popover-frame {
+    width: 576px;
+    height: 644px;
+  }
+
+  .s2-popover-frame .browser-body img {
+    object-position: 50% 0%;
+  }
+</style>
+</head>
+<body>
+  <div class="studio">
+    <div class="s2-canvas">
+      <div class="s2-left">
+        <div class="s2-copy">
+          <h1 class="s2-headline">Fill or create right<br />in the email field</h1>
+          <p class="s2-subline">Turn on the optional Email Field Helper to pick a saved address for the site or generate a new one on the spot.</p>
+        </div>
+        <div class="s2-browser s2-pill-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">github.com/signup</div>
+          </div>
+          <div class="browser-body">
+            <img src="${images.inlineDarkPill}" alt="Pick an existing masked email or create a new one" />
+          </div>
+        </div>
+      </div>
+
+      <div class="s2-browser s2-popover-frame">
         <div class="browser-chrome">
           <div class="browser-dots"><span></span><span></span><span></span></div>
           <div class="browser-url">github.com/signup</div>
         </div>
         <div class="browser-body">
-          <img src="${images.inlineDarkPopover}" alt="Inline Create Masked Email popover" />
+          <img src="${images.inlineDarkPopover}" alt="Create and fill a new masked email inline" />
         </div>
       </div>
-
-      <div class="frame pill-callout">
-        <div class="browser-chrome">
-          <div class="browser-dots"><span></span><span></span><span></span></div>
-          <div class="browser-url">github.com/signup</div>
-        </div>
-        <div class="browser-body">
-          <img src="${images.inlineDarkPill}" alt="1-click existing masked email picker and create option" />
-        </div>
-      </div>
-    `,
-  });
+    </div>
+  </div>
+</body>
+</html>`;
 }
 
 function buildScreenshot3Html(images) {
-  return buildCwsSplitHtml({
-    images,
-    eyebrow: "Built for Fastmail",
-    headline: "Feels right at home in your browser",
-    bullets: [
-      {
-        title: "Light & Dark themes",
-        detail: "Matches Fastmail's look and adapts automatically to your system theme.",
-      },
-      {
-        title: "Side panel or popup",
-        detail: "Keep it docked on the side while you browse, or switch to a compact popup.",
-      },
-      {
-        title: "Easy to scan",
-        detail: "Recognize every service at a glance with website icons and clear labels.",
-      },
-    ],
-    stageStyles: `
-      .light-card {
-        position: absolute;
-        left: 0;
-        top: 12px;
-        width: 328px;
-        height: 640px;
-      }
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  ${BASE_STYLES}
 
-      .dark-card {
-        position: absolute;
-        right: 0;
-        top: 44px;
-        width: 328px;
-        height: 640px;
-      }
-    `,
-    stageHtml: `
-      <div class="frame frame--light light-card">
+  .s3-split {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .s3-half {
+    height: 100%;
+    padding: 54px 64px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .s3-half--light {
+    background: linear-gradient(180deg, #f3f5f7 0%, #e8edf2 100%);
+    border-right: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .s3-half--dark {
+    background: linear-gradient(180deg, #16191d 0%, #111316 100%);
+  }
+
+  .s3-header {
+    width: 400px;
+    height: 124px;
+    margin-bottom: 38px;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .s3-headline {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -0.03em;
+    color: #14191f;
+  }
+
+  .s3-subline {
+    padding-top: 6px;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #a7b3c0;
+  }
+
+  .s3-panel {
+    width: 400px;
+    flex: 1;
+    min-height: 0;
+    border-radius: 14px 14px 0 0;
+    overflow: hidden;
+  }
+
+  .s3-panel--light {
+    background: #f4f5f5;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    border-bottom: 0;
+    box-shadow:
+      0 20px 50px rgba(15, 23, 42, 0.12),
+      0 2px 8px rgba(15, 23, 42, 0.06);
+  }
+
+  .s3-panel--dark {
+    background: #1b1e20;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-bottom: 0;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.54),
+      0 4px 14px rgba(0, 0, 0, 0.3);
+  }
+
+  .s3-panel img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
+</head>
+<body>
+  <div class="s3-split">
+    <section class="s3-half s3-half--light">
+      <div class="s3-header">
+        <h1 class="s3-headline">Light and dark,<br />matched to Fastmail</h1>
+      </div>
+      <div class="s3-panel s3-panel--light">
         <img src="${images.sidepanelLightMatched}" alt="Masquerade light theme" />
       </div>
-      <div class="frame dark-card">
+    </section>
+
+    <section class="s3-half s3-half--dark">
+      <div class="s3-header">
+        <p class="s3-subline">Follows your system appearance automatically. Keep it docked as a side panel or switch to a floating popup.</p>
+      </div>
+      <div class="s3-panel s3-panel--dark">
         <img src="${images.sidepanelDarkMatched}" alt="Masquerade dark theme" />
       </div>
-    `,
-  });
+    </section>
+  </div>
+</body>
+</html>`;
 }
 
 function buildScreenshot4Html(images) {
-  return buildCwsSplitHtml({
-    images,
-    eyebrow: "Private & Open Source",
-    headline: "Private by default. Open for anyone to verify.",
-    bullets: [
-      {
-        title: "No inbox access",
-        detail: "Only asks for Masked Email permission, so it can never read or send your mail.",
-      },
-      {
-        title: "Stays on your device",
-        detail: "Your account token never leaves your computer and is only sent to Fastmail.",
-      },
-      {
-        title: "Keyboard shortcut & open source",
-        detail: "Toggle Masquerade from any tab, with every line of code public on GitHub.",
-      },
-    ],
-    stageStyles: `
-      .settings-card {
-        position: absolute;
-        left: 0;
-        top: 8px;
-        width: 332px;
-        height: 672px;
-      }
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  ${BASE_STYLES}
 
-      .privacy-card {
-        position: absolute;
-        right: 0;
-        top: 34px;
-        width: 324px;
-        height: 646px;
-      }
-    `,
-    stageHtml: `
-      <div class="frame settings-card">
-        <img src="${images.sidepanelDarkSettings}" alt="Settings and accounts" />
+  .s4-canvas {
+    width: 100%;
+    height: 100%;
+    padding: 52px 56px;
+    display: flex;
+    align-items: center;
+    gap: 56px;
+  }
+
+  .s4-stage {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+
+  .s4-card {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1b1e20;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.52),
+      0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .s4-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .s4-settings-card {
+    width: 352px;
+    height: 676px;
+  }
+
+  .s4-privacy-card {
+    width: 344px;
+    height: 540px;
+  }
+
+  .s4-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .s4-headline {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: #f3f6f9;
+  }
+
+  .s4-lead {
+    margin-top: 20px;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: #b5c0cc;
+  }
+
+  .s4-detail {
+    margin-top: 16px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: #8c98a6;
+  }
+</style>
+</head>
+<body>
+  <div class="studio">
+    <div class="s4-canvas">
+      <div class="s4-stage">
+        <div class="s4-card s4-settings-card">
+          <img src="${images.sidepanelDarkSettings}" alt="Settings and connected Fastmail accounts" />
+        </div>
+        <div class="s4-card s4-privacy-card">
+          <img src="${images.sidepanelDarkPrivacyOpen}" alt="Fastmail API token setup and privacy details" />
+        </div>
       </div>
-      <div class="frame privacy-card">
-        <img src="${images.sidepanelDarkPrivacyOpen}" alt="Privacy and security disclosure" />
+
+      <div class="s4-copy">
+        <h1 class="s4-headline">Your token stays<br />on your device</h1>
+        <p class="s4-lead">Tokens stay in local Chrome storage and only talk to Fastmail. Scoped to Masked Email, the extension can't read or send your mail.</p>
+        <p class="s4-detail">Manage multiple accounts, set a keyboard shortcut, or inspect the GPLv3 source code on GitHub.</p>
       </div>
-    `,
-  });
+    </div>
+  </div>
+</body>
+</html>`;
 }
 
 function buildSmallPromoTileHtml(images) {

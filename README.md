@@ -3,44 +3,40 @@
 [![CI](https://github.com/davdroman/masquerade/actions/workflows/ci.yml/badge.svg)](https://github.com/davdroman/masquerade/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-Create, search, and manage your Fastmail Masked Emails right from Chrome. Built to feel native to Fastmail, with multi-account support and full open-source transparency.
+A Chrome extension for Fastmail Masked Emails. Use it in Chrome's side panel, a floating popup, or directly inside signup forms.
 
 ![Masquerade side panel and in-page email field helper](docs/showcase.png)
 
-## Why Masquerade?
+## What it does
 
-- **Multiple Fastmail accounts:** Switch between Personal, Work, or custom accounts, or search everything at once.
-- **Instant current-site matching:** Automatically highlights masked emails for the website you're viewing.
-- **Create & fill without leaving the page:** Turn on the optional **Email Field Helper** to fill an existing address in one click or generate a new one directly from any email field.
-- **Side panel or floating popup:** Keep it docked on the side as you browse, or switch to a classic popup anytime.
-- **Light & Dark themes:** Matches Fastmail's look and follows your system appearance automatically.
-- **Keyboard shortcut & right-click menu:** Set a shortcut to toggle Masquerade from any tab, or right-click any input field to generate and fill an address.
+- Add multiple Fastmail accounts (Personal, Work, or custom labels) and search across all of them at once.
+- Masked emails matching the active tab automatically float to the top.
+- Create new addresses with an optional custom prefix and copy them straight to your clipboard.
+- Turn on the optional **Email Field Helper** to fill an existing address or generate a new one directly from an email input.
+- Use it docked in Chrome's side panel or as a floating popup, with a configurable keyboard shortcut and a right-click **Create Masked Email** menu on editable fields.
+- Follows your system light or dark appearance (or pin either one in Settings).
 
-## Privacy First
+## Privacy
 
-- **Your API token stays on your device:** Never synced to the cloud and only sent to Fastmail's official servers.
-- **No inbox access:** Uses a token scoped only to Masked Email, so Masquerade cannot read or send your mail.
-- **No tracking or site access by default:** Zero analytics. Site access is only requested if you opt in to the Email Field Helper, and external site icons via DuckDuckGo are off by default.
-- **Open source:** Every line of code is public under GPLv3. Read the full policy in [PRIVACY.md](PRIVACY.md).
+API tokens are stored locally in `chrome.storage.local`, never synced, and sent only to Fastmail's official API endpoints. Because Masquerade uses a token scoped solely to Masked Email, it cannot read or send your mail.
 
-## Getting Started
+There is no telemetry or tracking. Broad site access is only requested if you turn on **Email Field Helper**, and fallback website icons via DuckDuckGo are off by default (Chrome's local favicon cache and letter badges are used instead). See [PRIVACY.md](PRIVACY.md) for the full breakdown of permissions and network requests.
 
-### 1. Connect your Fastmail account
-1. Open [Fastmail Settings → Privacy & Security → API tokens](https://app.fastmail.com/settings/security/tokens).
-2. Click **New API token**, choose **JMAP**, and leave **Read-only access** off.
-3. Check **only** **Masked Email** and generate the token.
-4. Paste it into Masquerade.
+## Setup
 
-### 2. Install manually (until Chrome Web Store release)
-1. Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it (or build from source below).
+### 1. Install manually (until Chrome Web Store release)
+1. Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it, or build from source below.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder.
 
----
+### 2. Connect your Fastmail account
+1. Open [Fastmail Settings → Privacy & Security → API tokens](https://app.fastmail.com/settings/security/tokens).
+2. Click **New API token**, choose **JMAP**, and leave **Read-only access** off.
+3. Check only **Masked Email**, generate the token, and paste it into Masquerade.
 
 ## For Developers
 
-Built with React, TypeScript, and Vite (only `react` and `react-dom` at runtime). Managed with [`mise`](https://mise.jdx.dev/) and `pnpm`:
+Built with React, TypeScript, and Vite (`react` and `react-dom` are the only runtime dependencies). Uses [`mise`](https://mise.jdx.dev/) and `pnpm`:
 
 ```bash
 mise install
@@ -55,6 +51,6 @@ mise run package      # package release/masquerade-v*.zip
 
 ## License
 
-Masquerade is licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) for details.
+Masquerade is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
 
 *Masquerade is an independent open-source project and is not affiliated with Fastmail.*

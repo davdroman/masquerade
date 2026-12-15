@@ -142,7 +142,7 @@ export const MaskItem = memo(function MaskItem({
               {primaryTitle}
             </span>
             {showAccountBadge && <span className="badge account">{mask.accountLabel}</span>}
-            {mask.state !== "enabled" && (
+            {(mask.state === "disabled" || mask.state === "deleted") && (
               <span className={`badge state-${mask.state}`}>{mask.state}</span>
             )}
           </div>
