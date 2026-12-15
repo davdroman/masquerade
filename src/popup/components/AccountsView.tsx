@@ -22,6 +22,36 @@ interface AccountsViewProps {
   onBack: () => void;
 }
 
+const MAC_MODIFIER_GLYPHS = new Set(["⌘", "⇧", "⌥", "⌃", "⌫", "⏎", "⇥", "⎋", "↑", "↓", "←", "→"]);
+
+function parseShortcutKeys(shortcut: string): string[] {
+  const trimmed = shortcut.trim();
+  if (!trimmed) return [];
+  if (trimmed.includes("+")) {
+    return trimmed
+      .split("+")
+      .map((part) => part.trim())
+      .filter(Boolean);
+  }
+  const tokens: string[] = [];
+  let rest = "";
+  for (const ch of Array.from(trimmed)) {
+    if (MAC_MODIFIER_GLYPHS.has(ch)) {
+      if (rest) {
+        tokens.push(rest);
+        rest = "";
+      }
+      tokens.push(ch);
+    } else if (ch.trim()) {
+      rest += ch;
+    }
+  }
+  if (rest) {
+    tokens.push(rest);
+  }
+  return tokens;
+}
+
 export function AccountsView({
   accounts,
   settings,
@@ -208,17 +238,37 @@ export function AccountsView({
         </div>
         <div className="shortcut-controls">
           {shortcut ? (
-            <kbd className="shortcut-kbd">{shortcut}</kbd>
+            <>
+              <button
+                type="button"
+                className="shortcut-keys-btn"
+                title="Change keyboard shortcut"
+                aria-label={`Keyboard shortcut ${shortcut}. Click to change`}
+                onClick={handleOpenShortcuts}
+              >
+                {parseShortcutKeys(shortcut).map((key, i) => (
+                  <kbd key={`${key}-${i}`} className="shortcut-key">
+                    {key}
+                  </kbd>
+                ))}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost shortcut-edit-btn"
+                onClick={handleOpenShortcuts}
+              >
+                Edit
+              </button>
+            </>
           ) : (
-            <span className="shortcut-unset">Not set</span>
+            <button
+              type="button"
+              className="btn-secondary shortcut-btn"
+              onClick={handleOpenShortcuts}
+            >
+              Set shortcut
+            </button>
           )}
-          <button
-            type="button"
-            className="btn-secondary shortcut-btn"
-            onClick={handleOpenShortcuts}
-          >
-            {shortcut ? "Configure" : "Set shortcut"}
-          </button>
         </div>
       </div>
 

@@ -299,7 +299,7 @@ function installChromeMock(config) {
           {
             name: "_execute_action",
             description: "Open or close Fastmail Masked Email",
-            shortcut: config.shortcut ?? "⌘⇧M",
+            shortcut: config.shortcut ?? "⇧⌘M",
           },
         ];
       },
