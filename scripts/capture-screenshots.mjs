@@ -32,7 +32,7 @@ const MOCK_ACCOUNTS = [
     jmapAccountId: "u1001personal",
     apiUrl: "https://api.fastmail.com/jmap/api/",
     addedAt: "2025-01-15T10:00:00Z",
-    defaultMaskDomain: "relay.example.com",
+    defaultMaskDomain: "example.com",
   },
   {
     id: "acc-work",
@@ -50,7 +50,7 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
   u1001personal: [
     {
       id: "mask-github",
-      email: "github.cobalt48@relay.example.com",
+      email: "github.cobalt48@example.com",
       state: "enabled",
       forDomain: "https://github.com",
       description: "GitHub",
@@ -61,7 +61,7 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
     },
     {
       id: "mask-raycast",
-      email: "raycast.spark73@relay.example.com",
+      email: "raycast.spark73@example.com",
       state: "pending",
       forDomain: "https://raycast.com",
       description: "Raycast Pro",
@@ -72,7 +72,7 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
     },
     {
       id: "mask-stripe",
-      email: "stripe.meadow19@relay.example.com",
+      email: "stripe.meadow19@example.com",
       state: "enabled",
       forDomain: "https://stripe.com",
       description: "Stripe Billing",
@@ -83,7 +83,7 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
     },
     {
       id: "mask-figma",
-      email: "figma.quartz61@relay.example.com",
+      email: "figma.quartz61@example.com",
       state: "disabled",
       forDomain: "https://figma.com",
       description: "Figma Community",
@@ -94,7 +94,7 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
     },
     {
       id: "mask-notion",
-      email: "notion.breeze04@relay.example.com",
+      email: "notion.breeze04@example.com",
       state: "deleted",
       forDomain: "https://notion.so",
       description: "Old Notion Workspace",
@@ -144,7 +144,7 @@ const MOCK_MASKS_BY_JMAP_ACCOUNT = {
 const GITHUB_EXISTING_MASKS = [
   {
     id: "mask-github",
-    email: "github.cobalt48@relay.example.com",
+    email: "github.cobalt48@example.com",
     description: "GitHub",
     forDomain: "https://github.com",
     accountId: "acc-personal",
@@ -158,11 +158,37 @@ function assert(condition, message) {
   }
 }
 
+const MOCK_FAVICON_PROBE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="#888" stroke-width="2"/></svg>`;
+
+const MOCK_FAVICON_SVGS = {
+  "github.com": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#24292f"/><path fill="#ffffff" fill-rule="evenodd" d="M16 6.2c-5.5 0-10 4.5-10 10 0 4.4 2.9 8.2 6.8 9.5.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.6 0 0 .8-.3 2.8 1 .8-.2 1.7-.3 2.5-.3s1.7.1 2.5.3c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.6.6.7 1 1.6 1 2.7 0 3.8-2.3 4.7-4.6 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5 4-1.3 6.8-5.1 6.8-9.5 0-5.5-4.5-10-10-10Z"/></svg>`,
+  "raycast.com": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#18181b"/><path fill="#ff6363" d="M10.1 19.6 7.5 17l1.8-1.8 2.6 2.6-1.8 1.8Zm2.3 2.3L15 24.5l1.8-1.8-2.6-2.6-1.8 1.8ZM22.2 9.8l-7.9 7.9 1.9 1.9 7.9-7.9-1.9-1.9Zm-2.9-2.3L16 10.8l1.9 1.9 3.3-3.3-1.9-1.9Zm5.2 5.2-3.3 3.3 1.9 1.9 3.3-3.3-1.9-1.9ZM11.7 12.8l-1.9 1.9 1.8 1.8 1.9-1.9-1.8-1.8Zm7.5 7.5-1.9 1.9 1.8 1.8 1.9-1.9-1.8-1.8Z"/></svg>`,
+  "linear.app": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#5e6ad2"/><path fill="#ffffff" d="M7.2 18.6a9.6 9.6 0 0 0 6.2 6.2l-6.2-6.2Zm-.2-3.2 9.6 9.6c.7-.1 1.4-.3 2-.6L7.6 13.4c-.3.6-.5 1.3-.6 2Zm1.7-4.1 12 12c.5-.4 1-.9 1.4-1.4l-12-12c-.5.4-1 .9-1.4 1.4Zm3.2-2.6 11.4 11.4a9.6 9.6 0 0 0-11.4-11.4Z"/></svg>`,
+  "stripe.com": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#635bff"/><path fill="#ffffff" d="M15.4 12.7c0-.8.7-1.2 1.8-1.2 1.6 0 3.6.5 5.2 1.3V8.2c-1.7-.7-3.4-1-5.2-1-4.2 0-7 2.2-7 5.9 0 5.7 7.9 4.8 7.9 7.3 0 1-.8 1.3-2 1.3-1.7 0-4-.7-5.7-1.7v4.7c2 .8 3.9 1.2 5.7 1.2 4.3 0 7.3-2.1 7.3-5.9 0-6.2-8-5.1-8-7.3Z"/></svg>`,
+  "slack.com": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1a1d21"/><path fill="#e01e5a" d="M11.6 18.2a2 2 0 1 1-2-2h2v2Zm1 0a2 2 0 1 1 4 0v5a2 2 0 1 1-4 0v-5Z"/><path fill="#36c5f0" d="M13.8 11.6a2 2 0 1 1 2-2v2h-2Zm0 1a2 2 0 1 1 0 4h-5a2 2 0 1 1 0-4h5Z"/><path fill="#2eb67d" d="M20.4 13.8a2 2 0 1 1 2 2h-2v-2Zm-1 0a2 2 0 1 1-4 0v-5a2 2 0 1 1 4 0v5Z"/><path fill="#ecb22e" d="M18.2 20.4a2 2 0 1 1-2 2v-2h2Zm0-1a2 2 0 1 1 0-4h5a2 2 0 1 1 0 4h-5Z"/></svg>`,
+  "vercel.com": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#111111"/><path fill="#ffffff" d="M16 8.5 24.5 23h-17L16 8.5Z"/></svg>`,
+  "figma.com": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#1e1e1e"/><path fill="#f24e1e" d="M12.5 13h3.5V6h-3.5a3.5 3.5 0 0 0 0 7Z"/><path fill="#ff7262" d="M16 6v7h3.5a3.5 3.5 0 0 0 0-7H16Z"/><path fill="#a259ff" d="M12.5 20h3.5v-7h-3.5a3.5 3.5 0 0 0 0 7Z"/><path fill="#1abcfe" d="M19.5 13a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path fill="#0acf83" d="M12.5 27a3.5 3.5 0 0 0 3.5-3.5V20h-3.5a3.5 3.5 0 0 0 0 7Z"/></svg>`,
+  "notion.so": `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#ffffff"/><path fill="#191919" d="M9.5 8.5h3.3l6.2 9.4V8.5h3.5v15h-3.1l-6.4-9.7v9.7H9.5v-15Z"/></svg>`,
+};
+
 function startStaticServer(rootDir) {
   return new Promise((resolve, reject) => {
     const server = createServer(async (req, res) => {
       try {
         const reqUrl = new URL(req.url ?? "/", "http://127.0.0.1");
+        if (reqUrl.pathname === "/_favicon" || reqUrl.pathname === "/_favicon/") {
+          const pageUrlParam = reqUrl.searchParams.get("pageUrl") ?? "";
+          let host = "";
+          try {
+            host = new URL(pageUrlParam).hostname.toLowerCase().replace(/^www\./, "");
+          } catch {
+            host = "";
+          }
+          const svg = MOCK_FAVICON_SVGS[host] ?? MOCK_FAVICON_PROBE_SVG;
+          res.writeHead(200, { "Content-Type": "image/svg+xml; charset=utf-8" });
+          res.end(svg);
+          return;
+        }
         let relPath = decodeURIComponent(reqUrl.pathname).replace(/^\/+/, "");
         if (!relPath) relPath = "popup.html";
 
@@ -233,6 +259,11 @@ function installChromeMock(config) {
   }
 
   window.chrome = {
+    runtime: {
+      getURL(p) {
+        return new URL(String(p).replace(/^\/+/, ""), `${window.location.origin}/`).toString();
+      },
+    },
     storage: {
       local: {
         async get(keys) {
@@ -768,7 +799,7 @@ function installInlineChromeMock(mockConfig) {
           window.__fmeMockCreateRequests.push(structuredClone(message));
           const account =
             mockConfig.accounts.find((a) => a.id === message.accountId) ?? mockConfig.accounts[0];
-          const domain = account?.defaultMaskDomain || "relay.example.com";
+          const domain = account?.defaultMaskDomain || "example.com";
           const prefix =
             typeof message.emailPrefix === "string" && message.emailPrefix.trim()
               ? message.emailPrefix.trim()
@@ -812,6 +843,19 @@ async function waitForVisualStability(page) {
               img.addEventListener("error", resolve, { once: true });
             }),
       ),
+    );
+    const animations = typeof document.getAnimations === "function" ? [...document.getAnimations()] : [];
+    const shadow = typeof window.__getFmeShadowRoot === "function" ? window.__getFmeShadowRoot() : null;
+    if (shadow && typeof shadow.getAnimations === "function") {
+      animations.push(...shadow.getAnimations());
+    }
+    await Promise.allSettled(
+      animations
+        .filter((a) => {
+          const timing = a.effect?.getTiming?.();
+          return timing && timing.iterations !== Infinity;
+        })
+        .map((a) => a.finished),
     );
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   });
@@ -930,7 +974,7 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
       assert(!stage1Info.hasPill, "Matched site should render .fme-menu instead of .fme-pill");
       assert(stage1Info.existingCount === 1, `Expected 1 existing row in Stage 1 menu, got ${stage1Info.existingCount}`);
       assert(
-        stage1Info.existingText.includes("github.cobalt48@relay.example.com") &&
+        stage1Info.existingText.includes("github.cobalt48@example.com") &&
           stage1Info.existingText.includes("Fill"),
         `Unexpected Stage 1 existing row text: "${stage1Info.existingText}"`,
       );
@@ -1066,7 +1110,7 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
 
       await clickShadowElement(page, ".fme-existing-row");
       await page.waitForFunction(
-        () => document.querySelector("#email")?.value === "github.cobalt48@relay.example.com",
+        () => document.querySelector("#email")?.value === "github.cobalt48@example.com",
         null,
         { timeout: 3000 },
       );
@@ -1077,7 +1121,7 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
         () => window.__getFmeShadowRoot?.()?.querySelector(".fme-toast")?.textContent ?? "",
       );
       assert(
-        fillToastText.includes("github.cobalt48@relay.example.com"),
+        fillToastText.includes("github.cobalt48@example.com"),
         `Expected toast after 1-click fill to show existing mask, got "${fillToastText}"`,
       );
 
@@ -1208,13 +1252,13 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
         return root?.querySelector(".fme-hint")?.textContent?.trim() ?? "";
       });
       assert(
-        previewText.includes("billing.1234@relay.example.com"),
-        `Expected prefix preview to include billing.1234@relay.example.com, got "${previewText}"`,
+        previewText.includes("billing.1234@example.com"),
+        `Expected prefix preview to include billing.1234@example.com, got "${previewText}"`,
       );
 
       await clickShadowElement(page, ".fme-btn-primary");
       await page.waitForFunction(
-        () => document.querySelector("#email")?.value === "billing.orchid42@relay.example.com",
+        () => document.querySelector("#email")?.value === "billing.orchid42@example.com",
         null,
         { timeout: 3000 },
       );
@@ -1231,11 +1275,11 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
         };
       });
       assert(
-        createCheck.filledValue === "billing.orchid42@relay.example.com",
+        createCheck.filledValue === "billing.orchid42@example.com",
         `Expected #email to be filled with created mask, got "${createCheck.filledValue}"`,
       );
       assert(
-        createCheck.toastText.includes("billing.orchid42@relay.example.com"),
+        createCheck.toastText.includes("billing.orchid42@example.com"),
         `Expected toast to display created email, got "${createCheck.toastText}"`,
       );
       assert(createCheck.requests.length === 1, `Expected 1 create request, got ${createCheck.requests.length}`);

@@ -1269,11 +1269,92 @@ function installInlineHelper(): void {
     showToast(toastTitle, email);
   }
 
-  function renderPill(): void {
+  function prefersReducedMotion(): boolean {
+    return (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function captureCurrentOverlayRect(): DOMRect | null {
+    if (!overlayEl || overlayEl.hidden) return null;
+    const child = overlayEl.firstElementChild;
+    if (!(child instanceof HTMLElement)) return null;
+    const rect = child.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0 ? rect : null;
+  }
+
+  function animateStage(
+    container: HTMLElement,
+    contentEls: HTMLElement[],
+    prevRect: DOMRect | null,
+    direction: "enter" | "forward" | "back",
+  ): void {
+    if (prefersReducedMotion() || typeof container.animate !== "function") {
+      return;
+    }
+
+    const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+    if (direction === "enter" || !prevRect) {
+      container.animate(
+        [
+          { opacity: 0, transform: "translateY(-4px) scale(0.985)" },
+          { opacity: 1, transform: "translateY(0) scale(1)" },
+        ],
+        { duration: 140, easing },
+      );
+      return;
+    }
+
+    const nextRect = container.getBoundingClientRect();
+    if (nextRect.width <= 0 || nextRect.height <= 0) {
+      return;
+    }
+
+    const prevOverflow = container.style.overflow;
+    container.style.overflow = "hidden";
+    const morph = container.animate(
+      [
+        {
+          width: `${Math.round(prevRect.width)}px`,
+          height: `${Math.round(prevRect.height)}px`,
+          borderRadius: prevRect.height <= 40 ? "999px" : "10px",
+        },
+        {
+          width: `${Math.round(nextRect.width)}px`,
+          height: `${Math.round(nextRect.height)}px`,
+          borderRadius: "10px",
+        },
+      ],
+      { duration: 200, easing },
+    );
+    const restoreOverflow = () => {
+      container.style.overflow = prevOverflow;
+    };
+    morph.addEventListener("finish", restoreOverflow, { once: true });
+    morph.addEventListener("cancel", restoreOverflow, { once: true });
+
+    const shiftPx = direction === "forward" ? 12 : -12;
+    for (const el of contentEls) {
+      if (typeof el.animate === "function") {
+        el.animate(
+          [
+            { opacity: 0, transform: `translateX(${shiftPx}px)` },
+            { opacity: 1, transform: "translateX(0)" },
+          ],
+          { duration: 180, easing },
+        );
+      }
+    }
+  }
+
+  function renderPill(transition: "enter" | "back" = "enter"): void {
     if (!activeInput || !currentContext) return;
     ensureShadowHost();
     if (!overlayEl) return;
 
+    const prevRect = transition === "back" ? captureCurrentOverlayRect() : null;
     const targetInput = activeInput;
     const context = currentContext;
 
@@ -1389,6 +1470,7 @@ function installInlineHelper(): void {
       overlayEl.appendChild(menu);
 
       positionOverlay();
+      animateStage(menu, [list, footer], prevRect, transition);
       return;
     }
 
@@ -1435,6 +1517,7 @@ function installInlineHelper(): void {
     overlayEl.appendChild(pill);
 
     positionOverlay();
+    animateStage(pill, [], null, "enter");
   }
 
   function renderPopover(openedViaKeyboard = false): void {
@@ -1442,6 +1525,7 @@ function installInlineHelper(): void {
     ensureShadowHost();
     if (!overlayEl) return;
 
+    const prevRect = captureCurrentOverlayRect();
     const targetInput = activeInput;
     const context = currentContext;
     const hasExisting = context.showExisting && context.existingMasks.length > 0;
@@ -1474,7 +1558,7 @@ function installInlineHelper(): void {
       backBtn.appendChild(createArrowLeftSvg(13));
       backBtn.addEventListener("click", (event) => {
         const viaKeyboard = event.detail === 0;
-        renderPill();
+        renderPill("back");
         if (viaKeyboard) {
           const firstMenuItem = overlayEl?.querySelector<HTMLButtonElement>(".fme-menu button");
           firstMenuItem?.focus();
@@ -1756,6 +1840,7 @@ function installInlineHelper(): void {
     overlayEl.appendChild(popover);
 
     positionOverlay();
+    animateStage(popover, [header, body], prevRect, prevRect ? "forward" : "enter");
 
     if (openedViaKeyboard) {
       descInput.focus();

@@ -153,7 +153,7 @@ const BASE_STYLES = `
   }
 `;
 
-function buildReadmeShowcaseHtml(images) {
+function buildReadmePanelShowcaseHtml(images) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -166,80 +166,17 @@ function buildReadmeShowcaseHtml(images) {
     z-index: 1;
     width: 100%;
     height: 100%;
-    padding: 36px 40px 36px;
-    display: flex;
-    flex-direction: column;
-    gap: 26px;
-  }
-
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .brand-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    box-shadow: 0 8px 22px rgba(0, 103, 185, 0.34);
-    flex-shrink: 0;
-  }
-
-  .brand-title {
-    font-size: 28px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
-    color: #f5f8fb;
-  }
-
-  .brand-subtitle {
-    margin-top: 3px;
-    font-size: 15px;
-    font-weight: 450;
-    color: #9eb1c4;
-    letter-spacing: -0.005em;
-  }
-
-  .pills {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .pill {
-    padding: 6px 11px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #b7c6d6;
-    font-size: 12px;
-    font-weight: 550;
-    letter-spacing: 0.01em;
-  }
-
-  .grid {
-    flex: 1;
-    min-height: 0;
+    padding: 24px 28px 28px;
     display: grid;
-    grid-template-columns: 1fr 1.06fr 1fr 1fr;
-    gap: 20px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
     align-items: stretch;
   }
 
   .col {
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 10px;
     min-height: 0;
   }
 
@@ -260,7 +197,7 @@ function buildReadmeShowcaseHtml(images) {
   }
 
   .col-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     color: #e6edf4;
     letter-spacing: -0.01em;
@@ -277,11 +214,99 @@ function buildReadmeShowcaseHtml(images) {
     object-fit: unset;
     object-position: top center;
   }
+</style>
+</head>
+<body>
+  <div class="studio">
+    <div class="canvas">
+      <section class="col">
+        <div class="col-header">
+          <span class="col-dot"></span>
+          <h2 class="col-title">Side Panel · Multi-Account &amp; Current Site</h2>
+        </div>
+        <div class="frame col-frame">
+          <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel dark theme" />
+        </div>
+      </section>
+
+      <section class="col">
+        <div class="col-header">
+          <span class="col-dot"></span>
+          <h2 class="col-title">Native Fastmail Light &amp; Dark Themes</h2>
+        </div>
+        <div class="frame frame--light col-frame">
+          <img src="${images.sidepanelLightMatched}" alt="Masquerade side panel light theme" />
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+function buildReadmeInlineShowcaseHtml(images) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  ${BASE_STYLES}
+
+  .canvas {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 24px 28px 28px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .col-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 2px;
+  }
+
+  .col-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #69b3e7;
+    box-shadow: 0 0 10px rgba(105, 179, 231, 0.65);
+    flex-shrink: 0;
+  }
+
+  .col-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e6edf4;
+    letter-spacing: -0.01em;
+  }
+
+  .col-frame {
+    flex: 1;
+    min-height: 0;
+  }
 
   .inline-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 24%;
+  }
+
+  .inline-img--popover {
     object-position: 50% 42%;
   }
 </style>
@@ -289,68 +314,37 @@ function buildReadmeShowcaseHtml(images) {
 <body>
   <div class="studio">
     <div class="canvas">
-      <header class="topbar">
-        <div class="brand">
-          <img class="brand-icon" src="${images.icon128}" alt="Masquerade" />
-          <div>
-            <div class="brand-title">Masquerade</div>
-            <div class="brand-subtitle">Fastmail Masked Email manager for Chrome — multi-account, private, open source</div>
+      <section class="col">
+        <div class="col-header">
+          <span class="col-dot"></span>
+          <h2 class="col-title">1-Click Fill on Any Email Field</h2>
+        </div>
+        <div class="frame col-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">github.com/signup</div>
+          </div>
+          <div class="browser-body">
+            <img class="inline-img" src="${images.inlineDarkPill}" alt="In-page existing masked email picker" />
           </div>
         </div>
-        <div class="pills">
-          <span class="pill">Manifest V3</span>
-          <span class="pill">Local-only tokens</span>
-          <span class="pill">GPL-3.0</span>
+      </section>
+
+      <section class="col">
+        <div class="col-header">
+          <span class="col-dot"></span>
+          <h2 class="col-title">Create New Masked Email In Place</h2>
         </div>
-      </header>
-
-      <main class="grid">
-        <section class="col">
-          <div class="col-header">
-            <span class="col-dot"></span>
-            <h2 class="col-title">Side Panel &amp; Current Site</h2>
+        <div class="frame col-frame">
+          <div class="browser-chrome">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">github.com/signup</div>
           </div>
-          <div class="frame col-frame">
-            <img src="${images.sidepanelDarkMatched}" alt="Side panel dark theme" />
+          <div class="browser-body">
+            <img class="inline-img inline-img--popover" src="${images.inlineDarkPopover}" alt="In-page Create Masked Email popover" />
           </div>
-        </section>
-
-        <section class="col">
-          <div class="col-header">
-            <span class="col-dot"></span>
-            <h2 class="col-title">In-Page Email Popover</h2>
-          </div>
-          <div class="frame col-frame">
-            <div class="browser-chrome">
-              <div class="browser-dots"><span></span><span></span><span></span></div>
-              <div class="browser-url">github.com/signup</div>
-            </div>
-            <div class="browser-body">
-              <img class="inline-img" src="${images.inlineDarkPopover}" alt="In-page email popover" />
-            </div>
-          </div>
-        </section>
-
-        <section class="col">
-          <div class="col-header">
-            <span class="col-dot"></span>
-            <h2 class="col-title">Fastmail Light &amp; Dark</h2>
-          </div>
-          <div class="frame frame--light col-frame">
-            <img src="${images.sidepanelLightMatched}" alt="Side panel light theme" />
-          </div>
-        </section>
-
-        <section class="col">
-          <div class="col-header">
-            <span class="col-dot"></span>
-            <h2 class="col-title">Shortcuts &amp; Privacy</h2>
-          </div>
-          <div class="frame col-frame">
-            <img src="${images.sidepanelDarkSettings}" alt="Settings and privacy" />
-          </div>
-        </section>
-      </main>
+        </div>
+      </section>
     </div>
   </div>
 </body>
@@ -848,10 +842,16 @@ async function main() {
 
   const assets = [
     {
-      outputPath: path.join(docsDir, "showcase.png"),
-      width: 1600,
-      height: 850,
-      html: buildReadmeShowcaseHtml(images),
+      outputPath: path.join(docsDir, "showcase-panel.png"),
+      width: 900,
+      height: 760,
+      html: buildReadmePanelShowcaseHtml(images),
+    },
+    {
+      outputPath: path.join(docsDir, "showcase-inline.png"),
+      width: 900,
+      height: 580,
+      html: buildReadmeInlineShowcaseHtml(images),
     },
     {
       outputPath: path.join(storeAssetsDir, "screenshot-1-sidepanel.png"),
