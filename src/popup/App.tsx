@@ -992,13 +992,10 @@ export function App({ surface }: AppProps) {
 
             {currentSite && !searchQuery.trim() && !showCreateForm && (
               currentSiteMasks.length > 0 ? (
-                <section className="site-section" aria-label="Current site masked emails">
-                  <h2
-                    className="section-title site-section-title"
-                    title={`Current site · ${currentSite.domain}`}
-                  >
-                    Current site · {currentSite.domain}
-                  </h2>
+                <section
+                  className="site-section"
+                  aria-label={`Masked emails for ${currentSite.domain}`}
+                >
                   <div className="mask-list">
                     {currentSiteMasks.map((entry) => (
                       <MaskItem
@@ -1017,22 +1014,20 @@ export function App({ surface }: AppProps) {
                   </div>
                 </section>
               ) : showUnmatchedCurrentSitePrompt ? (
-                <section className="card-highlight" aria-label="Current site masked emails">
-                  <div className="section-header">
-                    <div className="current-site-title">
+                <section
+                  className="card-highlight"
+                  aria-label={`Create masked email for ${currentSite.domain}`}
+                >
+                  <div className="current-site-empty">
+                    <div className="current-site-empty-row">
                       <SiteIcon
                         domain={currentSite.domain}
                         fallbackLabel={currentSite.domain}
                         remoteFallbackEnabled={settings.remoteFaviconFallback}
                       />
-                      <h2 className="section-title" title={`Current site · ${currentSite.domain}`}>
-                        Current site · {currentSite.domain}
-                      </h2>
-                    </div>
-                  </div>
-                  <div className="current-site-empty">
-                    <div className="current-site-empty-text">
-                      No masked email for <strong>{currentSite.domain}</strong> yet.
+                      <div className="current-site-empty-text">
+                        No masked email for <strong>{currentSite.domain}</strong> yet.
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -1070,9 +1065,6 @@ export function App({ surface }: AppProps) {
               </div>
             ) : remainingMasks.length > 0 ? (
               <>
-                {currentSiteMasks.length > 0 && (
-                  <h2 className="section-title">Other masked emails ({remainingMasks.length})</h2>
-                )}
                 <div className="mask-list">
                   {displayedRemainingMasks.map((entry) => (
                     <MaskItem

@@ -142,7 +142,7 @@ function buildReadmeShowcaseHtml(images) {
     height: 100%;
     padding: 24px;
     display: grid;
-    grid-template-columns: 386px 1fr;
+    grid-template-columns: 1fr 386px;
     gap: 20px;
     align-items: stretch;
   }
@@ -189,10 +189,6 @@ function buildReadmeShowcaseHtml(images) {
 <body>
   <div class="studio">
     <div class="canvas">
-      <div class="frame panel-frame">
-        <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel" />
-      </div>
-
       <div class="right-stack">
         <div class="frame inline-card">
           <div class="browser-chrome">
@@ -213,6 +209,10 @@ function buildReadmeShowcaseHtml(images) {
             <img class="inline-img inline-img--popover" src="${images.inlineDarkPopover}" alt="In-page Create Masked Email popover" />
           </div>
         </div>
+      </div>
+
+      <div class="frame panel-frame">
+        <img src="${images.sidepanelDarkMatched}" alt="Masquerade side panel" />
       </div>
     </div>
   </div>
