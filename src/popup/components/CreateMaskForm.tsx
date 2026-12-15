@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from "react";
 import { validateEmailPrefix } from "../../lib/domain";
+import { suggestDescriptionForDomain } from "../../lib/serviceDomains";
 import type { CreateMaskedEmailInput, FastmailAccount } from "../../lib/types";
 
 interface CreateMaskFormProps {
   accounts: FastmailAccount[];
   defaultAccountId: string;
   defaultForDomain: string;
+  defaultDescription?: string;
   onCreate: (accountId: string, input: CreateMaskedEmailInput) => Promise<void>;
   onCancel: () => void;
 }
@@ -31,12 +33,14 @@ export function CreateMaskForm({
   accounts,
   defaultAccountId,
   defaultForDomain,
+  defaultDescription = "",
   onCreate,
   onCancel,
 }: CreateMaskFormProps) {
   const [accountId, setAccountId] = useState(defaultAccountId);
   const [forDomain, setForDomain] = useState(defaultForDomain);
-  const [description, setDescription] = useState("");
+  const [description, setDescription] = useState(defaultDescription);
+  const [descriptionTouched, setDescriptionTouched] = useState(false);
   const [emailPrefix, setEmailPrefix] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,6 +48,18 @@ export function CreateMaskForm({
   const prefixError = validateEmailPrefix(emailPrefix);
   const selectedAccount = accounts.find((a) => a.id === accountId) ?? accounts[0];
   const selectedMaskDomain = selectedAccount ? getAccountMaskDomain(selectedAccount) : "";
+
+  function handleForDomainChange(nextDomain: string) {
+    setForDomain(nextDomain);
+    if (!descriptionTouched) {
+      setDescription(suggestDescriptionForDomain(nextDomain));
+    }
+  }
+
+  function handleDescriptionChange(nextDescription: string) {
+    setDescriptionTouched(true);
+    setDescription(nextDescription);
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -100,7 +116,7 @@ export function CreateMaskForm({
             type="text"
             placeholder="https://example.com"
             value={forDomain}
-            onChange={(e) => setForDomain(e.target.value)}
+            onChange={(e) => handleForDomainChange(e.target.value)}
             disabled={submitting}
           />
         </div>
@@ -113,7 +129,7 @@ export function CreateMaskForm({
             type="text"
             placeholder="e.g. Newsletter, shopping account"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={(e) => handleDescriptionChange(e.target.value)}
             disabled={submitting}
             autoFocus
           />

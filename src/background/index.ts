@@ -1,5 +1,6 @@
 import { extractTabSiteInfo } from "../lib/domain";
 import { createMaskedEmail } from "../lib/fastmail";
+import { suggestDescriptionForDomain } from "../lib/serviceDomains";
 import { loadStorage, onAccountsChanged, onSettingsChanged } from "../lib/storage";
 import type { DisplayMode, FastmailAccount } from "../lib/types";
 import {
@@ -399,7 +400,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
       const site = extractTabSiteInfo(pageUrl);
       const created = await createMaskedEmail(account, {
         forDomain: site?.origin ?? "",
-        description: "",
+        description: site?.domain ? suggestDescriptionForDomain(site.domain) : "",
         state: "enabled",
       });
 

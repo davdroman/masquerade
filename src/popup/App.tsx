@@ -11,7 +11,7 @@ import {
   listMaskedEmails,
   updateMaskedEmail,
 } from "../lib/fastmail";
-import { resolveMaskDomain } from "../lib/serviceDomains";
+import { resolveMaskDomain, suggestDescriptionForDomain } from "../lib/serviceDomains";
 import {
   ALL_ACCOUNTS_FILTER,
   DEFAULT_SETTINGS,
@@ -787,6 +787,7 @@ export function App({ surface }: AppProps) {
                 accounts={accounts}
                 defaultAccountId={defaultCreateAccountId}
                 defaultForDomain={currentSite?.origin ?? ""}
+                defaultDescription={currentSite ? suggestDescriptionForDomain(currentSite.domain) : ""}
                 onCreate={handleCreateMask}
                 onCancel={() => setShowCreateForm(false)}
               />
