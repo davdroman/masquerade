@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite build --watch",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --config vite.content.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "screenshots": "vite build && node scripts/capture-screenshots.mjs"
+    "screenshots": "vite build && vite build --config vite.content.config.ts && node scripts/capture-screenshots.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

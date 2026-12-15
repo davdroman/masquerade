@@ -16,6 +16,15 @@
     "https://api.fastmail.com/*",
     "https://jmap.fastmail.com/*"
   ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "commands": {
+    "_execute_action": {
+      "description": "Open or close Fastmail Masked Email"
+    }
+  },
   "action": {
     "default_title": "Fastmail Masked Email",
     "default_icon": {

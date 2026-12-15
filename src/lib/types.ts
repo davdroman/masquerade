@@ -49,6 +49,8 @@ export interface ExtensionSettings {
   displayMode: DisplayMode;
   remoteFaviconFallback: boolean;
   theme: ThemeMode;
+  inlineEmailHelper: boolean;
+  inlineShowExisting: boolean;
 }
 
 export interface StorageData {

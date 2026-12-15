@@ -1342,6 +1342,61 @@ button:disabled {
   background: var(--border-subtle);
 }
 
+.setting-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.setting-subrow {
+  padding-left: 12px;
+  margin-left: 2px;
+  border-left: 2px solid var(--border-subtle);
+}
+
+.setting-status-note {
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.shortcut-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.shortcut-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  background: var(--surface-subtle);
+  color: var(--text-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.shortcut-unset {
+  font-size: 11.5px;
+  color: var(--text-vsubtle);
+  white-space: nowrap;
+}
+
+.shortcut-btn {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 11.5px;
+}
+
 .segmented {
   display: inline-flex;
   gap: 2px;
@@ -1420,6 +1475,11 @@ button:disabled {
   transform: translateX(14px);
 }
 
+.toggle-checkbox:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* First-run Preferences Disclosure */
 .prefs-disclosure {
   padding: 0;
@@ -1474,6 +1534,85 @@ button:disabled {
 .prefs-disclosure-body {
   padding: 10px 12px 12px;
   border-top: 1px solid var(--border-subtle);
+}
+
+/* Quiet Privacy & Open-Source Disclosure */
+.privacy-disclosure {
+  border-radius: var(--radius-sm);
+  color: var(--text-vsubtle);
+}
+
+.privacy-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-vsubtle);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: color 120ms ease;
+}
+
+.privacy-summary::-webkit-details-marker {
+  display: none;
+}
+
+.privacy-summary::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 11px 11px;
+  opacity: 0.75;
+  flex-shrink: 0;
+  transition: transform 140ms ease;
+}
+
+.privacy-disclosure[open] .privacy-summary::after {
+  transform: rotate(180deg);
+}
+
+.privacy-summary:hover {
+  color: var(--text-muted);
+}
+
+.privacy-summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.privacy-disclosure-body {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.privacy-disclosure-body p {
+  margin: 0;
+}
+
+.privacy-disclosure-body a {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.privacy-disclosure-body a:hover {
+  text-decoration: underline;
 }
 
 /* Motion & Skeleton Loading */

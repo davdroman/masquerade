@@ -1,0 +1,113 @@
+export const INLINE_SCRIPT_ID = "fme-inline-email-helper";
+export const INLINE_HOST_ORIGINS = ["https://*/*", "http://*/*"];
+
+function isFastmailHost(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return lower === "fastmail.com" || lower.endsWith(".fastmail.com");
+}
+
+export async function hasInlineHostPermission(): Promise<boolean> {
+  if (typeof chrome === "undefined" || typeof chrome.permissions?.contains !== "function") {
+    return false;
+  }
+  try {
+    return await chrome.permissions.contains({ origins: INLINE_HOST_ORIGINS });
+  } catch {
+    return false;
+  }
+}
+
+export async function requestInlineHostPermission(): Promise<boolean> {
+  if (typeof chrome === "undefined" || typeof chrome.permissions?.request !== "function") {
+    return false;
+  }
+  try {
+    return await chrome.permissions.request({ origins: INLINE_HOST_ORIGINS });
+  } catch {
+    return false;
+  }
+}
+
+export async function removeInlineHostPermission(): Promise<boolean> {
+  if (typeof chrome === "undefined" || typeof chrome.permissions?.remove !== "function") {
+    return false;
+  }
+  try {
+    return await chrome.permissions.remove({ origins: INLINE_HOST_ORIGINS });
+  } catch {
+    return false;
+  }
+}
+
+export async function syncInlineContentScript(enabled: boolean): Promise<void> {
+  if (
+    typeof chrome === "undefined" ||
+    typeof chrome.scripting?.getRegisteredContentScripts !== "function"
+  ) {
+    return;
+  }
+
+  try {
+    const registered = await chrome.scripting.getRegisteredContentScripts({
+      ids: [INLINE_SCRIPT_ID],
+    });
+    const isRegistered = registered.some((script) => script.id === INLINE_SCRIPT_ID);
+    const shouldRegister = enabled && (await hasInlineHostPermission());
+
+    if (shouldRegister) {
+      const descriptor: chrome.scripting.RegisteredContentScript = {
+        id: INLINE_SCRIPT_ID,
+        js: ["content.js"],
+        matches: INLINE_HOST_ORIGINS,
+        runAt: "document_idle",
+        allFrames: true,
+        persistAcrossSessions: true,
+      };
+      if (isRegistered && typeof chrome.scripting.updateContentScripts === "function") {
+        await chrome.scripting.updateContentScripts([descriptor]);
+      } else if (!isRegistered && typeof chrome.scripting.registerContentScripts === "function") {
+        await chrome.scripting.registerContentScripts([descriptor]);
+      }
+    } else if (isRegistered && typeof chrome.scripting.unregisterContentScripts === "function") {
+      await chrome.scripting.unregisterContentScripts({ ids: [INLINE_SCRIPT_ID] });
+    }
+  } catch (error) {
+    console.error("[fastmail-masked-email] Failed to sync inline content script:", error);
+  }
+}
+
+export async function injectInlineHelperIntoActiveTab(): Promise<void> {
+  if (
+    typeof chrome === "undefined" ||
+    typeof chrome.tabs?.query !== "function" ||
+    typeof chrome.scripting?.executeScript !== "function"
+  ) {
+    return;
+  }
+
+  try {
+    let tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    if (tabs.length === 0) {
+      tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+    }
+    const tab = tabs[0];
+    if (tab?.id === undefined || !tab.url) {
+      return;
+    }
+
+    const parsed = new URL(tab.url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return;
+    }
+    if (isFastmailHost(parsed.hostname)) {
+      return;
+    }
+
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id, allFrames: true },
+      files: ["content.js"],
+    });
+  } catch {
+    // Best-effort injection; ignore restricted pages or missing content bundle.
+  }
+}

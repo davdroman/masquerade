@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_SETTINGS,
   loadMaskedEmailsCache,
+  loadStorage,
   parseMaskedEmailsCache,
   parseSettings,
   removeAccount,
@@ -9,6 +10,8 @@ import {
   saveAccounts,
   saveMaskedEmailsCache,
   saveSelectedAccountId,
+  updateSettings,
+  upsertCachedMaskedEmail,
 } from "../storage";
 import type { FastmailAccount, MaskedEmail } from "../types";
 
@@ -114,12 +117,16 @@ describe("reorderAccountList", () => {
 });
 
 describe("parseSettings", () => {
-  it("defaults theme to system when missing or invalid", () => {
+  it("defaults theme and inline helper settings when missing or invalid", () => {
     expect(parseSettings(undefined)).toEqual(DEFAULT_SETTINGS);
+    expect(DEFAULT_SETTINGS.inlineEmailHelper).toBe(false);
+    expect(DEFAULT_SETTINGS.inlineShowExisting).toBe(true);
     expect(parseSettings({ displayMode: "popup", theme: "sepia" })).toEqual({
       displayMode: "popup",
       remoteFaviconFallback: false,
       theme: "system",
+      inlineEmailHelper: false,
+      inlineShowExisting: true,
     });
   });
 
@@ -127,6 +134,35 @@ describe("parseSettings", () => {
     expect(parseSettings({ theme: "light" }).theme).toBe("light");
     expect(parseSettings({ theme: "dark" }).theme).toBe("dark");
     expect(parseSettings({ theme: "system" }).theme).toBe("system");
+  });
+
+  it("preserves explicit inline helper settings and defaults missing fields for existing users", () => {
+    expect(
+      parseSettings({
+        displayMode: "sidepanel",
+        remoteFaviconFallback: true,
+        theme: "dark",
+      }),
+    ).toEqual({
+      displayMode: "sidepanel",
+      remoteFaviconFallback: true,
+      theme: "dark",
+      inlineEmailHelper: false,
+      inlineShowExisting: true,
+    });
+
+    expect(
+      parseSettings({
+        inlineEmailHelper: true,
+        inlineShowExisting: false,
+      }),
+    ).toEqual({
+      displayMode: "sidepanel",
+      remoteFaviconFallback: false,
+      theme: "system",
+      inlineEmailHelper: true,
+      inlineShowExisting: false,
+    });
   });
 });
 
@@ -248,5 +284,71 @@ describe("maskedEmailsCache storage & removeAccount cleanup", () => {
     expect(afterLastRemoval.selectedAccountId).toBeNull();
     expect(await loadMaskedEmailsCache()).toEqual({});
     expect(mockStorage.store.maskedEmailsCache).toEqual({});
+  });
+
+  it("upserts newly created or updated masked emails into maskedEmailsCache", async () => {
+    await saveMaskedEmailsCache({
+      "acc-personal": [SAMPLE_MASK_PERSONAL],
+      "acc-work": [SAMPLE_MASK_WORK],
+    });
+
+    const created: MaskedEmail = {
+      id: "mask-new",
+      email: "stripe.mint12@relay.example.com",
+      state: "enabled",
+      forDomain: "https://stripe.com",
+      description: "Stripe",
+      url: null,
+      createdBy: "Fastmail Masked Email Extension",
+      createdAt: "2026-12-15T01:00:00Z",
+      lastMessageAt: null,
+    };
+
+    await upsertCachedMaskedEmail("acc-personal", created);
+    expect(await loadMaskedEmailsCache()).toEqual({
+      "acc-personal": [created, SAMPLE_MASK_PERSONAL],
+      "acc-work": [SAMPLE_MASK_WORK],
+    });
+
+    // Updating an existing mask ID replaces it without creating a duplicate.
+    const updatedPersonal: MaskedEmail = {
+      ...SAMPLE_MASK_PERSONAL,
+      description: "GitHub Personal",
+    };
+    await upsertCachedMaskedEmail("acc-personal", updatedPersonal);
+    expect((await loadMaskedEmailsCache())["acc-personal"]).toEqual([
+      updatedPersonal,
+      created,
+    ]);
+
+    // Creates a cache entry when account had none yet.
+    await upsertCachedMaskedEmail("acc-brand-new", created);
+    expect((await loadMaskedEmailsCache())["acc-brand-new"]).toEqual([created]);
+  });
+
+  it("defaults missing inline settings on loadStorage and updateSettings", async () => {
+    mockStorage.store.extension_settings = {
+      displayMode: "popup",
+      remoteFaviconFallback: true,
+      theme: "dark",
+    };
+
+    const loaded = await loadStorage();
+    expect(loaded.settings).toEqual({
+      displayMode: "popup",
+      remoteFaviconFallback: true,
+      theme: "dark",
+      inlineEmailHelper: false,
+      inlineShowExisting: true,
+    });
+
+    const updated = await updateSettings({ inlineEmailHelper: true });
+    expect(updated).toEqual({
+      displayMode: "popup",
+      remoteFaviconFallback: true,
+      theme: "dark",
+      inlineEmailHelper: true,
+      inlineShowExisting: true,
+    });
   });
 });

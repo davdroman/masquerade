@@ -293,6 +293,39 @@ function installChromeMock(config) {
       async setPanelBehavior() {},
       async open() {},
     },
+    commands: {
+      async getAll() {
+        return [
+          {
+            name: "_execute_action",
+            description: "Open or close Fastmail Masked Email",
+            shortcut: config.shortcut ?? "⌘⇧M",
+          },
+        ];
+      },
+    },
+    permissions: {
+      async contains() {
+        return Boolean(config.settings?.inlineEmailHelper);
+      },
+      async request() {
+        return true;
+      },
+      async remove() {
+        return true;
+      },
+      onRemoved: noopEvent(),
+    },
+    scripting: {
+      async getRegisteredContentScripts() {
+        return [];
+      },
+      async registerContentScripts() {},
+      async unregisterContentScripts() {},
+      async executeScript() {
+        return [];
+      },
+    },
   };
 
   if (!navigator.clipboard) {
@@ -436,13 +469,19 @@ const SCENARIOS = [
   },
   {
     name: "sidepanel-dark-settings.png",
-    viewport: { width: 390, height: 760 },
+    viewport: { width: 390, height: 860 },
     colorScheme: "dark",
     path: "/popup.html?surface=sidepanel",
     activeTabUrl: "https://github.com/settings",
     accounts: MOCK_ACCOUNTS,
     selectedAccountId: "__all__",
-    settings: { displayMode: "sidepanel", remoteFaviconFallback: false, theme: "system" },
+    settings: {
+      displayMode: "sidepanel",
+      remoteFaviconFallback: false,
+      theme: "system",
+      inlineEmailHelper: true,
+      inlineShowExisting: true,
+    },
     readySelector: ".mask-card",
     async interact(page) {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
@@ -457,10 +496,142 @@ const SCENARIOS = [
     activeTabUrl: "https://github.com/settings",
     accounts: [],
     selectedAccountId: null,
-    settings: { displayMode: "sidepanel", remoteFaviconFallback: false, theme: "system" },
+    settings: {
+      displayMode: "sidepanel",
+      remoteFaviconFallback: false,
+      theme: "system",
+      inlineEmailHelper: false,
+      inlineShowExisting: true,
+    },
     readySelector: 'button:has-text("Connect Fastmail")',
   },
 ];
+
+const INLINE_SCENARIOS = [
+  {
+    name: "inline-dark-pill.png",
+    colorScheme: "dark",
+    theme: "dark",
+    expandPopover: false,
+  },
+  {
+    name: "inline-dark-popover.png",
+    colorScheme: "dark",
+    theme: "dark",
+    expandPopover: true,
+  },
+  {
+    name: "inline-light-popover.png",
+    colorScheme: "light",
+    theme: "light",
+    expandPopover: true,
+  },
+];
+
+function buildSignupPageHtml(isDark) {
+  const bg = isDark ? "#0d1117" : "#f6f8fa";
+  const cardBg = isDark ? "#161b22" : "#ffffff";
+  const border = isDark ? "#30363d" : "#d0d7de";
+  const text = isDark ? "#e6edf3" : "#1f2328";
+  const muted = isDark ? "#8b949e" : "#656d76";
+  const inputBg = isDark ? "#0d1117" : "#ffffff";
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Create your account — GitHub</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 44px;
+        background: ${bg};
+        color: ${text};
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .signup-card {
+        width: 380px;
+        background: ${cardBg};
+        border: 1px solid ${border};
+        border-radius: 12px;
+        padding: 24px;
+      }
+      h1 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+      p { margin: 0 0 18px; font-size: 13px; color: ${muted}; }
+      label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
+      input {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        border-radius: 6px;
+        border: 1px solid ${border};
+        background: ${inputBg};
+        color: ${text};
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+      input:focus {
+        outline: 2px solid #2f81f7;
+        outline-offset: -1px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="signup-card">
+      <h1>Sign up for GitHub</h1>
+      <p>Start building with a free personal account.</p>
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Create a password" />
+    </main>
+  </body>
+</html>`;
+}
+
+function installInlineChromeMock(mockConfig) {
+  window.chrome = {
+    runtime: {
+      lastError: null,
+      sendMessage(message, callback) {
+        if (message?.type === "FME_GET_INLINE_CONTEXT") {
+          callback({
+            ok: true,
+            enabled: true,
+            showExisting: true,
+            theme: mockConfig.theme,
+            siteDomain: "github.com",
+            siteOrigin: "https://github.com",
+            suggestedDescription: "GitHub",
+            accounts: mockConfig.accounts.map((a) => ({
+              id: a.id,
+              label: a.label,
+              username: a.username,
+              defaultMaskDomain: a.defaultMaskDomain,
+            })),
+            selectedAccountId: "acc-personal",
+            existingMasks: [
+              {
+                id: "mask-github",
+                email: "github.cobalt48@relay.example.com",
+                description: "GitHub",
+                forDomain: "https://github.com",
+                accountId: "acc-personal",
+                accountLabel: "Personal",
+              },
+            ],
+          });
+          return;
+        }
+        callback({ ok: false, error: "Unmocked message" });
+      },
+    },
+  };
+}
 
 async function waitForVisualStability(page) {
   await page.evaluate(async () => {
@@ -535,6 +706,63 @@ async function main() {
         throw new Error(`Page errors during ${scenario.name}:\n${pageErrors.join("\n")}`);
       }
       console.log(`Captured ${path.relative(repoRoot, outPath)}`);
+    }
+
+    const contentScriptPath = path.join(distDir, "content.js");
+    if (existsSync(contentScriptPath)) {
+      const contentScriptCode = await readFile(contentScriptPath, "utf8");
+      for (const inlineScenario of INLINE_SCENARIOS) {
+        const context = await browser.newContext({
+          viewport: { width: 520, height: 640 },
+          deviceScaleFactor: 2,
+          colorScheme: inlineScenario.colorScheme,
+        });
+        const page = await context.newPage();
+        const pageErrors = [];
+        page.on("pageerror", (err) => pageErrors.push(err.message));
+
+        await page.route("**/*", async (route) => {
+          const reqUrl = route.request().url();
+          if (reqUrl === "https://github.com/signup") {
+            await route.fulfill({
+              status: 200,
+              contentType: "text/html; charset=utf-8",
+              body: buildSignupPageHtml(inlineScenario.colorScheme === "dark"),
+            });
+            return;
+          }
+          await route.abort("blockedbyclient");
+        });
+
+        await page.addInitScript(installInlineChromeMock, {
+          theme: inlineScenario.theme,
+          accounts: MOCK_ACCOUNTS,
+        });
+
+        await page.goto("https://github.com/signup", { waitUntil: "domcontentloaded" });
+        await page.addScriptTag({ content: contentScriptCode });
+
+        const emailInput = page.locator("#email");
+        await emailInput.focus();
+        await page.waitForTimeout(150);
+
+        if (inlineScenario.expandPopover) {
+          const box = await emailInput.boundingBox();
+          if (!box) throw new Error("Email input bounding box not found");
+          await page.mouse.click(box.x + 80, box.y + box.height + 20);
+          await page.waitForTimeout(180);
+        }
+
+        await waitForVisualStability(page);
+        const outPath = path.join(outDir, inlineScenario.name);
+        await page.screenshot({ path: outPath });
+        await context.close();
+
+        if (pageErrors.length > 0) {
+          throw new Error(`Page errors during ${inlineScenario.name}:\n${pageErrors.join("\n")}`);
+        }
+        console.log(`Captured ${path.relative(repoRoot, outPath)}`);
+      }
     }
   } finally {
     if (browser) {

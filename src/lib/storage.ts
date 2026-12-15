@@ -26,6 +26,8 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   displayMode: "sidepanel",
   remoteFaviconFallback: false,
   theme: "system",
+  inlineEmailHelper: false,
+  inlineShowExisting: true,
 };
 
 export function parseSettings(raw: unknown): ExtensionSettings {
@@ -39,10 +41,14 @@ export function parseSettings(raw: unknown): ExtensionSettings {
     obj.theme === "light" || obj.theme === "dark" || obj.theme === "system"
       ? obj.theme
       : "system";
+  const inlineEmailHelper = obj.inlineEmailHelper === true;
+  const inlineShowExisting = obj.inlineShowExisting !== false;
   return {
     displayMode,
     remoteFaviconFallback,
     theme,
+    inlineEmailHelper,
+    inlineShowExisting,
   };
 }
 
@@ -114,6 +120,27 @@ export async function saveMaskedEmailsCache(
   cache: Record<string, MaskedEmail[]>,
 ): Promise<void> {
   await chrome.storage.local.set({ [MASKED_EMAILS_CACHE_KEY]: cache });
+}
+
+export async function upsertCachedMaskedEmail(
+  accountId: string,
+  mask: MaskedEmail,
+): Promise<void> {
+  if (
+    !accountId ||
+    accountId === "__proto__" ||
+    accountId === "constructor" ||
+    accountId === "prototype"
+  ) {
+    return;
+  }
+  const cache = await loadMaskedEmailsCache();
+  const existing = cache[accountId] ?? [];
+  const nextList = [mask, ...existing.filter((item) => item.id !== mask.id)];
+  await saveMaskedEmailsCache({
+    ...cache,
+    [accountId]: nextList,
+  });
 }
 
 /**

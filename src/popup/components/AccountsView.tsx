@@ -1,4 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  hasInlineHostPermission,
+  injectInlineHelperIntoActiveTab,
+  removeInlineHostPermission,
+  requestInlineHostPermission,
+  syncInlineContentScript,
+} from "../../lib/inlineHelper";
 import type { DisplayMode, ExtensionSettings, FastmailAccount } from "../../lib/types";
 import { AccountForm } from "./AccountForm";
 import { ArrowDownIcon, ArrowUpIcon, DragGripIcon } from "./Icons";
@@ -31,6 +38,92 @@ export function AccountsView({
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
+  const [shortcut, setShortcut] = useState("");
+  const [inlinePermissionNote, setInlinePermissionNote] = useState<string | null>(null);
+  const [inlineBusy, setInlineBusy] = useState(false);
+
+  const onUpdateSettingsRef = useRef(onUpdateSettings);
+  onUpdateSettingsRef.current = onUpdateSettings;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadShortcut() {
+      if (typeof chrome === "undefined" || typeof chrome.commands?.getAll !== "function") {
+        return;
+      }
+      try {
+        const commands = await chrome.commands.getAll();
+        if (cancelled) return;
+        const executeAction = commands.find((cmd) => cmd.name === "_execute_action");
+        setShortcut(executeAction?.shortcut?.trim() ?? "");
+      } catch {
+        // Ignore when chrome.commands is unavailable.
+      }
+    }
+
+    void loadShortcut();
+    const handleFocus = () => {
+      void loadShortcut();
+    };
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (
+      !settings.inlineEmailHelper ||
+      typeof chrome === "undefined" ||
+      typeof chrome.permissions?.contains !== "function"
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+    void hasInlineHostPermission().then((granted) => {
+      if (cancelled || granted) return;
+      void onUpdateSettingsRef.current({ inlineEmailHelper: false });
+      void syncInlineContentScript(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.inlineEmailHelper]);
+
+  function handleOpenShortcuts() {
+    if (typeof chrome !== "undefined" && typeof chrome.tabs?.create === "function") {
+      void chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+    }
+  }
+
+  async function handleToggleInlineHelper(checked: boolean) {
+    setInlinePermissionNote(null);
+    setInlineBusy(true);
+    try {
+      if (checked) {
+        const granted = await requestInlineHostPermission();
+        if (!granted) {
+          setInlinePermissionNote("Site access was not granted.");
+          if (settings.inlineEmailHelper) {
+            await onUpdateSettings({ inlineEmailHelper: false });
+          }
+          return;
+        }
+        await onUpdateSettings({ inlineEmailHelper: true });
+        await syncInlineContentScript(true);
+        void injectInlineHelperIntoActiveTab();
+      } else {
+        await onUpdateSettings({ inlineEmailHelper: false });
+        await syncInlineContentScript(false);
+        await removeInlineHostPermission();
+      }
+    } finally {
+      setInlineBusy(false);
+    }
+  }
 
   useEffect(() => {
     if (confirmRemoveId === null) return;
@@ -108,12 +201,78 @@ export function AccountsView({
 
       <div className="setting-divider" />
 
+      <div className="setting-row">
+        <div className="setting-info">
+          <div className="setting-title">Keyboard Shortcut</div>
+          <div className="setting-desc">Assign a shortcut to open and close the extension.</div>
+        </div>
+        <div className="shortcut-controls">
+          {shortcut ? (
+            <kbd className="shortcut-kbd">{shortcut}</kbd>
+          ) : (
+            <span className="shortcut-unset">Not set</span>
+          )}
+          <button
+            type="button"
+            className="btn-secondary shortcut-btn"
+            onClick={handleOpenShortcuts}
+          >
+            {shortcut ? "Configure" : "Set shortcut"}
+          </button>
+        </div>
+      </div>
+
+      <div className="setting-divider" />
+
+      <div className="setting-group">
+        <label className="setting-row toggle-row">
+          <div className="setting-info">
+            <div className="setting-title">Offer masked email on email fields</div>
+            <div className="setting-desc">
+              Show a compact prompt below focused email inputs. Requests site access only when
+              enabled.
+            </div>
+            {inlinePermissionNote && (
+              <div className="setting-status-note" role="status">
+                {inlinePermissionNote}
+              </div>
+            )}
+          </div>
+          <input
+            type="checkbox"
+            className="toggle-checkbox"
+            checked={settings.inlineEmailHelper}
+            disabled={inlineBusy}
+            onChange={(e) => void handleToggleInlineHelper(e.target.checked)}
+          />
+        </label>
+
+        {settings.inlineEmailHelper && (
+          <label className="setting-row toggle-row setting-subrow">
+            <div className="setting-info">
+              <div className="setting-title">Suggest existing masked emails for this site</div>
+              <div className="setting-desc">
+                Show 1-click fill options for active masked emails already tied to the current site.
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              className="toggle-checkbox"
+              checked={settings.inlineShowExisting}
+              onChange={(e) => void onUpdateSettings({ inlineShowExisting: e.target.checked })}
+            />
+          </label>
+        )}
+      </div>
+
+      <div className="setting-divider" />
+
       <label className="setting-row toggle-row">
         <div className="setting-info">
-          <div className="setting-title">DuckDuckGo Favicon Fallback</div>
+          <div className="setting-title">Site Icons via DuckDuckGo</div>
           <div className="setting-desc">
-            Fetch uncached site icons from <code>icons.duckduckgo.com</code> (shares displayed
-            domains).
+            Look up real website logos for sites you haven&apos;t visited yet instead of showing
+            letter badges. Turning this on sends the website domains in your list to DuckDuckGo.
           </div>
         </div>
         <input
@@ -127,11 +286,27 @@ export function AccountsView({
   );
 
   const privacyNote = (
-    <div className="privacy-note">
-      <strong>Device-only storage:</strong> API tokens are stored exclusively in{" "}
-      <code>chrome.storage.local</code> on this machine and only ever sent to{" "}
-      <code>api.fastmail.com</code> / <code>jmap.fastmail.com</code>.
-    </div>
+    <details className="privacy-disclosure">
+      <summary className="privacy-summary">Privacy &amp; security</summary>
+      <div className="privacy-disclosure-body">
+        <p>
+          Your API token stays on this device — it is never synced to the cloud or sent anywhere
+          except Fastmail&apos;s official servers. With only the Masked Email permission, this
+          extension cannot read or send your mail.
+        </p>
+        <p>
+          This extension is open source, so you can inspect every line of code on{" "}
+          <a
+            href="https://github.com/davdroman/fastmail-masked-email"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+          .
+        </p>
+      </div>
+    </details>
   );
 
   if (accounts.length === 0) {
@@ -144,12 +319,12 @@ export function AccountsView({
           <AccountForm onAdded={onAddAccount} submitLabel="Connect Fastmail" />
         </div>
 
-        {privacyNote}
-
         <details className="card prefs-disclosure">
           <summary className="prefs-summary">Display &amp; privacy preferences</summary>
           <div className="settings-card prefs-disclosure-body">{preferencesContent}</div>
         </details>
+
+        {privacyNote}
       </>
     );
   }

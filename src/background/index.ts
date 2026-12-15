@@ -1,7 +1,25 @@
 import { extractTabSiteInfo } from "../lib/domain";
-import { createMaskedEmail } from "../lib/fastmail";
+import { createMaskedEmail, listMaskedEmails } from "../lib/fastmail";
+import { hasInlineHostPermission, syncInlineContentScript } from "../lib/inlineHelper";
+import {
+  buildInlineExistingMasks,
+  type InlineAccountSummary,
+  type InlineContextResponse,
+  type InlineCreateResponse,
+  type InlineExistingMask,
+  type InlineRequest,
+} from "../lib/inlineProtocol";
 import { suggestDescriptionForDomain } from "../lib/serviceDomains";
-import { loadStorage, onAccountsChanged, onSettingsChanged } from "../lib/storage";
+import {
+  loadMaskedEmailsCache,
+  loadStorage,
+  onAccountsChanged,
+  onSettingsChanged,
+  saveMaskedEmailsCache,
+  updateAccountMaskDomains,
+  updateSettings,
+  upsertCachedMaskedEmail,
+} from "../lib/storage";
 import type { DisplayMode, FastmailAccount } from "../lib/types";
 import {
   MENU_CONFIGURE_ID,
@@ -10,6 +28,7 @@ import {
 } from "./contextMenu";
 
 let menuSyncChain: Promise<void> = Promise.resolve();
+let inlineSyncChain: Promise<void> = Promise.resolve();
 
 function removeAllMenus(): Promise<void> {
   return new Promise((resolve) => {
@@ -60,9 +79,169 @@ async function applyDisplayMode(displayMode: DisplayMode): Promise<void> {
   }
 }
 
+function reconcileInlineHelper(enabled: boolean): Promise<void> {
+  inlineSyncChain = inlineSyncChain
+    .then(async () => {
+      if (enabled && !(await hasInlineHostPermission())) {
+        await updateSettings({ inlineEmailHelper: false });
+        await syncInlineContentScript(false);
+        return;
+      }
+      await syncInlineContentScript(enabled);
+    })
+    .catch((error) => {
+      console.error("[fastmail-masked-email] Failed to reconcile inline helper:", error);
+    });
+  return inlineSyncChain;
+}
+
 async function syncFromStorage(): Promise<void> {
   const { accounts, settings } = await loadStorage();
-  await Promise.all([syncContextMenus(accounts), applyDisplayMode(settings.displayMode)]);
+  await Promise.all([
+    syncContextMenus(accounts),
+    applyDisplayMode(settings.displayMode),
+    reconcileInlineHelper(settings.inlineEmailHelper),
+  ]);
+}
+
+function isInlineRequest(value: unknown): value is InlineRequest {
+  if (!value || typeof value !== "object") return false;
+  const msg = value as { type?: unknown };
+  return msg.type === "FME_GET_INLINE_CONTEXT" || msg.type === "FME_CREATE_MASKED_EMAIL";
+}
+
+function toAccountSummary(account: FastmailAccount): InlineAccountSummary {
+  const summary: InlineAccountSummary = {
+    id: account.id,
+    label: account.label,
+    username: account.username,
+  };
+  if (account.defaultMaskDomain) {
+    summary.defaultMaskDomain = account.defaultMaskDomain;
+  }
+  return summary;
+}
+
+async function handleGetInlineContext(
+  pageUrl: string,
+  senderTabUrl?: string,
+): Promise<InlineContextResponse> {
+  try {
+    const { accounts, selectedAccountId, settings } = await loadStorage();
+    const site = extractTabSiteInfo(pageUrl || senderTabUrl);
+    const resolvedSelectedAccountId =
+      selectedAccountId && accounts.some((acc) => acc.id === selectedAccountId)
+        ? selectedAccountId
+        : (accounts[0]?.id ?? null);
+
+    let existingMasks: InlineExistingMask[] = [];
+    const detectedDomains: Record<string, string> = {};
+
+    if (settings.inlineEmailHelper && settings.inlineShowExisting && site?.domain && accounts.length > 0) {
+      const cache = await loadMaskedEmailsCache();
+      const uncachedAccounts = accounts.filter(
+        (acc) => !Object.prototype.hasOwnProperty.call(cache, acc.id),
+      );
+
+      if (uncachedAccounts.length > 0) {
+        const results = await Promise.allSettled(
+          uncachedAccounts.map((acc) => listMaskedEmails(acc)),
+        );
+        let cacheUpdated = false;
+
+        results.forEach((result, idx) => {
+          const acc = uncachedAccounts[idx]!;
+          if (result.status === "fulfilled") {
+            cache[acc.id] = result.value;
+            cacheUpdated = true;
+            const sample =
+              result.value.find((m) => m.state !== "deleted" && m.email.includes("@")) ??
+              result.value.find((m) => m.email.includes("@"));
+            const domain = sample?.email.split("@")[1];
+            if (domain && domain !== acc.defaultMaskDomain) {
+              detectedDomains[acc.id] = domain;
+            }
+          }
+        });
+
+        if (cacheUpdated) {
+          await saveMaskedEmailsCache(cache).catch(() => {});
+        }
+        if (Object.keys(detectedDomains).length > 0) {
+          void updateAccountMaskDomains(detectedDomains).catch(() => {});
+        }
+      }
+
+      existingMasks = buildInlineExistingMasks(accounts, cache, site.domain);
+    }
+
+    return {
+      ok: true,
+      enabled: settings.inlineEmailHelper,
+      showExisting: settings.inlineShowExisting,
+      theme: settings.theme,
+      siteDomain: site?.domain ?? "",
+      siteOrigin: site?.origin ?? "",
+      suggestedDescription: site?.domain ? suggestDescriptionForDomain(site.domain) : "",
+      accounts: accounts.map((acc) =>
+        toAccountSummary(
+          detectedDomains[acc.id]
+            ? { ...acc, defaultMaskDomain: detectedDomains[acc.id] }
+            : acc,
+        ),
+      ),
+      selectedAccountId: resolvedSelectedAccountId,
+      existingMasks,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Failed to load Fastmail context.",
+    };
+  }
+}
+
+async function handleCreateMaskedEmailMessage(
+  request: Extract<InlineRequest, { type: "FME_CREATE_MASKED_EMAIL" }>,
+): Promise<InlineCreateResponse> {
+  try {
+    const { accounts } = await loadStorage();
+    const account = accounts.find((acc) => acc.id === request.accountId);
+    if (!account) {
+      return {
+        ok: false,
+        error: "Selected Fastmail account was not found. Open the extension to check your accounts.",
+      };
+    }
+
+    const created = await createMaskedEmail(account, {
+      forDomain: request.forDomain,
+      description: request.description,
+      emailPrefix: request.emailPrefix || undefined,
+      state: "enabled",
+    });
+
+    await upsertCachedMaskedEmail(account.id, created).catch(() => {});
+
+    const createdDomain = created.email.split("@")[1];
+    if (createdDomain && createdDomain !== account.defaultMaskDomain) {
+      void updateAccountMaskDomains({ [account.id]: createdDomain }).catch(() => {});
+    }
+
+    return {
+      ok: true,
+      email: created.email,
+      accountId: account.id,
+      accountLabel: account.label,
+      description: created.description,
+      forDomain: created.forDomain,
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: error instanceof Error ? error.message : "Unexpected error creating masked email.",
+    };
+  }
 }
 
 /**
@@ -344,6 +523,39 @@ onAccountsChanged((accounts) => {
 
 onSettingsChanged((settings) => {
   void applyDisplayMode(settings.displayMode);
+  void reconcileInlineHelper(settings.inlineEmailHelper);
+});
+
+chrome.permissions?.onRemoved?.addListener(() => {
+  void (async () => {
+    if (await hasInlineHostPermission()) return;
+    const { settings } = await loadStorage();
+    if (settings.inlineEmailHelper) {
+      await updateSettings({ inlineEmailHelper: false });
+    }
+    await syncInlineContentScript(false);
+  })();
+});
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (sender.id !== chrome.runtime.id) {
+    return false;
+  }
+  if (!isInlineRequest(message)) {
+    return false;
+  }
+
+  if (message.type === "FME_GET_INLINE_CONTEXT") {
+    void handleGetInlineContext(message.pageUrl, sender.tab?.url).then(sendResponse);
+    return true;
+  }
+
+  if (message.type === "FME_CREATE_MASKED_EMAIL") {
+    void handleCreateMaskedEmailMessage(message).then(sendResponse);
+    return true;
+  }
+
+  return false;
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
@@ -403,6 +615,12 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
         description: site?.domain ? suggestDescriptionForDomain(site.domain) : "",
         state: "enabled",
       });
+
+      await upsertCachedMaskedEmail(account.id, created).catch(() => {});
+      const createdDomain = created.email.split("@")[1];
+      if (createdDomain && createdDomain !== account.defaultMaskDomain) {
+        void updateAccountMaskDomains({ [account.id]: createdDomain }).catch(() => {});
+      }
 
       await runInject(tabId, info.frameId, [created.email, account.label, null]);
     } catch (error) {
