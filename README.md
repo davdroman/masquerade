@@ -1,9 +1,12 @@
 # Masquerade
 
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hbepakfalnenfebgkmojfabjjdpdllki?label=Chrome%20Web%20Store&color=4285F4)](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)
 [![CI](https://github.com/davdroman/masquerade/actions/workflows/ci.yml/badge.svg)](https://github.com/davdroman/masquerade/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
 A Chrome extension for Fastmail Masked Emails. Use it in Chrome's side panel, a floating popup, or directly inside signup forms.
+
+**[Install from the Chrome Web Store →](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**
 
 ![Masquerade side panel and in-page email field helper](docs/showcase.png)
 
@@ -25,10 +28,17 @@ There is no telemetry or tracking. Broad site access is only requested if you tu
 
 ## Setup
 
-### 1. Install manually (until Chrome Web Store release)
+### 1. Install
+Install directly from the **[Chrome Web Store](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**.
+
+<details>
+<summary>Or install manually from a GitHub Release</summary>
+
 1. Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it, or build from source below.
 2. Open `chrome://extensions` and turn on **Developer mode**.
 3. Click **Load unpacked** and select the unzipped folder.
+
+</details>
 
 ### 2. Connect your Fastmail account
 1. Open [Fastmail Settings → Privacy & Security → API tokens](https://app.fastmail.com/settings/security/tokens).
