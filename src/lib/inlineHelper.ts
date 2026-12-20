@@ -71,7 +71,7 @@ export async function syncInlineContentScript(enabled: boolean): Promise<void> {
         } catch (registerError) {
           const msg = registerError instanceof Error ? registerError.message : String(registerError);
           if (
-            /duplicate script id/i.test(msg) &&
+            /duplicate script id|already registered/i.test(msg) &&
             typeof chrome.scripting.updateContentScripts === "function"
           ) {
             await chrome.scripting.updateContentScripts([descriptor]);
@@ -86,7 +86,7 @@ export async function syncInlineContentScript(enabled: boolean): Promise<void> {
       } catch (unregisterError) {
         const msg =
           unregisterError instanceof Error ? unregisterError.message : String(unregisterError);
-        if (!/nonexistent script id/i.test(msg)) {
+        if (!/nonexistent script id|does not exist/i.test(msg)) {
           throw unregisterError;
         }
       }

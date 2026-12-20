@@ -1,7 +1,21 @@
+import {
+  getSidebarAction,
+  hasChromeSidePanel,
+  isFirefox,
+  openActionPopupSync,
+  openChromeSidePanelSync,
+  openFirefoxSidebarSync,
+  setChromeSidePanelBehavior,
+  toggleFirefoxSidebarSync,
+} from "../lib/browser";
 import { extractTabSiteInfo } from "../lib/domain";
 import { createMaskedEmail, listMaskedEmails } from "../lib/fastmail";
 import { t } from "../lib/i18n";
-import { hasInlineHostPermission, syncInlineContentScript } from "../lib/inlineHelper";
+import {
+  hasInlineHostPermission,
+  injectInlineHelperIntoActiveTab,
+  syncInlineContentScript,
+} from "../lib/inlineHelper";
 import {
   buildInlineExistingMasks,
   type InlineAccountSummary,
@@ -131,12 +145,18 @@ function syncContextMenus(accounts: FastmailAccount[], signature?: string): Prom
 
 async function applyDisplayMode(displayMode: DisplayMode): Promise<void> {
   try {
-    if (displayMode === "sidepanel" && chrome.sidePanel?.setPanelBehavior) {
-      await chrome.action.setPopup({ popup: "" });
-      await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+    if (displayMode === "sidepanel") {
+      if (!isFirefox() && hasChromeSidePanel()) {
+        await chrome.action.setPopup({ popup: "" });
+        await setChromeSidePanelBehavior(true);
+      } else if (getSidebarAction()) {
+        await chrome.action.setPopup({ popup: "" });
+      } else {
+        await chrome.action.setPopup({ popup: "popup.html" });
+      }
     } else {
-      if (chrome.sidePanel?.setPanelBehavior) {
-        await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false });
+      if (!isFirefox() && hasChromeSidePanel()) {
+        await setChromeSidePanelBehavior(false);
       }
       await chrome.action.setPopup({ popup: "popup.html" });
     }
@@ -676,6 +696,30 @@ onSettingsChanged((settings, prevSettings) => {
   }
 });
 
+chrome.action?.onClicked?.addListener(() => {
+  if (!getSidebarAction()) return;
+  const togglePromise = toggleFirefoxSidebarSync();
+  if (togglePromise) {
+    void togglePromise.catch(() => {});
+  }
+});
+
+chrome.permissions?.onAdded?.addListener(() => {
+  void (async () => {
+    if (!(await hasInlineHostPermission())) return;
+    const { settings } = await loadStorage();
+    if (!settings.inlineEmailHelper) {
+      await updateSettings({ inlineEmailHelper: true });
+      await syncInlineContentScript(true);
+      void injectInlineHelperIntoActiveTab();
+    } else {
+      await syncInlineContentScript(true);
+    }
+  })().catch((error) => {
+    console.error("[masquerade] Failed to handle added permissions:", error);
+  });
+});
+
 chrome.permissions?.onRemoved?.addListener(() => {
   void (async () => {
     if (await hasInlineHostPermission()) return;
@@ -714,25 +758,50 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 
   if (info.menuItemId === MENU_CONFIGURE_ID) {
     const windowId = tab?.windowId;
+    if (getSidebarAction()) {
+      const mode = lastDisplayMode ?? "sidepanel";
+      const openPromise = mode !== "popup" ? openFirefoxSidebarSync() : openActionPopupSync();
+      void (async () => {
+        if (openPromise) {
+          try {
+            await openPromise;
+            return;
+          } catch {
+            // Fall through to toast fallback.
+          }
+        }
+        await runInject(tabId, info.frameId, null, null, t("toastClickToolbarToAddToken")).catch(
+          () => {},
+        );
+      })();
+      return;
+    }
+
     void (async () => {
       const { settings } = await loadStorage();
-      if (settings.displayMode === "sidepanel" && chrome.sidePanel?.open && windowId !== undefined) {
-        try {
-          await chrome.sidePanel.open({ windowId });
-          return;
-        } catch {
-          // Fall through to popup/toast fallback.
+      if (!isFirefox() && settings.displayMode === "sidepanel" && windowId !== undefined) {
+        const panelPromise = openChromeSidePanelSync(windowId);
+        if (panelPromise) {
+          try {
+            await panelPromise;
+            return;
+          } catch {
+            // Fall through to popup/toast fallback.
+          }
         }
       }
-      if (typeof chrome.action?.openPopup === "function") {
+      const popupPromise = openActionPopupSync(windowId);
+      if (popupPromise) {
         try {
-          await chrome.action.openPopup();
+          await popupPromise;
           return;
         } catch {
           // Fall through to toast.
         }
       }
-      await runInject(tabId, info.frameId, null, null, t("toastClickToolbarToAddToken"));
+      await runInject(tabId, info.frameId, null, null, t("toastClickToolbarToAddToken")).catch(
+        () => {},
+      );
     })();
     return;
   }

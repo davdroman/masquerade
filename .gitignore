@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-firefox/
 .screenshots/
 store-assets/
 release/

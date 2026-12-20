@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Valódi webhelylogók lekérése a még meg nem látogatott oldalakhoz betűjelvények helyett. Bekapcsoláskor a bővítmény elküldi a listádban szereplő domaineket a DuckDuckGo szolgáltatásnak."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Valódi webhelylogók keresése betűjelvények helyett azokhoz az oldalakhoz, amelyek jelenleg nincsenek megnyitva. Bekapcsolásával a listádon szereplő domainek elküldésre kerülnek a DuckDuckGo felé."
+  },
   "privacySecurityTitle": {
     "message": "Adatvédelem és biztonság"
   },
   "privacyTokenNote": {
-    "message": "Az API-tokened alapértelmezés szerint a böngésző helyi tárhelyén marad, és kizárólag a Fastmail hivatalos szervereire küldjük el. Csak akkor szinkronizálódik a Chrome Sync segítségével, ha bekapcsolod a Chrome Sync funkciót a Beállításokban. Csak a maszkolt e-mail jogosultsággal ez a bővítmény nem tudja olvasni vagy küldeni a leveleidet."
+    "message": "Az API-tokened alapértelmezés szerint a böngésző helyi tárhelyén marad, és kizárólag a Fastmail hivatalos szervereire küldjük el. Csak akkor szinkronizálódik a $1 segítségével, ha bekapcsolod a $1 funkciót a Beállításokban. Csak a maszkolt e-mail jogosultsággal ez a bővítmény nem tudja olvasni vagy küldeni a leveleidet."
   },
   "privacyOpenSource": {
     "message": "Ez a bővítmény nyílt forráskódú, így minden kódsorát megtekintheted a $1 felületén."
@@ -411,10 +414,10 @@
     "message": "Szinkronizálás és biztonsági mentés"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Fiókok és beállítások szinkronizálása azonos Google-fiókot használó profilok között. Elküldi az API-tokeneket a Chrome Sync felé."
+    "message": "Fiókok és beállítások szinkronizálása azonos $2-fiókot használó profilok között. Elküldi az API-tokeneket a $1 felé."
   },
   "chromeSyncStatusSynced": {
     "message": "$1 fiók szinkronizálva."
@@ -423,31 +426,31 @@
     "message": "1 fiók szinkronizálva."
   },
   "chromeSyncStatusImported": {
-    "message": "$1 fiók importálva a Chrome Sync-ből."
+    "message": "$1 fiók importálva a $2-ből."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "1 fiók importálva a Chrome Sync-ből."
+    "message": "1 fiók importálva a $1-ből."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync bekapcsolva."
+    "message": "$1 bekapcsolva."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync kikapcsolva."
+    "message": "$1 kikapcsolva."
   },
   "chromeSyncClearButton": {
     "message": "Szinkronizált adatok törlése"
   },
   "chromeSyncClearConfirm": {
-    "message": "Törlöd a fiókokat és beállításokat a Chrome Sync-ből? Az ezen az eszközön lévő helyi adatok megmaradnak."
+    "message": "Törlöd a fiókokat és beállításokat a $1-ből? Az ezen az eszközön lévő helyi adatok megmaradnak."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Sync törlése"
   },
   "chromeSyncStatusCleared": {
-    "message": "Adatok törölve a Chrome Sync-ből."
+    "message": "Adatok törölve a $1-ből."
   },
   "chromeSyncError": {
-    "message": "Nem sikerült frissíteni a Chrome Sync adatait."
+    "message": "Nem sikerült frissíteni a $1 adatait."
   },
   "backupDisclosureSummary": {
     "message": "Biztonsági mentés exportálása vagy importálása"
@@ -577,10 +580,10 @@
     "message": "Másik profilból költözöl?"
   },
   "onboardingSyncButton": {
-    "message": "Chrome Sync bekapcsolása"
+    "message": "$1 bekapcsolása"
   },
   "onboardingSyncEmpty": {
-    "message": "A Chrome Sync be van kapcsolva, de még nem találhatók szinkronizált fiókok."
+    "message": "A $1 be van kapcsolva, de még nem találhatók szinkronizált fiókok."
   },
   "connectAccountButton": {
     "message": "Fiók csatlakoztatása"

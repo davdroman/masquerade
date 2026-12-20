@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Загружать логотипы непосещённых сайтов вместо буквенных значков. При включении домены сайтов из вашего списка отправляются в DuckDuckGo."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Загружать настоящие логотипы сайтов вместо значков с буквами для сайтов, которые сейчас не открыты. При включении домены из вашего списка отправляются в DuckDuckGo."
+  },
   "privacySecurityTitle": {
     "message": "Конфиденциальность и безопасность"
   },
   "privacyTokenNote": {
-    "message": "По умолчанию ваш API-токен хранится в локальном хранилище браузера и отправляется только на официальные серверы Fastmail. Он синхронизируется через Chrome Sync, только если вы включите Chrome Sync в Настройках. Имея только разрешение на маскированные адреса, расширение не может читать или отправлять вашу почту."
+    "message": "По умолчанию ваш API-токен хранится в локальном хранилище браузера и отправляется только на официальные серверы Fastmail. Он синхронизируется через $1, только если вы включите $1 в Настройках. Имея только разрешение на маскированные адреса, расширение не может читать или отправлять вашу почту."
   },
   "privacyOpenSource": {
     "message": "Это расширение с открытым исходным кодом — вы можете проверить каждую строку на $1."
@@ -411,10 +414,10 @@
     "message": "Синхронизация и резервные копии"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Синхронизируйте аккаунты и настройки между профилями с одним аккаунтом Google. Отправляет API-токены в Chrome Sync."
+    "message": "Синхронизируйте аккаунты и настройки между профилями с одним аккаунтом $2. Отправляет API-токены в $1."
   },
   "chromeSyncStatusSynced": {
     "message": "Синхронизировано аккаунтов: $1."
@@ -423,31 +426,31 @@
     "message": "Синхронизирован 1 аккаунт."
   },
   "chromeSyncStatusImported": {
-    "message": "Импортировано аккаунтов из Chrome Sync: $1."
+    "message": "Импортировано аккаунтов из $2: $1."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Импортирован 1 аккаунт из Chrome Sync."
+    "message": "Импортирован 1 аккаунт из $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync включён."
+    "message": "$1 включён."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync отключён."
+    "message": "$1 отключён."
   },
   "chromeSyncClearButton": {
     "message": "Очистить данные Sync"
   },
   "chromeSyncClearConfirm": {
-    "message": "Удалить аккаунты и настройки из Chrome Sync? Локальные данные на этом устройстве останутся."
+    "message": "Удалить аккаунты и настройки из $1? Локальные данные на этом устройстве останутся."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Очистить Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Данные из Chrome Sync очищены."
+    "message": "Данные из $1 очищены."
   },
   "chromeSyncError": {
-    "message": "Не удалось обновить данные Chrome Sync."
+    "message": "Не удалось обновить данные $1."
   },
   "backupDisclosureSummary": {
     "message": "Экспорт или импорт резервной копии"
@@ -577,10 +580,10 @@
     "message": "Переходите с другого профиля?"
   },
   "onboardingSyncButton": {
-    "message": "Включить Chrome Sync"
+    "message": "Включить $1"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync включён, но синхронизированных аккаунтов пока не найдено."
+    "message": "$1 включён, но синхронизированных аккаунтов пока не найдено."
   },
   "connectAccountButton": {
     "message": "Подключить аккаунт"

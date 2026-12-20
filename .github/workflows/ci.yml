@@ -34,28 +34,42 @@ jobs:
       - name: Unit tests
         run: pnpm run test
 
-      - name: Production build
+      - name: Production build (Chrome + Firefox)
         run: pnpm run build
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Lint Firefox add-on (addons-linter)
+        run: pnpm run lint:firefox
 
-      - name: UI regression tests
+      - name: Install Playwright Chromium & Firefox
+        run: pnpm exec playwright install --with-deps chromium firefox
+
+      - name: Chrome UI regression tests
         run: pnpm run test:ui
 
-      - name: Package extension zip
+      - name: Firefox UI & content-script regression tests
+        run: pnpm run test:firefox
+
+      - name: Package extension zips
         run: pnpm run package
 
       - name: Verify zip contents
         run: |
-          ZIP_FILE=$(ls release/masquerade-v*.zip)
-          echo "Inspecting $ZIP_FILE"
-          unzip -l "$ZIP_FILE"
-          unzip -Z1 "$ZIP_FILE" | grep -qx "manifest.json"
+          CHROME_ZIP=$(ls release/masquerade-v*[0-9].zip)
+          FIREFOX_ZIP=$(ls release/masquerade-v*-firefox.zip)
+          SOURCE_ZIP=$(ls release/masquerade-v*-source.zip)
+          for ZIP_FILE in "$CHROME_ZIP" "$FIREFOX_ZIP"; do
+            echo "Inspecting $ZIP_FILE"
+            unzip -l "$ZIP_FILE"
+            unzip -Z1 "$ZIP_FILE" | grep -qx "manifest.json"
+            unzip -Z1 "$ZIP_FILE" | grep -qx "background.js"
+            unzip -Z1 "$ZIP_FILE" | grep -qx "content.js"
+          done
+          echo "Inspecting $SOURCE_ZIP"
+          unzip -Z1 "$SOURCE_ZIP" | grep -qx "package.json"
 
-      - name: Upload extension artifact
+      - name: Upload extension artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: masquerade-extension
+          name: masquerade-extensions
           path: release/masquerade-v*.zip
           retention-days: 14

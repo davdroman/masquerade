@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Haal echte websitelogo's op voor sites die je nog niet hebt bezocht in plaats van letterbadges. Bij inschakelen worden de domeinen in je lijst naar DuckDuckGo gestuurd."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Zoek echte websitelogo's op in plaats van letterbadges voor sites die momenteel niet openstaan. Als je dit inschakelt, worden de websitedomeinen in je lijst naar DuckDuckGo gestuurd."
+  },
   "privacySecurityTitle": {
     "message": "Privacy & beveiliging"
   },
   "privacyTokenNote": {
-    "message": "Je API-token blijft standaard in de lokale browseropslag en wordt alleen naar de officiële servers van Fastmail gestuurd. Het wordt alleen via Chrome Sync gesynchroniseerd als je Chrome Sync inschakelt in Instellingen. Met alleen de machtiging voor gemaskeerde e-mail kan deze extensie je e-mail niet lezen of verzenden."
+    "message": "Je API-token blijft standaard in de lokale browseropslag en wordt alleen naar de officiële servers van Fastmail gestuurd. Het wordt alleen via $1 gesynchroniseerd als je $1 inschakelt in Instellingen. Met alleen de machtiging voor gemaskeerde e-mail kan deze extensie je e-mail niet lezen of verzenden."
   },
   "privacyOpenSource": {
     "message": "Deze extensie is open source, dus je kunt elke regel code bekijken op $1."
@@ -411,10 +414,10 @@
     "message": "Sync & back-up"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Synchroniseer accounts en instellingen tussen profielen met hetzelfde Google-account. Stuurt API-tokens naar Chrome Sync."
+    "message": "Synchroniseer accounts en instellingen tussen profielen met hetzelfde $2-account. Stuurt API-tokens naar $1."
   },
   "chromeSyncStatusSynced": {
     "message": "$1 accounts gesynchroniseerd."
@@ -423,31 +426,31 @@
     "message": "1 account gesynchroniseerd."
   },
   "chromeSyncStatusImported": {
-    "message": "$1 accounts geïmporteerd uit Chrome Sync."
+    "message": "$1 accounts geïmporteerd uit $2."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "1 account geïmporteerd uit Chrome Sync."
+    "message": "1 account geïmporteerd uit $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync ingeschakeld."
+    "message": "$1 ingeschakeld."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync uitgeschakeld."
+    "message": "$1 uitgeschakeld."
   },
   "chromeSyncClearButton": {
     "message": "Sync-gegevens wissen"
   },
   "chromeSyncClearConfirm": {
-    "message": "Accounts en instellingen uit Chrome Sync verwijderen? Lokale gegevens op dit apparaat blijven behouden."
+    "message": "Accounts en instellingen uit $1 verwijderen? Lokale gegevens op dit apparaat blijven behouden."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Sync wissen"
   },
   "chromeSyncStatusCleared": {
-    "message": "Gegevens gewist uit Chrome Sync."
+    "message": "Gegevens gewist uit $1."
   },
   "chromeSyncError": {
-    "message": "Kan Chrome Sync niet bijwerken."
+    "message": "Kan $1 niet bijwerken."
   },
   "backupDisclosureSummary": {
     "message": "Back-up exporteren of importeren"
@@ -577,10 +580,10 @@
     "message": "Overstappen vanuit een ander profiel?"
   },
   "onboardingSyncButton": {
-    "message": "Chrome Sync inschakelen"
+    "message": "$1 inschakelen"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync is ingeschakeld, maar er zijn nog geen gesynchroniseerde accounts gevonden."
+    "message": "$1 is ingeschakeld, maar er zijn nog geen gesynchroniseerde accounts gevonden."
   },
   "connectAccountButton": {
     "message": "Account koppelen"

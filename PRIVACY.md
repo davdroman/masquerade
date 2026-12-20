@@ -1,30 +1,30 @@
 # Privacy Policy for Masquerade
 
-**Effective Date:** December 15, 2026
+**Effective Date:** December 20, 2026
 
 ## Summary
 
-Masquerade has **no tracking, no analytics, no telemetry, and no developer-operated servers**. By default, your Fastmail data and API tokens stay in local browser storage on your device and are sent only to Fastmail's official API endpoints. Optional features that share data outside Fastmail, **Chrome Sync** and **Site Icons via DuckDuckGo**, are off by default and only activate if you explicitly turn them on.
+Masquerade has **no tracking, no analytics, no telemetry, and no developer-operated servers**. By default, your Fastmail data and API tokens stay in local browser storage on your device and are sent only to Fastmail's official API endpoints. Optional features that share data outside Fastmail, **Chrome Sync / Firefox Sync** and **Site Icons via DuckDuckGo**, are off by default and only activate if you explicitly turn them on.
 
 ## Data Stored Locally (Default)
 
-By default, Masquerade stores data exclusively in Chrome's device-local storage (`chrome.storage.local`). Nothing is written to Chrome Sync (`chrome.storage.sync`) or sent to any third-party cloud unless you opt in:
+By default, Masquerade stores data exclusively in your browser's device-local storage (`storage.local`). Nothing is written to browser sync storage (`storage.sync`) or sent to any third-party cloud unless you opt in:
 
 - **Fastmail API tokens and account metadata** (account label, username, JMAP account ID, default masked-email domain) for each Fastmail account you connect.
-- **User preferences** (theme, side panel vs. floating popup mode, inline helper toggles, optional icon preference, and Chrome Sync preference).
-- **Local masked-email cache** so the popup and side panel open immediately. Removing an account in Settings deletes its token, metadata, and cached masked emails from local storage. Uninstalling the extension removes all locally stored data.
+- **User preferences** (theme, side panel / sidebar vs. floating popup mode, inline helper toggles, auto-prefix preference, optional icon preference, and browser sync preference).
+- **Local masked-email cache** so the popup and sidebar open immediately. Removing an account in Settings deletes its token, metadata, and cached masked emails from local storage. Uninstalling the extension removes all locally stored data.
 
-## Optional (Off by Default): Chrome Sync
+## Optional (Off by Default): Chrome Sync / Firefox Sync
 
-Chrome Sync is **off by default**. If you explicitly turn on **Chrome Sync** in Settings or during onboarding, Masquerade mirrors your connected Fastmail accounts (including their API tokens), selected account filter, and preferences into `chrome.storage.sync` so they stay synchronized across Chrome profiles signed into the same Google account.
+Browser sync is **off by default**. If you explicitly turn on **Chrome Sync** (on Chrome) or **Firefox Sync** (on Firefox) in Settings or during onboarding, Masquerade mirrors your connected Fastmail accounts (including their API tokens), selected account filter, and preferences into `storage.sync` so they stay synchronized across browser profiles signed into the same Google or Mozilla account.
 
-- Your masked-email cache is never synced to `chrome.storage.sync`.
-- Synced data is handled by Google under your Chrome Sync settings.
-- You can turn Chrome Sync off anytime in Settings, and you can delete all Masquerade data from `chrome.storage.sync` anytime using **Clear synced data** without removing your local accounts on this device.
+- Your masked-email cache is never synced to `storage.sync`.
+- Synced data is handled by Google (Chrome Sync) or Mozilla (Firefox Sync) under your browser's sync settings.
+- You can turn sync off anytime in Settings, and you can delete all Masquerade data from `storage.sync` anytime using **Clear synced data** without removing your local accounts on this device.
 
 ## Local Backup Export & Import
 
-Settings includes an optional **Export or import backup** tool for transferring accounts and preferences between browser profiles without using Chrome Sync:
+Settings includes an optional **Export or import backup** tool for transferring accounts and preferences between browser profiles (or between Chrome and Firefox) without using cloud sync:
 
 - Backups are generated, optionally encrypted, parsed, and decrypted **100% locally in your browser**. Masquerade never uploads or transmits backups anywhere.
 - If you enter a passphrase when exporting, the backup payload is encrypted locally using Web Crypto (`PBKDF2-SHA256` key derivation and `AES-256-GCM` authenticated encryption) before downloading or copying.
@@ -39,23 +39,26 @@ Masquerade communicates directly with Fastmail's official endpoints to fetch, cr
 - `https://api.fastmail.com/*`
 - `https://jmap.fastmail.com/*`
 
-Before sending your Bearer token to a JMAP `apiUrl` returned during session discovery, Masquerade validates that the URL uses `https:` and a `*.fastmail.com` hostname. API tokens never leave the extension's background service worker and are never exposed to web pages.
+Before sending your Bearer token to a JMAP `apiUrl` returned during session discovery, Masquerade validates that the URL uses `https:` and a `*.fastmail.com` hostname. API tokens never leave the extension's background script / service worker and are never exposed to web pages.
 
 ### Optional (Off by Default): Site Icons via DuckDuckGo
 
-By default, Masquerade displays site icons exclusively from Chrome's local on-device `/_favicon/` cache and deterministic letter monograms, making zero requests to third-party icon services.
+By default, Masquerade makes zero requests to third-party icon services:
 
-If you explicitly enable **Site Icons via DuckDuckGo** in Settings, Chrome will request icons from `https://icons.duckduckgo.com` for masked emails whose sites are not in your browser's local favicon cache. Only the website domain name (for example, `github.com`) is sent, never your masked email addresses, API tokens, account info, or descriptions.
+- **Chrome**: Reads site icons exclusively from Chrome's local on-device `/_favicon/` cache and renders deterministic letter monograms for uncached sites.
+- **Firefox**: Reads `data:image/` favicons already held in memory for currently open tabs and renders deterministic letter monograms for other sites.
 
-## Chrome Permissions Explained
+If you explicitly enable **Site Icons via DuckDuckGo** in Settings, your browser will request icons from `https://icons.duckduckgo.com` for masked emails without a local icon. Only the website domain name (for example, `github.com`) is sent, never your masked email addresses, API tokens, account info, or descriptions.
 
-- **`storage`**: Saves your connected accounts, API tokens, preferences, and local cache in `chrome.storage.local`, and optionally mirrors accounts and preferences to `chrome.storage.sync` if you turn on **Chrome Sync**.
+## Browser Permissions Explained
+
+- **`storage`**: Saves your connected accounts, API tokens, preferences, and local cache in `storage.local`, and optionally mirrors accounts and preferences to `storage.sync` if you turn on **Chrome Sync** / **Firefox Sync**.
 - **`activeTab`**: Reads the active tab's URL and allows inserting a newly created masked email into the focused input when you invoke the right-click context menu.
-- **`tabs`**: Detects the active tab's domain to highlight matching masked emails for the current site and update the docked side panel as you switch tabs.
+- **`tabs`**: Detects the active tab's domain to highlight matching masked emails for the current site and update the docked side panel / sidebar as you switch tabs (and reads open-tab `data:image/` favicons on Firefox).
 - **`contextMenus`**: Adds a right-click **Create Masked Email** menu item on editable input fields.
 - **`scripting`**: Fills the focused input field after you trigger the right-click context menu, and dynamically registers/unregisters the inline helper script if you opt in.
-- **`sidePanel`**: Displays Masquerade in Chrome's docked Side Panel.
-- **`favicon`**: Reads site icons from Chrome's local on-device favicon cache without making external network requests.
+- **`sidePanel`** *(Chrome only)*: Displays Masquerade in Chrome's docked Side Panel. On Firefox, this is declared via `sidebar_action` without an extra permission.
+- **`favicon`** *(Chrome only)*: Reads site icons from Chrome's local on-device favicon cache without making external network requests.
 - **Optional host permissions (`https://*/*`, `http://*/*`)**: Used **only** if you turn on **Email Field Helper** in Settings. Until enabled, no content script is registered and Masquerade has no broad website access. Turning **Email Field Helper** off unregisters the content script and revokes the optional host permissions.
 
 ## Open Source & Transparency

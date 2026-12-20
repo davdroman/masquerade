@@ -95,6 +95,22 @@ describe("syncInlineContentScript", () => {
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
+  it("falls back to updateContentScripts without throwing when registerContentScripts reports a Firefox already-registered race", async () => {
+    const { scripting } = createChromeMocks({
+      permissionGranted: true,
+      registeredScripts: [],
+    });
+    scripting.registerContentScripts.mockRejectedValueOnce(
+      new Error(`Content script with id "${INLINE_SCRIPT_ID}" is already registered.`),
+    );
+
+    await expect(syncInlineContentScript(true)).resolves.toBeUndefined();
+
+    expect(scripting.registerContentScripts).toHaveBeenCalledWith([EXPECTED_DESCRIPTOR]);
+    expect(scripting.updateContentScripts).toHaveBeenCalledWith([EXPECTED_DESCRIPTOR]);
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
   it("logs an error when registerContentScripts fails with an unexpected error", async () => {
     const { scripting } = createChromeMocks({
       permissionGranted: true,
@@ -168,6 +184,23 @@ describe("syncInlineContentScript", () => {
     });
     scripting.unregisterContentScripts.mockRejectedValueOnce(
       new Error(`Nonexistent script ID '${INLINE_SCRIPT_ID}'`),
+    );
+
+    await expect(syncInlineContentScript(false)).resolves.toBeUndefined();
+
+    expect(scripting.unregisterContentScripts).toHaveBeenCalledWith({
+      ids: [INLINE_SCRIPT_ID],
+    });
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it("ignores Firefox does-not-exist race errors during unregisterContentScripts", async () => {
+    const { scripting } = createChromeMocks({
+      permissionGranted: true,
+      registeredScripts: [{ id: INLINE_SCRIPT_ID }],
+    });
+    scripting.unregisterContentScripts.mockRejectedValueOnce(
+      new Error(`Content script with id "${INLINE_SCRIPT_ID}" does not exist.`),
     );
 
     await expect(syncInlineContentScript(false)).resolves.toBeUndefined();

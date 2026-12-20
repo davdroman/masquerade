@@ -1,24 +1,43 @@
+import { supportsLocalFaviconEndpoint } from "./browser";
+
 /**
  * Privacy-first favicon resolution:
- * 1. Always checks Chrome's local `/_favicon/` cache first (zero network requests).
- * 2. Detects Chrome's generic uncached globe placeholder by comparing bytes against a guaranteed-uncached probe URL.
+ * 1. On Chrome, checks Chrome's local `/_favicon/` cache first (zero network requests) and detects
+ *    Chrome's generic uncached globe placeholder against a guaranteed-uncached probe URL.
+ * 2. On Firefox, seeds safe `data:image/` favicons from open tabs (`tabs.Tab.favIconUrl`) with zero
+ *    extra network requests and skips `/_favicon/` lookups.
  * 3. Only if the user explicitly opts in (`remoteFaviconFallback: true`), falls back to DuckDuckGo's icon endpoint.
  * 4. Otherwise renders a crisp deterministic colored letter monogram.
  */
 
 const PROBE_URL = "https://fme-uncached-probe.invalid";
+const SAFE_DATA_IMAGE_URL_RE =
+  /^(?:data:image\/[a-z0-9.+-]+;base64,|data:image\/svg\+xml[,;])/i;
 const localCache = new Map<string, string | null>();
 const inflightLookups = new Map<string, Promise<string | null>>();
 let defaultGlobeSignaturePromise: Promise<string | null> | null = null;
 
 export function getLocalFaviconEndpoint(pageUrl: string, size = 32): string {
-  if (typeof chrome === "undefined" || !chrome.runtime?.getURL) {
+  if (!supportsLocalFaviconEndpoint() || typeof chrome === "undefined" || !chrome.runtime?.getURL) {
     return "";
   }
   const url = new URL(chrome.runtime.getURL("/_favicon/"));
   url.searchParams.set("pageUrl", pageUrl);
   url.searchParams.set("size", String(size));
   return url.toString();
+}
+
+/**
+ * Seeds the in-memory local favicon cache with a safe `data:image/` URL (for example from
+ * Firefox's `tabs.Tab.favIconUrl`) without making any network requests.
+ */
+export function seedLocalFavicon(domain: string, favIconUrl: string | undefined): boolean {
+  const key = domain.trim().toLowerCase();
+  if (!key || !favIconUrl || !SAFE_DATA_IMAGE_URL_RE.test(favIconUrl)) {
+    return false;
+  }
+  localCache.set(key, favIconUrl);
+  return true;
 }
 
 export function getDuckDuckGoFaviconUrl(domain: string): string {
@@ -86,6 +105,10 @@ export function lookupLocalCachedFavicon(
   const key = domain.toLowerCase();
   if (localCache.has(key)) {
     return Promise.resolve(localCache.get(key) ?? null);
+  }
+
+  if (!supportsLocalFaviconEndpoint()) {
+    return Promise.resolve(null);
   }
 
   const inflight = inflightLookups.get(key);

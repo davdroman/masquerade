@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Hae oikeat verkkosivustojen logot sivuille, joilla et ole vielä käynyt, kirjainmerkkien sijaan. Tämän käyttöönotto lähettää listasi verkkotunnukset DuckDuckGo-palveluun."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Hae oikeat verkkosivustojen logot kirjainmerkkien sijaan sivustoille, jotka eivät ole juuri nyt auki. Tämän käyttöönotto lähettää luettelosi verkkotunnukset DuckDuckGo-palveluun."
+  },
   "privacySecurityTitle": {
     "message": "Tietosuoja ja turvallisuus"
   },
   "privacyTokenNote": {
-    "message": "API-tunnuksesi pysyy oletuksena selaimen paikallisessa tallennustilassa ja lähetetään vain Fastmailin virallisille palvelimille. Se synkronoidaan Chrome Sync -palvelun kautta vain, jos otat Chrome Sync -toiminnon käyttöön Asetuksissa. Pelkällä peitesähköpostin käyttöoikeudella tämä laajennus ei voi lukea tai lähettää viestejäsi."
+    "message": "API-tunnuksesi pysyy oletuksena selaimen paikallisessa tallennustilassa ja lähetetään vain Fastmailin virallisille palvelimille. Se synkronoidaan $1 -palvelun kautta vain, jos otat $1 -toiminnon käyttöön Asetuksissa. Pelkällä peitesähköpostin käyttöoikeudella tämä laajennus ei voi lukea tai lähettää viestejäsi."
   },
   "privacyOpenSource": {
     "message": "Tämä laajennus on avointa lähdekoodia, joten voit tarkastella jokaista koodiriviä sivustolla $1."
@@ -411,10 +414,10 @@
     "message": "Synkronointi ja varmuuskopio"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Synkronoi tilit ja asetukset samaa Google-tiliä käyttävien profiilien välillä. Lähettää API-tunnukset Chrome Sync -palveluun."
+    "message": "Synkronoi tilit ja asetukset samaa $2-tiliä käyttävien profiilien välillä. Lähettää API-tunnukset $1 -palveluun."
   },
   "chromeSyncStatusSynced": {
     "message": "Synkronoitu $1 tiliä."
@@ -423,31 +426,31 @@
     "message": "Synkronoitu 1 tili."
   },
   "chromeSyncStatusImported": {
-    "message": "Tuotu $1 tiliä Chrome Sync -palvelusta."
+    "message": "Tuotu $1 tiliä $2 -palvelusta."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Tuotu 1 tili Chrome Sync -palvelusta."
+    "message": "Tuotu 1 tili $1 -palvelusta."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync käytössä."
+    "message": "$1 käytössä."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync pois käytöstä."
+    "message": "$1 pois käytöstä."
   },
   "chromeSyncClearButton": {
     "message": "Tyhjennä synkronoidut tiedot"
   },
   "chromeSyncClearConfirm": {
-    "message": "Poistetaanko tilit ja asetukset Chrome Sync -palvelusta? Paikalliset tiedot tällä laitteella säilyvät."
+    "message": "Poistetaanko tilit ja asetukset $1 -palvelusta? Paikalliset tiedot tällä laitteella säilyvät."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Tyhjennä Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Tiedot tyhjennetty Chrome Sync -palvelusta."
+    "message": "Tiedot tyhjennetty $1 -palvelusta."
   },
   "chromeSyncError": {
-    "message": "Chrome Sync -päivitys epäonnistui."
+    "message": "$1 -päivitys epäonnistui."
   },
   "backupDisclosureSummary": {
     "message": "Vie tai tuo varmuuskopio"
@@ -577,10 +580,10 @@
     "message": "Siirrytkö toisesta profiilista?"
   },
   "onboardingSyncButton": {
-    "message": "Ota Chrome Sync käyttöön"
+    "message": "Ota $1 käyttöön"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync on käytössä, mutta synkronoituja tilejä ei vielä löytynyt."
+    "message": "$1 on käytössä, mutta synkronoituja tilejä ei vielä löytynyt."
   },
   "connectAccountButton": {
     "message": "Yhdistä tili"

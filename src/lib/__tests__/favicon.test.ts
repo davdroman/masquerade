@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   __resetFaviconCacheForTesting,
   getCachedLocalFavicon,
+  getLocalFaviconEndpoint,
   lookupLocalCachedFavicon,
+  seedLocalFavicon,
 } from "../favicon";
 
 function makeBinaryResponse(bytes: number[]): Response {
@@ -31,6 +33,7 @@ describe("favicon local cache & deduplication", () => {
 
   afterEach(() => {
     __resetFaviconCacheForTesting();
+    vi.unstubAllGlobals();
     Object.defineProperty(globalThis, "chrome", {
       value: originalChrome,
       configurable: true,
@@ -109,5 +112,48 @@ describe("favicon local cache & deduplication", () => {
 
     // 1 probe fetch + 1 candidate fetch total (not 3x!)
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("seeds safe data:image/ URLs and rejects remote or unsafe schemes", () => {
+    const pngDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+    const svgDataUrl = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>";
+
+    expect(seedLocalFavicon("GitHub.com", pngDataUrl)).toBe(true);
+    expect(getCachedLocalFavicon("github.com")).toBe(pngDataUrl);
+
+    expect(seedLocalFavicon("linear.app", svgDataUrl)).toBe(true);
+    expect(getCachedLocalFavicon("LINEAR.APP")).toBe(svgDataUrl);
+
+    expect(seedLocalFavicon("remote.example", "https://remote.example/favicon.ico")).toBe(false);
+    expect(seedLocalFavicon("unsafe.example", "javascript:alert(1)")).toBe(false);
+    expect(seedLocalFavicon("html.example", "data:text/html,<script>alert(1)</script>")).toBe(false);
+    expect(seedLocalFavicon("empty.example", undefined)).toBe(false);
+
+    expect(getCachedLocalFavicon("remote.example")).toBeUndefined();
+    expect(getCachedLocalFavicon("unsafe.example")).toBeUndefined();
+  });
+
+  it("short-circuits /_favicon/ lookups on Firefox without fetching or caching null", async () => {
+    vi.stubGlobal("browser", {
+      sidebarAction: {
+        open: vi.fn(),
+        close: vi.fn(),
+        toggle: vi.fn(),
+      },
+    });
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    expect(getLocalFaviconEndpoint("https://example.com", 32)).toBe("");
+    await expect(lookupLocalCachedFavicon("example.com", 32)).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Unseeded lookup on Firefox must not permanently cache null, so a later tab seed works.
+    expect(getCachedLocalFavicon("example.com")).toBeUndefined();
+
+    const seededUrl = "data:image/png;base64,AAAA";
+    expect(seedLocalFavicon("example.com", seededUrl)).toBe(true);
+    await expect(lookupLocalCachedFavicon("example.com", 32)).resolves.toBe(seededUrl);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

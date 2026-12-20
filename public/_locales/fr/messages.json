@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Récupère les vrais logos des sites non encore visités au lieu d'afficher des initiales. L'activation envoie les domaines de votre liste à DuckDuckGo."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Recherche les vrais logos des sites web au lieu d'afficher des badges de lettres pour les sites qui ne sont pas ouverts actuellement. Activer cette option envoie les domaines de votre liste à DuckDuckGo."
+  },
   "privacySecurityTitle": {
     "message": "Confidentialité et sécurité"
   },
   "privacyTokenNote": {
-    "message": "Votre jeton d'API reste par défaut dans le stockage local du navigateur et n'est envoyé qu'aux serveurs officiels de Fastmail. Il n'est synchronisé via Chrome Sync que si vous activez Chrome Sync dans Paramètres. Avec uniquement l'autorisation Adresse masquée, cette extension ne peut ni lire ni envoyer vos e-mails."
+    "message": "Votre jeton d'API reste par défaut dans le stockage local du navigateur et n'est envoyé qu'aux serveurs officiels de Fastmail. Il n'est synchronisé via $1 que si vous activez $1 dans Paramètres. Avec uniquement l'autorisation Adresse masquée, cette extension ne peut ni lire ni envoyer vos e-mails."
   },
   "privacyOpenSource": {
     "message": "Cette extension est open source : vous pouvez inspecter chaque ligne de code sur $1."
@@ -411,10 +414,10 @@
     "message": "Synchronisation et sauvegarde"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Synchronise les comptes et paramètres entre profils utilisant le même compte Google. Envoie les jetons d'API vers Chrome Sync."
+    "message": "Synchronise les comptes et paramètres entre profils utilisant le même compte $2. Envoie les jetons d'API vers $1."
   },
   "chromeSyncStatusSynced": {
     "message": "$1 comptes synchronisés."
@@ -423,31 +426,31 @@
     "message": "1 compte synchronisé."
   },
   "chromeSyncStatusImported": {
-    "message": "$1 comptes importés depuis Chrome Sync."
+    "message": "$1 comptes importés depuis $2."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "1 compte importé depuis Chrome Sync."
+    "message": "1 compte importé depuis $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync activé."
+    "message": "$1 activé."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync désactivé."
+    "message": "$1 désactivé."
   },
   "chromeSyncClearButton": {
     "message": "Effacer les données synchronisées"
   },
   "chromeSyncClearConfirm": {
-    "message": "Supprimer les comptes et paramètres de Chrome Sync ? Les données locales sur cet appareil seront conservées."
+    "message": "Supprimer les comptes et paramètres de $1 ? Les données locales sur cet appareil seront conservées."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Effacer Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Données effacées de Chrome Sync."
+    "message": "Données effacées de $1."
   },
   "chromeSyncError": {
-    "message": "Impossible de mettre à jour Chrome Sync."
+    "message": "Impossible de mettre à jour $1."
   },
   "backupDisclosureSummary": {
     "message": "Exporter ou importer une sauvegarde"
@@ -577,10 +580,10 @@
     "message": "Vous venez d'un autre profil ?"
   },
   "onboardingSyncButton": {
-    "message": "Activer Chrome Sync"
+    "message": "Activer $1"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync est activé, mais aucun compte synchronisé n'a encore été trouvé."
+    "message": "$1 est activé, mais aucun compte synchronisé n'a encore été trouvé."
   },
   "connectAccountButton": {
     "message": "Connecter le compte"

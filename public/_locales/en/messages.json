@@ -463,13 +463,17 @@
     "message": "Look up real website logos for sites you haven't visited yet instead of showing letter badges. Turning this on sends the website domains in your list to DuckDuckGo.",
     "description": "Setting description explaining privacy tradeoff of DuckDuckGo site icons. Keep 'DuckDuckGo' unchanged."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Look up real website logos instead of showing letter badges for sites not currently open. Turning this on sends the website domains in your list to DuckDuckGo.",
+    "description": "Setting description explaining privacy tradeoff of DuckDuckGo site icons on Firefox. Keep 'DuckDuckGo' unchanged."
+  },
   "privacySecurityTitle": {
     "message": "Privacy & security",
     "description": "Disclosure summary heading for privacy and security details"
   },
   "privacyTokenNote": {
-    "message": "Your API token stays in local browser storage by default and is sent only to Fastmail's official servers. It is only synced via Chrome Sync if you turn Chrome Sync on in Settings. With only the Masked Email permission, this extension cannot read or send your mail.",
-    "description": "First paragraph of Privacy & security note inside the account connection form. Keep 'Fastmail' and 'Chrome Sync' unchanged."
+    "message": "Your API token stays in local browser storage by default and is sent only to Fastmail's official servers. It is only synced via $1 if you turn $1 on in Settings. With only the Masked Email permission, this extension cannot read or send your mail.",
+    "description": "First paragraph of Privacy & security note inside the account connection form. $1 is the browser sync name ('Chrome Sync' or 'Firefox Sync'). Keep 'Fastmail' unchanged."
   },
   "privacyOpenSource": {
     "message": "This extension is open source, so you can inspect every line of code on $1.",
@@ -540,12 +544,12 @@
     "description": "Section heading in Settings for Chrome Sync and backup export/import"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync",
-    "description": "Setting title for optional Chrome Sync. Keep 'Chrome Sync' unchanged."
+    "message": "$1",
+    "description": "Setting title for optional browser sync. $1 is the browser sync name ('Chrome Sync' or 'Firefox Sync')."
   },
   "settingChromeSyncDesc": {
-    "message": "Sync accounts and settings across profiles using the same Google account. Sends API tokens to Chrome Sync.",
-    "description": "Setting description explaining that Chrome Sync mirrors accounts, settings, and API tokens via Google. Keep 'Chrome Sync' and 'Google' unchanged."
+    "message": "Sync accounts and settings across profiles using the same $2 account. Sends API tokens to $1.",
+    "description": "Setting description explaining that browser sync mirrors accounts, settings, and API tokens. $1 is the browser sync name ('Chrome Sync' or 'Firefox Sync'), $2 is the account provider ('Google' or 'Mozilla')."
   },
   "chromeSyncStatusSynced": {
     "message": "Synced $1 accounts.",
@@ -556,40 +560,40 @@
     "description": "Status note after enabling Chrome Sync and pushing 1 local account"
   },
   "chromeSyncStatusImported": {
-    "message": "Imported $1 accounts from Chrome Sync.",
-    "description": "Status note after pulling multiple accounts from Chrome Sync. $1 is the number of accounts. Keep 'Chrome Sync' unchanged."
+    "message": "Imported $1 accounts from $2.",
+    "description": "Status note after pulling multiple accounts from browser sync. $1 is the number of accounts, $2 is the browser sync name."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Imported 1 account from Chrome Sync.",
-    "description": "Status note after pulling 1 account from Chrome Sync. Keep 'Chrome Sync' unchanged."
+    "message": "Imported 1 account from $1.",
+    "description": "Status note after pulling 1 account from browser sync. $1 is the browser sync name."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync enabled.",
-    "description": "Status note after enabling Chrome Sync when no accounts were pulled or pushed. Keep 'Chrome Sync' unchanged."
+    "message": "$1 enabled.",
+    "description": "Status note after enabling browser sync when no accounts were pulled or pushed. $1 is the browser sync name."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync turned off.",
-    "description": "Status note after turning Chrome Sync off. Keep 'Chrome Sync' unchanged."
+    "message": "$1 turned off.",
+    "description": "Status note after turning browser sync off. $1 is the browser sync name."
   },
   "chromeSyncClearButton": {
     "message": "Clear synced data",
     "description": "Secondary button label to wipe Masquerade data from Chrome Sync"
   },
   "chromeSyncClearConfirm": {
-    "message": "Delete accounts and settings from Chrome Sync? Local data on this device will stay.",
-    "description": "Confirmation message before deleting synced data from Chrome Sync. Keep 'Chrome Sync' unchanged."
+    "message": "Delete accounts and settings from $1? Local data on this device will stay.",
+    "description": "Confirmation message before deleting synced data from browser sync. $1 is the browser sync name."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Clear Sync",
     "description": "Confirmation button label to delete synced data from Chrome Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Cleared data from Chrome Sync.",
-    "description": "Status note after deleting Masquerade data from Chrome Sync. Keep 'Chrome Sync' unchanged."
+    "message": "Cleared data from $1.",
+    "description": "Status note after deleting Masquerade data from browser sync. $1 is the browser sync name."
   },
   "chromeSyncError": {
-    "message": "Could not update Chrome Sync.",
-    "description": "Error shown if a Chrome Sync operation fails. Keep 'Chrome Sync' unchanged."
+    "message": "Could not update $1.",
+    "description": "Error shown if a browser sync operation fails. $1 is the browser sync name."
   },
   "backupDisclosureSummary": {
     "message": "Export or import backup",
@@ -756,12 +760,12 @@
     "description": "Collapsible summary on the onboarding screen to import a backup or enable Chrome Sync"
   },
   "onboardingSyncButton": {
-    "message": "Enable Chrome Sync",
-    "description": "Button label on the onboarding screen to turn on Chrome Sync and pull synced accounts. Keep 'Chrome Sync' unchanged."
+    "message": "Enable $1",
+    "description": "Button label on the onboarding screen to turn on browser sync and pull synced accounts. $1 is the browser sync name."
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync is enabled, but no synced accounts were found yet.",
-    "description": "Status message on onboarding when Chrome Sync is enabled and no remote accounts exist yet. Keep 'Chrome Sync' unchanged."
+    "message": "$1 is enabled, but no synced accounts were found yet.",
+    "description": "Status message on onboarding when browser sync is enabled and no remote accounts exist yet. $1 is the browser sync name."
   },
   "connectAccountButton": {
     "message": "Connect Account",

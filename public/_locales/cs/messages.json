@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Načítat skutečná loga webů, které jste ještě nenavštívili, místo písmenných ikon. Zapnutím se domény webů z vašeho seznamu odešlou službě DuckDuckGo."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Vyhledá skutečná loga webů místo písmenných štítků pro stránky, které právě nejsou otevřené. Zapnutím odešlete domény webů ze svého seznamu službě DuckDuckGo."
+  },
   "privacySecurityTitle": {
     "message": "Soukromí a zabezpečení"
   },
   "privacyTokenNote": {
-    "message": "Váš API token zůstává ve výchozím nastavení v místním úložišti prohlížeče a odesílá se pouze na oficiální servery Fastmail. Přes Chrome Sync se synchronizuje jen tehdy, když Chrome Sync zapnete v Nastavení. S oprávněním pouze pro maskovaný e-mail toto rozšíření nemůže číst ani odesílat vaši poštu."
+    "message": "Váš API token zůstává ve výchozím nastavení v místním úložišti prohlížeče a odesílá se pouze na oficiální servery Fastmail. Přes $1 se synchronizuje jen tehdy, když $1 zapnete v Nastavení. S oprávněním pouze pro maskovaný e-mail toto rozšíření nemůže číst ani odesílat vaši poštu."
   },
   "privacyOpenSource": {
     "message": "Toto rozšíření je open source, takže si můžete prohlédnout každý řádek kódu na webu $1."
@@ -411,10 +414,10 @@
     "message": "Synchronizace a záloha"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Synchronizuje účty a nastavení mezi profily se stejným účtem Google. Odesílá API tokeny do Chrome Sync."
+    "message": "Synchronizuje účty a nastavení mezi profily se stejným účtem $2. Odesílá API tokeny do $1."
   },
   "chromeSyncStatusSynced": {
     "message": "Synchronizováno účtů: $1."
@@ -423,31 +426,31 @@
     "message": "Synchronizován 1 účet."
   },
   "chromeSyncStatusImported": {
-    "message": "Importováno účtů z Chrome Sync: $1."
+    "message": "Importováno účtů z $2: $1."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Importován 1 účet z Chrome Sync."
+    "message": "Importován 1 účet z $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync zapnut."
+    "message": "$1 zapnut."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync vypnut."
+    "message": "$1 vypnut."
   },
   "chromeSyncClearButton": {
     "message": "Vymazat synchronizovaná data"
   },
   "chromeSyncClearConfirm": {
-    "message": "Smazat účty a nastavení z Chrome Sync? Místní data na tomto zařízení zůstanou."
+    "message": "Smazat účty a nastavení z $1? Místní data na tomto zařízení zůstanou."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Vymazat Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Data z Chrome Sync byla vymazána."
+    "message": "Data z $1 byla vymazána."
   },
   "chromeSyncError": {
-    "message": "Nepodařilo se aktualizovat Chrome Sync."
+    "message": "Nepodařilo se aktualizovat $1."
   },
   "backupDisclosureSummary": {
     "message": "Exportovat nebo importovat zálohu"
@@ -577,10 +580,10 @@
     "message": "Přecházíte z jiného profilu?"
   },
   "onboardingSyncButton": {
-    "message": "Zapnout Chrome Sync"
+    "message": "Zapnout $1"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync je zapnutý, ale zatím nebyly nalezeny žádné synchronizované účty."
+    "message": "$1 je zapnutý, ale zatím nebyly nalezeny žádné synchronizované účty."
   },
   "connectAccountButton": {
     "message": "Připojit účet"

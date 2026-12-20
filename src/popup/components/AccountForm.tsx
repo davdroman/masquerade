@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
+import { getSyncBrandName } from "../../lib/browser";
 import { fetchFastmailSession } from "../../lib/fastmail";
 import { t } from "../../lib/i18n";
 import type { FastmailAccount } from "../../lib/types";
@@ -131,7 +132,7 @@ export function AccountForm({ onAdded, onCancel, submitLabel }: AccountFormProps
 
       <div className="account-privacy-note">
         <div className="account-privacy-title">{t("privacySecurityTitle")}</div>
-        <p>{t("privacyTokenNote")}</p>
+        <p>{t("privacyTokenNote", [getSyncBrandName()])}</p>
         <p>
           {renderLocalizedSlots("privacyOpenSource", [
             <a

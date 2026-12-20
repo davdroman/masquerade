@@ -4,7 +4,7 @@
 [![CI](https://github.com/davdroman/masquerade/actions/workflows/ci.yml/badge.svg)](https://github.com/davdroman/masquerade/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
-A Chrome extension for Fastmail Masked Emails. Use it in Chrome's side panel, a floating popup, or directly inside signup forms.
+A Chrome and Firefox extension for Fastmail Masked Emails. Use it in your browser's side panel or sidebar, a floating popup, or directly inside signup forms.
 
 **[Install from the Chrome Web Store →](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**
 
@@ -14,25 +14,26 @@ A Chrome extension for Fastmail Masked Emails. Use it in Chrome's side panel, a 
 
 - Add multiple Fastmail accounts (Personal, Work, or custom labels) and search across all of them at once.
 - Masked emails matching the active tab automatically float to the top.
-- Create new addresses with an optional custom prefix and copy them straight to your clipboard.
+- Create new addresses with an optional custom prefix (or opt into automatic site-name prefixes) and copy them straight to your clipboard.
 - Turn on the optional **Email Field Helper** to fill an existing address or generate a new one directly from an email input.
-- Use it docked in Chrome's side panel or as a floating popup, with a configurable keyboard shortcut and a right-click **Create Masked Email** menu on editable fields.
-- Move your setup across browser profiles with opt-in **Chrome Sync** or local JSON backups (plaintext or encrypted with AES-256-GCM).
+- Use it docked in Chrome's side panel or Firefox's sidebar, or as a floating popup, with a configurable keyboard shortcut and a right-click **Create Masked Email** menu on editable fields.
+- Move your setup across profiles or browsers with opt-in **Chrome Sync** / **Firefox Sync** or local JSON backups (plaintext or encrypted with AES-256-GCM).
 - Follows your system light or dark appearance (or pin either one in Settings).
 
 ## Privacy
 
-API tokens stay in local browser storage (`chrome.storage.local`) by default and are sent only to Fastmail's official API endpoints. Chrome Sync (`chrome.storage.sync`) is off by default and can be turned off or cleared anytime. Backups are encrypted and decrypted locally in your browser and never uploaded anywhere. Because Masquerade uses a token scoped solely to Masked Email, it cannot read or send your mail.
+API tokens stay in local browser storage (`storage.local`) by default and are sent only to Fastmail's official API endpoints. Browser sync (`storage.sync`) is off by default and can be turned off or cleared anytime. Backups are encrypted and decrypted locally in your browser and never uploaded anywhere. Because Masquerade uses a token scoped solely to Masked Email, it cannot read or send your mail.
 
-There is no telemetry or tracking. Broad site access is only requested if you turn on **Email Field Helper**, and fallback website icons via DuckDuckGo are off by default (Chrome's local favicon cache and letter badges are used instead). See [PRIVACY.md](PRIVACY.md) for the full breakdown of permissions and network requests.
+There is no telemetry or tracking. Broad site access is only requested if you turn on **Email Field Helper**, and fallback website icons via DuckDuckGo are off by default (Chrome's local favicon cache, Firefox open-tab icons, and letter badges are used instead). See [PRIVACY.md](PRIVACY.md) for the full breakdown of permissions and network requests.
 
 ## Setup
 
 ### 1. Install
-Install directly from the **[Chrome Web Store](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**.
+- **Chrome (and Chromium browsers):** Install directly from the **[Chrome Web Store](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**.
+- **Firefox:** Build `dist-firefox/` below (or unzip `masquerade-v*-firefox.zip` from a release), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and select `dist-firefox/manifest.json`.
 
 <details>
-<summary>Or install manually from a GitHub Release</summary>
+<summary>Or install manually in Chrome from a GitHub Release</summary>
 
 1. Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it, or build from source below.
 2. Open `chrome://extensions` and turn on **Developer mode**.
@@ -47,17 +48,20 @@ Install directly from the **[Chrome Web Store](https://chromewebstore.google.com
 
 ## For Developers
 
-Built with React, TypeScript, and Vite (`react` and `react-dom` are the only runtime dependencies). Uses [`mise`](https://mise.jdx.dev/) and `pnpm`:
+Built with React, TypeScript, and Vite (`react` and `react-dom` are the only runtime dependencies). Both Chrome (`dist/`) and Firefox (`dist-firefox/`) are built from the same codebase. Uses [`mise`](https://mise.jdx.dev/) and `pnpm`:
 
 ```bash
 mise install
 mise run setup
-mise run check        # typecheck, unit tests, and production build (dist/)
-mise run dev          # watch and rebuild into dist/
-mise run test-ui      # offline Playwright UI & layout regression checks
-mise run screenshots  # capture mocked screenshots into .screenshots/
-mise run showcase     # generate docs/showcase.png and Chrome Web Store assets
-mise run package      # package release/masquerade-v*.zip
+mise run check         # typecheck, unit tests, Chrome + Firefox builds, and Firefox add-on lint
+mise run dev           # watch and rebuild Chrome into dist/
+mise run dev-firefox   # watch and rebuild Firefox into dist-firefox/
+mise run test-ui       # offline Playwright Chromium UI & layout regression checks
+mise run test-firefox  # offline Playwright Firefox UI & content-script regression checks
+mise run lint-firefox  # validate dist-firefox/ with Mozilla's addons-linter
+mise run screenshots   # capture mocked screenshots into .screenshots/
+mise run showcase      # generate docs/showcase.png and Chrome Web Store assets
+mise run package       # package Chrome, Firefox, and AMO source zips into release/
 ```
 
 ## License

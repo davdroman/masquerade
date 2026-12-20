@@ -763,56 +763,126 @@ const SHADOW_STYLES = `
   }
 `;
 
+const SVG_NS = "http://www.w3.org/2000/svg";
 let iconCounter = 0;
+
+function createSvgElement<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attrs: Record<string, string>,
+): SVGElementTagNameMap[K] {
+  const el = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    el.setAttribute(key, value);
+  }
+  return el;
+}
+
+function createStrokeIconSvg(size: number, strokeWidth: string): SVGSVGElement {
+  return createSvgElement("svg", {
+    width: String(size),
+    height: String(size),
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": strokeWidth,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+    style: "display:block;",
+  });
+}
 
 function createBrandMaskSvg(size: number): SVGSVGElement {
   const maskId = `fme-domino-${++iconCounter}`;
-  const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" style="display:block;flex-shrink:0;">
-    <defs>
-      <mask id="${maskId}">
-        <rect width="64" height="64" fill="#ffffff" />
-        <ellipse cx="23.0" cy="31.5" rx="4.9" ry="3.4" fill="#000000" />
-        <ellipse cx="41.0" cy="31.5" rx="4.9" ry="3.4" fill="#000000" />
-      </mask>
-    </defs>
-    <circle cx="32" cy="32" r="27.5" fill="#182232" />
-    <path d="M 9.473 47.773 A 27.5 27.5 0 0 1 54.527 16.227" fill="none" stroke="#0067b9" stroke-width="6.2" stroke-linecap="butt" />
-    <path d="M 54.527 16.227 A 27.5 27.5 0 0 1 9.473 47.773" fill="none" stroke="#69b3e7" stroke-width="6.2" stroke-linecap="butt" />
-    <circle cx="32" cy="32" r="24.4" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="0.8" />
-    <path d="M 32 22.0 C 21.5 22.0 13.0 24.5 13.0 28.2 V 34.4 C 13.0 39.2 18.6 42.6 24.4 42.6 C 27.2 42.6 29.4 41.2 30.6 39.3 C 31.3 38.2 32.7 38.2 33.4 39.3 C 34.6 41.2 36.8 42.6 39.6 42.6 C 45.4 42.6 51.0 39.2 51.0 34.4 V 28.2 C 51.0 24.5 42.5 22.0 32 22.0 Z" fill="#ffc107" mask="url(#${maskId})" />
-  </svg>`;
-  return wrapper.firstElementChild as SVGSVGElement;
+  const svg = createSvgElement("svg", {
+    viewBox: "0 0 64 64",
+    width: String(size),
+    height: String(size),
+    "aria-hidden": "true",
+    style: "display:block;flex-shrink:0;",
+  });
+
+  const defs = document.createElementNS(SVG_NS, "defs");
+  const mask = createSvgElement("mask", { id: maskId });
+  mask.append(
+    createSvgElement("rect", { width: "64", height: "64", fill: "#ffffff" }),
+    createSvgElement("ellipse", { cx: "23.0", cy: "31.5", rx: "4.9", ry: "3.4", fill: "#000000" }),
+    createSvgElement("ellipse", { cx: "41.0", cy: "31.5", rx: "4.9", ry: "3.4", fill: "#000000" }),
+  );
+  defs.appendChild(mask);
+
+  svg.append(
+    defs,
+    createSvgElement("circle", { cx: "32", cy: "32", r: "27.5", fill: "#182232" }),
+    createSvgElement("path", {
+      d: "M 9.473 47.773 A 27.5 27.5 0 0 1 54.527 16.227",
+      fill: "none",
+      stroke: "#0067b9",
+      "stroke-width": "6.2",
+      "stroke-linecap": "butt",
+    }),
+    createSvgElement("path", {
+      d: "M 54.527 16.227 A 27.5 27.5 0 0 1 9.473 47.773",
+      fill: "none",
+      stroke: "#69b3e7",
+      "stroke-width": "6.2",
+      "stroke-linecap": "butt",
+    }),
+    createSvgElement("circle", {
+      cx: "32",
+      cy: "32",
+      r: "24.4",
+      fill: "none",
+      stroke: "rgba(255,255,255,0.09)",
+      "stroke-width": "0.8",
+    }),
+    createSvgElement("path", {
+      d: "M 32 22.0 C 21.5 22.0 13.0 24.5 13.0 28.2 V 34.4 C 13.0 39.2 18.6 42.6 24.4 42.6 C 27.2 42.6 29.4 41.2 30.6 39.3 C 31.3 38.2 32.7 38.2 33.4 39.3 C 34.6 41.2 36.8 42.6 39.6 42.6 C 45.4 42.6 51.0 39.2 51.0 34.4 V 28.2 C 51.0 24.5 42.5 22.0 32 22.0 Z",
+      fill: "#ffc107",
+      mask: `url(#${maskId})`,
+    }),
+  );
+
+  return svg;
 }
 
 function createChevronDownSvg(): SVGSVGElement {
-  const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><polyline points="6.25 9.13 12 14.88 17.75 9.13"/></svg>`;
-  return wrapper.firstElementChild as SVGSVGElement;
+  const svg = createStrokeIconSvg(12, "2.2");
+  svg.appendChild(createSvgElement("polyline", { points: "6.25 9.13 12 14.88 17.75 9.13" }));
+  return svg;
 }
 
 function createChevronRightSvg(): SVGSVGElement {
-  const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><polyline points="9.13 6.25 14.88 12 9.13 17.75"/></svg>`;
-  return wrapper.firstElementChild as SVGSVGElement;
+  const svg = createStrokeIconSvg(13, "2.2");
+  svg.appendChild(createSvgElement("polyline", { points: "9.13 6.25 14.88 12 9.13 17.75" }));
+  return svg;
 }
 
 function createPlusSvg(size = 11): SVGSVGElement {
-  const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
-  return wrapper.firstElementChild as SVGSVGElement;
+  const svg = createStrokeIconSvg(size, "2.6");
+  svg.append(
+    createSvgElement("line", { x1: "12", y1: "5", x2: "12", y2: "19" }),
+    createSvgElement("line", { x1: "5", y1: "12", x2: "19", y2: "12" }),
+  );
+  return svg;
 }
 
 function createArrowLeftSvg(size = 13): SVGSVGElement {
-  const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`;
-  return wrapper.firstElementChild as SVGSVGElement;
+  const svg = createStrokeIconSvg(size, "2.2");
+  svg.append(
+    createSvgElement("line", { x1: "19", y1: "12", x2: "5", y2: "12" }),
+    createSvgElement("polyline", { points: "12 19 5 12 12 5" }),
+  );
+  return svg;
 }
 
 function createCloseSvg(size = 13): SVGSVGElement {
-  const wrapper = document.createElement("div");
-  wrapper.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-  return wrapper.firstElementChild as SVGSVGElement;
+  const svg = createStrokeIconSvg(size, "2.2");
+  svg.append(
+    createSvgElement("line", { x1: "18", y1: "6", x2: "6", y2: "18" }),
+    createSvgElement("line", { x1: "6", y1: "6", x2: "18", y2: "18" }),
+  );
+  return svg;
 }
 
 function getPreviewDomain(account: InlineAccountSummary | undefined): string {

@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "未訪問のサイトでも文字バッジの代わりに実際のロゴを表示します。オンにすると、リスト内のサイトドメインが DuckDuckGo に送信されます。"
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "現在開いていないサイトについて、頭文字バッジの代わりに実際のウェブサイトロゴを取得します。オンにすると、リスト内のドメイン名が DuckDuckGo に送信されます。"
+  },
   "privacySecurityTitle": {
     "message": "プライバシーとセキュリティ"
   },
   "privacyTokenNote": {
-    "message": "API トークンはデフォルトでブラウザーのローカルストレージにのみ保存され、Fastmail 公式サーバー以外には送信されません。設定で Chrome Sync をオンにした場合にのみ Chrome Sync 経由で同期されます。マスクメール権限のみの場合、この拡張機能がメールの閲覧や送信を行うことはできません。"
+    "message": "API トークンはデフォルトでブラウザーのローカルストレージにのみ保存され、Fastmail 公式サーバー以外には送信されません。設定で $1 をオンにした場合にのみ $1 経由で同期されます。マスクメール権限のみの場合、この拡張機能がメールの閲覧や送信を行うことはできません。"
   },
   "privacyOpenSource": {
     "message": "この拡張機能はオープンソースです。$1 ですべてのコードを確認できます。"
@@ -411,10 +414,10 @@
     "message": "同期とバックアップ"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "同じ Google アカウントを使うプロファイル間でアカウントと設定を同期します。API トークンが Chrome Sync に送信されます。"
+    "message": "同じ $2 アカウントを使うプロファイル間でアカウントと設定を同期します。API トークンが $1 に送信されます。"
   },
   "chromeSyncStatusSynced": {
     "message": "$1 件のアカウントを同期しました。"
@@ -423,31 +426,31 @@
     "message": "1 件のアカウントを同期しました。"
   },
   "chromeSyncStatusImported": {
-    "message": "Chrome Sync から $1 件のアカウントをインポートしました。"
+    "message": "$2 から $1 件のアカウントをインポートしました。"
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Chrome Sync から 1 件のアカウントをインポートしました。"
+    "message": "$1 から 1 件のアカウントをインポートしました。"
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync を有効にしました。"
+    "message": "$1 を有効にしました。"
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync をオフにしました。"
+    "message": "$1 をオフにしました。"
   },
   "chromeSyncClearButton": {
     "message": "同期データを消去"
   },
   "chromeSyncClearConfirm": {
-    "message": "Chrome Sync からアカウントと設定を削除しますか？このデバイス上のローカルデータは残ります。"
+    "message": "$1 からアカウントと設定を削除しますか？このデバイス上のローカルデータは残ります。"
   },
   "chromeSyncClearConfirmButton": {
     "message": "同期を消去"
   },
   "chromeSyncStatusCleared": {
-    "message": "Chrome Sync のデータを消去しました。"
+    "message": "$1 のデータを消去しました。"
   },
   "chromeSyncError": {
-    "message": "Chrome Sync を更新できませんでした。"
+    "message": "$1 を更新できませんでした。"
   },
   "backupDisclosureSummary": {
     "message": "バックアップのエクスポート／インポート"
@@ -577,10 +580,10 @@
     "message": "別のプロファイルから移行しますか？"
   },
   "onboardingSyncButton": {
-    "message": "Chrome Sync を有効化"
+    "message": "$1 を有効化"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync は有効ですが、同期済みのアカウントはまだ見つかりません。"
+    "message": "$1 は有効ですが、同期済みのアカウントはまだ見つかりません。"
   },
   "connectAccountButton": {
     "message": "アカウントを連携"

@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Pobieraj prawdziwe logotypy stron, których jeszcze nie odwiedzono, zamiast ikon z literami. Włączenie tej opcji wysyła domeny z Twojej listy do DuckDuckGo."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Wyszukuj prawdziwe logo witryn zamiast etykiet z literą dla stron, które nie są obecnie otwarte. Włączenie tej opcji wysyła domeny z Twojej listy do DuckDuckGo."
+  },
   "privacySecurityTitle": {
     "message": "Prywatność i bezpieczeństwo"
   },
   "privacyTokenNote": {
-    "message": "Twój token API domyślnie pozostaje w lokalnej pamięci przeglądarki i jest wysyłany wyłącznie na oficjalne serwery Fastmail. Jest synchronizowany przez Chrome Sync tylko wtedy, gdy włączysz Chrome Sync w Ustawieniach. Z samym uprawnieniem do maskowanych e-maili to rozszerzenie nie może czytać ani wysyłać Twojej poczty."
+    "message": "Twój token API domyślnie pozostaje w lokalnej pamięci przeglądarki i jest wysyłany wyłącznie na oficjalne serwery Fastmail. Jest synchronizowany przez $1 tylko wtedy, gdy włączysz $1 w Ustawieniach. Z samym uprawnieniem do maskowanych e-maili to rozszerzenie nie może czytać ani wysyłać Twojej poczty."
   },
   "privacyOpenSource": {
     "message": "To rozszerzenie jest open source, więc możesz sprawdzić każdą linijkę kodu w serwisie $1."
@@ -411,10 +414,10 @@
     "message": "Synchronizacja i kopia zapasowa"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Synchronizuj konta i ustawienia między profilami z tym samym kontem Google. Wysyła tokeny API do Chrome Sync."
+    "message": "Synchronizuj konta i ustawienia między profilami z tym samym kontem $2. Wysyła tokeny API do $1."
   },
   "chromeSyncStatusSynced": {
     "message": "Zsynchronizowano kont: $1."
@@ -423,31 +426,31 @@
     "message": "Zsynchronizowano 1 konto."
   },
   "chromeSyncStatusImported": {
-    "message": "Zaimportowano kont z Chrome Sync: $1."
+    "message": "Zaimportowano kont z $2: $1."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Zaimportowano 1 konto z Chrome Sync."
+    "message": "Zaimportowano 1 konto z $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Włączono Chrome Sync."
+    "message": "Włączono $1."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Wyłączono Chrome Sync."
+    "message": "Wyłączono $1."
   },
   "chromeSyncClearButton": {
     "message": "Wyczyść dane synchronizacji"
   },
   "chromeSyncClearConfirm": {
-    "message": "Usunąć konta i ustawienia z Chrome Sync? Lokalne dane na tym urządzeniu pozostaną."
+    "message": "Usunąć konta i ustawienia z $1? Lokalne dane na tym urządzeniu pozostaną."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Wyczyść Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Wyczyszczono dane z Chrome Sync."
+    "message": "Wyczyszczono dane z $1."
   },
   "chromeSyncError": {
-    "message": "Nie udało się zaktualizować Chrome Sync."
+    "message": "Nie udało się zaktualizować $1."
   },
   "backupDisclosureSummary": {
     "message": "Eksportuj lub importuj kopię zapasową"
@@ -577,10 +580,10 @@
     "message": "Przenosisz się z innego profilu?"
   },
   "onboardingSyncButton": {
-    "message": "Włącz Chrome Sync"
+    "message": "Włącz $1"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync jest włączony, ale nie znaleziono jeszcze żadnych zsynchronizowanych kont."
+    "message": "$1 jest włączony, ale nie znaleziono jeszcze żadnych zsynchronizowanych kont."
   },
   "connectAccountButton": {
     "message": "Połącz konto"

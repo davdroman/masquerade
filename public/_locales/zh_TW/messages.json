@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "為尚未造訪的網站查詢真實標誌，而非顯示字母徽章。開啟後會將清單中的網站網域傳送給 DuckDuckGo。"
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "為目前未開啟的網站取得真實圖示，而非顯示字母徽章。開啟後會將清單中的網站網域傳送至 DuckDuckGo。"
+  },
   "privacySecurityTitle": {
     "message": "隱私權與安全性"
   },
   "privacyTokenNote": {
-    "message": "預設情況下，您的 API 權杖僅儲存在瀏覽器的本機儲存空間中，且只會傳送至 Fastmail 官方伺服器。只有在設定中開啟 Chrome Sync 時，才會透過 Chrome Sync 同步。僅具備遮罩信箱權限時，此擴充功能無法讀取或寄送您的郵件。"
+    "message": "預設情況下，您的 API 權杖僅儲存在瀏覽器的本機儲存空間中，且只會傳送至 Fastmail 官方伺服器。只有在設定中開啟 $1 時，才會透過 $1 同步。僅具備遮罩信箱權限時，此擴充功能無法讀取或寄送您的郵件。"
   },
   "privacyOpenSource": {
     "message": "此擴充功能採用開放原始碼，您可以在 $1 上檢視每一行程式碼。"
@@ -411,10 +414,10 @@
     "message": "同步與備份"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "在使用相同 Google 帳戶的設定檔之間同步帳戶與設定。會將 API 權杖傳送至 Chrome Sync。"
+    "message": "在使用相同 $2 帳戶的設定檔之間同步帳戶與設定。會將 API 權杖傳送至 $1。"
   },
   "chromeSyncStatusSynced": {
     "message": "已同步 $1 個帳戶。"
@@ -423,31 +426,31 @@
     "message": "已同步 1 個帳戶。"
   },
   "chromeSyncStatusImported": {
-    "message": "已從 Chrome Sync 匯入 $1 個帳戶。"
+    "message": "已從 $2 匯入 $1 個帳戶。"
   },
   "chromeSyncStatusImportedOne": {
-    "message": "已從 Chrome Sync 匯入 1 個帳戶。"
+    "message": "已從 $1 匯入 1 個帳戶。"
   },
   "chromeSyncStatusEnabled": {
-    "message": "已啟用 Chrome Sync。"
+    "message": "已啟用 $1。"
   },
   "chromeSyncStatusDisabled": {
-    "message": "已關閉 Chrome Sync。"
+    "message": "已關閉 $1。"
   },
   "chromeSyncClearButton": {
     "message": "清除同步資料"
   },
   "chromeSyncClearConfirm": {
-    "message": "要從 Chrome Sync 中刪除帳戶與設定嗎？此裝置上的本機資料將會保留。"
+    "message": "要從 $1 中刪除帳戶與設定嗎？此裝置上的本機資料將會保留。"
   },
   "chromeSyncClearConfirmButton": {
     "message": "清除同步"
   },
   "chromeSyncStatusCleared": {
-    "message": "已清除 Chrome Sync 中的資料。"
+    "message": "已清除 $1 中的資料。"
   },
   "chromeSyncError": {
-    "message": "無法更新 Chrome Sync。"
+    "message": "無法更新 $1。"
   },
   "backupDisclosureSummary": {
     "message": "匯出或匯入備份"
@@ -577,10 +580,10 @@
     "message": "從其他設定檔移轉？"
   },
   "onboardingSyncButton": {
-    "message": "啟用 Chrome Sync"
+    "message": "啟用 $1"
   },
   "onboardingSyncEmpty": {
-    "message": "已啟用 Chrome Sync，但尚未找到已同步的帳戶。"
+    "message": "已啟用 $1，但尚未找到已同步的帳戶。"
   },
   "connectAccountButton": {
     "message": "連結帳戶"

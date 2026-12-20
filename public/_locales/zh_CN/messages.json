@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "为尚未访问过的网站查询真实图标，而不是显示字母徽标。开启后会将列表中的网站域名发送至 DuckDuckGo。"
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "为当前未打开的网站获取真实图标，而不是显示字母徽章。开启后会将列表中的网站域名发送到 DuckDuckGo。"
+  },
   "privacySecurityTitle": {
     "message": "隐私与安全"
   },
   "privacyTokenNote": {
-    "message": "默认情况下，您的 API 令牌仅保存在浏览器本地存储中，且只会发送到 Fastmail 官方服务器。仅当您在设置中开启 Chrome Sync 时，才会通过 Chrome Sync 同步。仅授予掩码邮箱权限时，此扩展程序无法读取或发送您的邮件。"
+    "message": "默认情况下，您的 API 令牌仅保存在浏览器本地存储中，且只会发送到 Fastmail 官方服务器。仅当您在设置中开启 $1 时，才会通过 $1 同步。仅授予掩码邮箱权限时，此扩展程序无法读取或发送您的邮件。"
   },
   "privacyOpenSource": {
     "message": "此扩展程序完全开源，您可以在 $1 上审查每一行代码。"
@@ -411,10 +414,10 @@
     "message": "同步与备份"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "在使用同一 Google 账户的配置文件之间同步账户与设置。会将 API 令牌发送至 Chrome Sync。"
+    "message": "在使用同一 $2 账户的配置文件之间同步账户与设置。会将 API 令牌发送至 $1。"
   },
   "chromeSyncStatusSynced": {
     "message": "已同步 $1 个账户。"
@@ -423,31 +426,31 @@
     "message": "已同步 1 个账户。"
   },
   "chromeSyncStatusImported": {
-    "message": "已从 Chrome Sync 导入 $1 个账户。"
+    "message": "已从 $2 导入 $1 个账户。"
   },
   "chromeSyncStatusImportedOne": {
-    "message": "已从 Chrome Sync 导入 1 个账户。"
+    "message": "已从 $1 导入 1 个账户。"
   },
   "chromeSyncStatusEnabled": {
-    "message": "已启用 Chrome Sync。"
+    "message": "已启用 $1。"
   },
   "chromeSyncStatusDisabled": {
-    "message": "已关闭 Chrome Sync。"
+    "message": "已关闭 $1。"
   },
   "chromeSyncClearButton": {
     "message": "清除同步数据"
   },
   "chromeSyncClearConfirm": {
-    "message": "从 Chrome Sync 中删除账户和设置？此设备上的本地数据将保留。"
+    "message": "从 $1 中删除账户和设置？此设备上的本地数据将保留。"
   },
   "chromeSyncClearConfirmButton": {
     "message": "清除同步"
   },
   "chromeSyncStatusCleared": {
-    "message": "已清除 Chrome Sync 中的数据。"
+    "message": "已清除 $1 中的数据。"
   },
   "chromeSyncError": {
-    "message": "无法更新 Chrome Sync。"
+    "message": "无法更新 $1。"
   },
   "backupDisclosureSummary": {
     "message": "导出或导入备份"
@@ -577,10 +580,10 @@
     "message": "从其他配置文件迁移？"
   },
   "onboardingSyncButton": {
-    "message": "启用 Chrome Sync"
+    "message": "启用 $1"
   },
   "onboardingSyncEmpty": {
-    "message": "已启用 Chrome Sync，但尚未找到已同步的账户。"
+    "message": "已启用 $1，但尚未找到已同步的账户。"
   },
   "connectAccountButton": {
     "message": "连接账户"

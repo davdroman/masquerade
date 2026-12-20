@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Henüz ziyaret etmediğiniz siteler için harf rozetleri yerine gerçek site logolarını getirin. Bunu açmak, listenizdeki site alan adlarını DuckDuckGo'ya gönderir."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Şu anda açık olmayan siteler için harf rozetleri yerine gerçek web sitesi logolarını alın. Bunu açmak, listenizdeki alan adlarını DuckDuckGo'ya gönderir."
+  },
   "privacySecurityTitle": {
     "message": "Gizlilik ve güvenlik"
   },
   "privacyTokenNote": {
-    "message": "API belirteciniz varsayılan olarak yerel tarayıcı depolamasında kalır ve yalnızca Fastmail'in resmi sunucularına gönderilir. Yalnızca Ayarlar'da Chrome Sync'i açarsanız Chrome Sync üzerinden eşitlenir. Yalnızca Maskelenmiş E-posta izniyle bu uzantı e-postalarınızı okuyamaz veya gönderemez."
+    "message": "API belirteciniz varsayılan olarak yerel tarayıcı depolamasında kalır ve yalnızca Fastmail'in resmi sunucularına gönderilir. Yalnızca Ayarlar'da $1'i açarsanız $1 üzerinden eşitlenir. Yalnızca Maskelenmiş E-posta izniyle bu uzantı e-postalarınızı okuyamaz veya gönderemez."
   },
   "privacyOpenSource": {
     "message": "Bu uzantı açık kaynaklıdır; her kod satırını $1 üzerinden inceleyebilirsiniz."
@@ -411,10 +414,10 @@
     "message": "Eşitleme ve Yedekleme"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Aynı Google hesabını kullanan profiller arasında hesapları ve ayarları eşitleyin. API belirteçlerini Chrome Sync'e gönderir."
+    "message": "Aynı $2 hesabını kullanan profiller arasında hesapları ve ayarları eşitleyin. API belirteçlerini $1'e gönderir."
   },
   "chromeSyncStatusSynced": {
     "message": "$1 hesap eşitlendi."
@@ -423,31 +426,31 @@
     "message": "1 hesap eşitlendi."
   },
   "chromeSyncStatusImported": {
-    "message": "Chrome Sync'ten $1 hesap içe aktarıldı."
+    "message": "$2'ten $1 hesap içe aktarıldı."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Chrome Sync'ten 1 hesap içe aktarıldı."
+    "message": "$1'ten 1 hesap içe aktarıldı."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync etkinleştirildi."
+    "message": "$1 etkinleştirildi."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync kapatıldı."
+    "message": "$1 kapatıldı."
   },
   "chromeSyncClearButton": {
     "message": "Eşitlenen verileri temizle"
   },
   "chromeSyncClearConfirm": {
-    "message": "Hesaplar ve ayarlar Chrome Sync'ten silinsin mi? Bu cihazdaki yerel veriler korunacaktır."
+    "message": "Hesaplar ve ayarlar $1'ten silinsin mi? Bu cihazdaki yerel veriler korunacaktır."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Sync'i Temizle"
   },
   "chromeSyncStatusCleared": {
-    "message": "Chrome Sync verileri temizlendi."
+    "message": "$1 verileri temizlendi."
   },
   "chromeSyncError": {
-    "message": "Chrome Sync güncellenemedi."
+    "message": "$1 güncellenemedi."
   },
   "backupDisclosureSummary": {
     "message": "Yedeği dışa veya içe aktar"
@@ -577,10 +580,10 @@
     "message": "Başka bir profilden mi geçiyorsunuz?"
   },
   "onboardingSyncButton": {
-    "message": "Chrome Sync'i Etkinleştir"
+    "message": "$1'i Etkinleştir"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync etkinleştirildi, ancak henüz eşitlenmiş hesap bulunamadı."
+    "message": "$1 etkinleştirildi, ancak henüz eşitlenmiş hesap bulunamadı."
   },
   "connectAccountButton": {
     "message": "Hesabı Bağla"

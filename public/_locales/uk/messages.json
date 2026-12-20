@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Завантажувати справжні логотипи невідвіданих сайтів замість літерних значків. Якщо ввімкнути, домени сайтів із вашого списку надсилатимуться в DuckDuckGo."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Шукати справжні логотипи сайтів замість значків із літерами для сайтів, які зараз не відкриті. Увімкнення цієї опції надсилає домени з вашого списку до DuckDuckGo."
+  },
   "privacySecurityTitle": {
     "message": "Приватність і безпека"
   },
   "privacyTokenNote": {
-    "message": "За замовчуванням ваш API-токен зберігається в локальному сховищі браузера й надсилається лише на офіційні сервери Fastmail. Він синхронізується через Chrome Sync, лише якщо ви ввімкнете Chrome Sync у Налаштуваннях. Маючи лише дозвіл на масковані адреси, це розширення не може читати або надсилати вашу пошту."
+    "message": "За замовчуванням ваш API-токен зберігається в локальному сховищі браузера й надсилається лише на офіційні сервери Fastmail. Він синхронізується через $1, лише якщо ви ввімкнете $1 у Налаштуваннях. Маючи лише дозвіл на масковані адреси, це розширення не може читати або надсилати вашу пошту."
   },
   "privacyOpenSource": {
     "message": "Це розширення має відкритий код — ви можете перевірити кожен рядок на $1."
@@ -411,10 +414,10 @@
     "message": "Синхронізація та резервні копії"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Синхронізуйте акаунти й налаштування між профілями з одним обліковим записом Google. Надсилає API-токени в Chrome Sync."
+    "message": "Синхронізуйте акаунти й налаштування між профілями з одним обліковим записом $2. Надсилає API-токени в $1."
   },
   "chromeSyncStatusSynced": {
     "message": "Синхронізовано акаунтів: $1."
@@ -423,31 +426,31 @@
     "message": "Синхронізовано 1 акаунт."
   },
   "chromeSyncStatusImported": {
-    "message": "Імпортовано акаунтів із Chrome Sync: $1."
+    "message": "Імпортовано акаунтів із $2: $1."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Імпортовано 1 акаунт із Chrome Sync."
+    "message": "Імпортовано 1 акаунт із $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync увімкнено."
+    "message": "$1 увімкнено."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync вимкнено."
+    "message": "$1 вимкнено."
   },
   "chromeSyncClearButton": {
     "message": "Очистити дані Sync"
   },
   "chromeSyncClearConfirm": {
-    "message": "Видалити акаунти й налаштування з Chrome Sync? Локальні дані на цьому пристрої залишаться."
+    "message": "Видалити акаунти й налаштування з $1? Локальні дані на цьому пристрої залишаться."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Очистити Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Дані з Chrome Sync очищено."
+    "message": "Дані з $1 очищено."
   },
   "chromeSyncError": {
-    "message": "Не вдалося оновити дані Chrome Sync."
+    "message": "Не вдалося оновити дані $1."
   },
   "backupDisclosureSummary": {
     "message": "Експорт або імпорт резервної копії"
@@ -577,10 +580,10 @@
     "message": "Переходите з іншого профілю?"
   },
   "onboardingSyncButton": {
-    "message": "Увімкнути Chrome Sync"
+    "message": "Увімкнути $1"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync увімкнено, але синхронізованих акаунтів поки не знайдено."
+    "message": "$1 увімкнено, але синхронізованих акаунтів поки не знайдено."
   },
   "connectAccountButton": {
     "message": "Підключити акаунт"

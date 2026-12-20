@@ -7,6 +7,12 @@ import {
   inspectBackup,
   parseBackup,
 } from "../../lib/backup";
+import {
+  getSyncAccountProvider,
+  getSyncBrandName,
+  isFirefox,
+  openShortcutSettings,
+} from "../../lib/browser";
 import { t } from "../../lib/i18n";
 import {
   hasInlineHostPermission,
@@ -371,6 +377,9 @@ export function AccountsView({
 
   const [showAddAccount, setShowAddAccount] = useState(false);
 
+  const syncBrand = getSyncBrandName();
+  const syncProvider = getSyncAccountProvider();
+
   const exportCopyTimerRef = useRef<number | null>(null);
   const onUpdateSettingsRef = useRef(onUpdateSettings);
   onUpdateSettingsRef.current = onUpdateSettings;
@@ -462,9 +471,7 @@ export function AccountsView({
   }, [confirmRemoveId, confirmClearSync, showAddAccount]);
 
   function handleOpenShortcuts() {
-    if (typeof chrome !== "undefined" && typeof chrome.tabs?.create === "function") {
-      void chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
-    }
+    void openShortcutSettings();
   }
 
   async function handleToggleInlineHelper(checked: boolean) {
@@ -512,8 +519,8 @@ export function AccountsView({
         if (result.pulledCount > 0) {
           setSyncStatus(
             result.pulledCount === 1
-              ? t("chromeSyncStatusImportedOne")
-              : t("chromeSyncStatusImported", [String(result.pulledCount)]),
+              ? t("chromeSyncStatusImportedOne", [syncBrand])
+              : t("chromeSyncStatusImported", [String(result.pulledCount), syncBrand]),
           );
         } else if (result.pushedCount > 0) {
           setSyncStatus(
@@ -522,16 +529,16 @@ export function AccountsView({
               : t("chromeSyncStatusSynced", [String(result.pushedCount)]),
           );
         } else {
-          setSyncStatus(t("chromeSyncStatusEnabled"));
+          setSyncStatus(t("chromeSyncStatusEnabled", [syncBrand]));
         }
       } else {
         const nextSettings = await disableChromeSync();
         onApplyStorageData({ accounts, selectedAccountId, settings: nextSettings });
         setHasSyncData(await hasChromeSyncData());
-        setSyncStatus(t("chromeSyncStatusDisabled"));
+        setSyncStatus(t("chromeSyncStatusDisabled", [syncBrand]));
       }
     } catch {
-      setSyncError(t("chromeSyncError"));
+      setSyncError(t("chromeSyncError", [syncBrand]));
     } finally {
       setSyncBusy(false);
     }
@@ -549,9 +556,9 @@ export function AccountsView({
         onApplyStorageData({ accounts, selectedAccountId, settings: nextSettings });
       }
       setHasSyncData(false);
-      setSyncStatus(t("chromeSyncStatusCleared"));
+      setSyncStatus(t("chromeSyncStatusCleared", [syncBrand]));
     } catch {
-      setSyncError(t("chromeSyncError"));
+      setSyncError(t("chromeSyncError", [syncBrand]));
     } finally {
       setSyncBusy(false);
     }
@@ -573,10 +580,10 @@ export function AccountsView({
         needsInlinePermission: result.needsInlinePermission,
       });
       if (result.data.accounts.length === 0) {
-        setSyncStatus(t("onboardingSyncEmpty"));
+        setSyncStatus(t("onboardingSyncEmpty", [syncBrand]));
       }
     } catch {
-      setSyncError(t("chromeSyncError"));
+      setSyncError(t("chromeSyncError", [syncBrand]));
     } finally {
       setSyncBusy(false);
     }
@@ -812,7 +819,9 @@ export function AccountsView({
       <label className="setting-row toggle-row">
         <div className="setting-info">
           <div className="setting-title">{t("settingSiteIconsTitle")}</div>
-          <div className="setting-desc">{t("settingSiteIconsDesc")}</div>
+          <div className="setting-desc">
+            {t(isFirefox() ? "settingSiteIconsDescFirefox" : "settingSiteIconsDesc")}
+          </div>
         </div>
         <input
           type="checkbox"
@@ -848,8 +857,10 @@ export function AccountsView({
             <div className="onboarding-sync-row">
               <div className="setting-row">
                 <div className="setting-info">
-                  <div className="setting-title">{t("settingChromeSyncTitle")}</div>
-                  <div className="setting-desc">{t("settingChromeSyncDesc")}</div>
+                  <div className="setting-title">{t("settingChromeSyncTitle", [syncBrand])}</div>
+                  <div className="setting-desc">
+                    {t("settingChromeSyncDesc", [syncBrand, syncProvider])}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -857,7 +868,7 @@ export function AccountsView({
                   disabled={syncBusy}
                   onClick={() => void handleOnboardingEnableSync()}
                 >
-                  {t("onboardingSyncButton")}
+                  {t("onboardingSyncButton", [syncBrand])}
                 </button>
               </div>
               {syncStatus && (
@@ -915,8 +926,10 @@ export function AccountsView({
         <div className="setting-group">
           <label className="setting-row toggle-row">
             <div className="setting-info">
-              <div className="setting-title">{t("settingChromeSyncTitle")}</div>
-              <div className="setting-desc">{t("settingChromeSyncDesc")}</div>
+              <div className="setting-title">{t("settingChromeSyncTitle", [syncBrand])}</div>
+              <div className="setting-desc">
+                {t("settingChromeSyncDesc", [syncBrand, syncProvider])}
+              </div>
               {syncStatus && (
                 <div className="setting-status-note" role="status">
                   {syncStatus}
@@ -941,7 +954,7 @@ export function AccountsView({
           {hasSyncData &&
             (confirmClearSync ? (
               <div className="confirm-bar">
-                <span>{t("chromeSyncClearConfirm")}</span>
+                <span>{t("chromeSyncClearConfirm", [syncBrand])}</span>
                 <div className="mask-actions-right">
                   <button
                     type="button"

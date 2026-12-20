@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  closeFirefoxSidebarSync,
+  getSidebarAction,
+  isFirefox,
+  openActionPopupSync,
+  openChromeSidePanelSync,
+  openFirefoxSidebarSync,
+  setChromeSidePanelBehavior,
+} from "../lib/browser";
 import { extractTabSiteInfo, matchesDomain, type TabSiteInfo } from "../lib/domain";
+import { seedLocalFavicon } from "../lib/favicon";
 import {
   createMaskedEmail,
   destroyMaskedEmail,
@@ -68,6 +78,14 @@ const LINGER_DURATION_MS = 2000;
 const EXIT_ANIMATION_MS = 220;
 const ENTER_ANIMATION_MS = 260;
 const RECENTLY_CREATED_DISMISS_MS = 7000;
+
+function seedFaviconFromTab(tab: chrome.tabs.Tab | undefined): void {
+  if (!isFirefox() || !tab?.url || !tab.favIconUrl) return;
+  const site = extractTabSiteInfo(tab.url);
+  if (site?.domain) {
+    seedLocalFavicon(site.domain, tab.favIconUrl);
+  }
+}
 
 function prefersReducedMotion(): boolean {
   return (
@@ -374,6 +392,7 @@ export function App({ surface }: AppProps) {
   }, []);
 
   const applyTabSite = useCallback((tab: chrome.tabs.Tab | undefined) => {
+    seedFaviconFromTab(tab);
     if (tab?.windowId !== undefined && tab.windowId !== chrome.windows?.WINDOW_ID_NONE) {
       currentWindowIdRef.current = tab.windowId;
     }
@@ -424,18 +443,26 @@ export function App({ surface }: AppProps) {
     let cancelled = false;
 
     async function bootstrap() {
-      const [storage, cachedMasks, tabs, currentWindowId] = await Promise.all([
+      const [storage, cachedMasks, tabs, allTabs, currentWindowId] = await Promise.all([
         loadStorage(),
         loadMaskedEmailsCache(),
         chrome.tabs
           .query({ active: true, lastFocusedWindow: true })
           .catch(() => [] as chrome.tabs.Tab[]),
+        isFirefox()
+          ? chrome.tabs.query({}).catch(() => [] as chrome.tabs.Tab[])
+          : Promise.resolve([] as chrome.tabs.Tab[]),
         chrome.windows
           ?.getCurrent?.()
           .then((win) => win.id)
           .catch(() => undefined) ?? Promise.resolve(undefined),
       ]);
       if (cancelled) return;
+
+      for (const tab of allTabs) {
+        seedFaviconFromTab(tab);
+      }
+      seedFaviconFromTab(tabs[0]);
 
       if (currentWindowId !== undefined) {
         currentWindowIdRef.current = currentWindowId;
@@ -593,6 +620,9 @@ export function App({ surface }: AppProps) {
       changeInfo: chrome.tabs.OnUpdatedInfo,
       tab: chrome.tabs.Tab,
     ) => {
+      if (changeInfo.favIconUrl) {
+        seedFaviconFromTab(tab.favIconUrl ? tab : { ...tab, favIconUrl: changeInfo.favIconUrl });
+      }
       if (
         tab.active &&
         (changeInfo.url || changeInfo.status === "loading" || changeInfo.status === "complete")
@@ -820,21 +850,23 @@ export function App({ surface }: AppProps) {
     setSettings((prev) => ({ ...prev, displayMode: nextMode }));
     const savePromise = updateSettings({ displayMode: nextMode });
     const windowId = currentWindowIdRef.current;
+    const hasFirefoxSidebar = Boolean(getSidebarAction());
 
     if (nextMode === "sidepanel") {
-      const setPopupPromise = chrome.action?.setPopup?.({ popup: "" })?.catch(() => {}) ?? Promise.resolve();
-      const setBehaviorPromise =
-        chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true })?.catch(() => {}) ??
-        Promise.resolve();
-
       let openPromise: Promise<void> | null = null;
-      if (surface === "popup" && chrome.sidePanel?.open && windowId !== undefined) {
-        try {
-          openPromise = chrome.sidePanel.open({ windowId });
-        } catch {
-          openPromise = null;
+      if (surface === "popup") {
+        if (hasFirefoxSidebar) {
+          openPromise = openFirefoxSidebarSync();
+        } else if (!isFirefox() && windowId !== undefined) {
+          openPromise = openChromeSidePanelSync(windowId);
         }
       }
+
+      const setPopupPromise =
+        chrome.action?.setPopup?.({ popup: "" })?.catch(() => {}) ?? Promise.resolve();
+      const setBehaviorPromise = !isFirefox()
+        ? setChromeSidePanelBehavior(true).catch(() => {})
+        : Promise.resolve();
 
       if (openPromise) {
         try {
@@ -851,23 +883,35 @@ export function App({ surface }: AppProps) {
       setSettings(next);
       setStatusNotice(t("statusSidePanelEnabled"));
     } else {
-      const setBehaviorPromise =
-        chrome.sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: false })?.catch(() => {}) ??
-        Promise.resolve();
+      if (hasFirefoxSidebar) {
+        const openPromise = surface === "sidepanel" ? openActionPopupSync() : null;
+        const setPopupPromise =
+          chrome.action?.setPopup?.({ popup: "popup.html" })?.catch(() => {}) ?? Promise.resolve();
+
+        if (openPromise) {
+          try {
+            await Promise.all([openPromise, savePromise, setPopupPromise]);
+            void closeFirefoxSidebarSync()?.catch(() => {});
+            return;
+          } catch {
+            // Expected on Firefox when switching from popup: "" because setPopup is async.
+          }
+        }
+
+        const next = await savePromise;
+        await setPopupPromise;
+        setSettings(next);
+        setStatusNotice(t("statusFloatingPopupEnabled"));
+        return;
+      }
+
+      const setBehaviorPromise = !isFirefox()
+        ? setChromeSidePanelBehavior(false).catch(() => {})
+        : Promise.resolve();
       const setPopupPromise =
         chrome.action?.setPopup?.({ popup: "popup.html" })?.catch(() => {}) ?? Promise.resolve();
 
-      let openPromise: Promise<void> | null = null;
-      if (surface === "sidepanel" && typeof chrome.action?.openPopup === "function") {
-        try {
-          openPromise =
-            windowId !== undefined
-              ? chrome.action.openPopup({ windowId })
-              : chrome.action.openPopup();
-        } catch {
-          openPromise = null;
-        }
-      }
+      const openPromise = surface === "sidepanel" ? openActionPopupSync(windowId) : null;
 
       if (openPromise) {
         try {

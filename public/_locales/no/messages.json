@@ -353,11 +353,14 @@
   "settingSiteIconsDesc": {
     "message": "Hent ekte nettstedslogoer for sider du ikke har besøkt ennå, i stedet for bokstavmerker. Når dette slås på, sendes domenene i listen din til DuckDuckGo."
   },
+  "settingSiteIconsDescFirefox": {
+    "message": "Slå opp ekte nettstedlogoer i stedet for bokstavmerker for nettsteder som ikke er åpne akkurat nå. Hvis du slår på dette, sendes domenene i listen din til DuckDuckGo."
+  },
   "privacySecurityTitle": {
     "message": "Personvern og sikkerhet"
   },
   "privacyTokenNote": {
-    "message": "API-tokenet ditt blir som standard i nettleserens lokale lagring og sendes bare til Fastmails offisielle servere. Det synkroniseres bare via Chrome Sync hvis du slår på Chrome Sync i Innstillinger. Med bare tilgangen Maskert e-post kan denne utvidelsen verken lese eller sende e-posten din."
+    "message": "API-tokenet ditt blir som standard i nettleserens lokale lagring og sendes bare til Fastmails offisielle servere. Det synkroniseres bare via $1 hvis du slår på $1 i Innstillinger. Med bare tilgangen Maskert e-post kan denne utvidelsen verken lese eller sende e-posten din."
   },
   "privacyOpenSource": {
     "message": "Denne utvidelsen er åpen kildekode, så du kan gå gjennom hver eneste kodelinje på $1."
@@ -411,10 +414,10 @@
     "message": "Synk og sikkerhetskopi"
   },
   "settingChromeSyncTitle": {
-    "message": "Chrome Sync"
+    "message": "$1"
   },
   "settingChromeSyncDesc": {
-    "message": "Synkroniser kontoer og innstillinger på tvers av profiler med samme Google-konto. Sender API-tokener til Chrome Sync."
+    "message": "Synkroniser kontoer og innstillinger på tvers av profiler med samme $2-konto. Sender API-tokener til $1."
   },
   "chromeSyncStatusSynced": {
     "message": "Synkroniserte $1 kontoer."
@@ -423,31 +426,31 @@
     "message": "Synkroniserte 1 konto."
   },
   "chromeSyncStatusImported": {
-    "message": "Importerte $1 kontoer fra Chrome Sync."
+    "message": "Importerte $1 kontoer fra $2."
   },
   "chromeSyncStatusImportedOne": {
-    "message": "Importerte 1 konto fra Chrome Sync."
+    "message": "Importerte 1 konto fra $1."
   },
   "chromeSyncStatusEnabled": {
-    "message": "Chrome Sync aktivert."
+    "message": "$1 aktivert."
   },
   "chromeSyncStatusDisabled": {
-    "message": "Chrome Sync slått av."
+    "message": "$1 slått av."
   },
   "chromeSyncClearButton": {
     "message": "Tøm synkroniserte data"
   },
   "chromeSyncClearConfirm": {
-    "message": "Slette kontoer og innstillinger fra Chrome Sync? Lokale data på denne enheten blir værende."
+    "message": "Slette kontoer og innstillinger fra $1? Lokale data på denne enheten blir værende."
   },
   "chromeSyncClearConfirmButton": {
     "message": "Tøm Sync"
   },
   "chromeSyncStatusCleared": {
-    "message": "Tømte data fra Chrome Sync."
+    "message": "Tømte data fra $1."
   },
   "chromeSyncError": {
-    "message": "Kunne ikke oppdatere Chrome Sync."
+    "message": "Kunne ikke oppdatere $1."
   },
   "backupDisclosureSummary": {
     "message": "Eksporter eller importer sikkerhetskopi"
@@ -577,10 +580,10 @@
     "message": "Bytter du fra en annen profil?"
   },
   "onboardingSyncButton": {
-    "message": "Aktiver Chrome Sync"
+    "message": "Aktiver $1"
   },
   "onboardingSyncEmpty": {
-    "message": "Chrome Sync er aktivert, men ingen synkroniserte kontoer ble funnet ennå."
+    "message": "$1 er aktivert, men ingen synkroniserte kontoer ble funnet ennå."
   },
   "connectAccountButton": {
     "message": "Koble til konto"
