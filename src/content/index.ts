@@ -1343,18 +1343,25 @@ function installInlineHelper(): void {
     );
   }
 
-  function captureCurrentOverlayRect(): DOMRect | null {
+  interface OverlaySnapshot {
+    rect: DOMRect;
+    isPill: boolean;
+  }
+
+  function captureCurrentOverlaySnapshot(): OverlaySnapshot | null {
     if (!overlayEl || overlayEl.hidden) return null;
     const child = overlayEl.firstElementChild;
     if (!(child instanceof HTMLElement)) return null;
     const rect = child.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0 ? rect : null;
+    return rect.width > 0 && rect.height > 0
+      ? { rect, isPill: child.classList.contains("fme-pill") }
+      : null;
   }
 
   function animateStage(
     container: HTMLElement,
     contentEls: HTMLElement[],
-    prevRect: DOMRect | null,
+    prevSnapshot: OverlaySnapshot | null,
     direction: "enter" | "forward" | "back",
   ): void {
     if (prefersReducedMotion() || typeof container.animate !== "function") {
@@ -1363,7 +1370,7 @@ function installInlineHelper(): void {
 
     const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-    if (direction === "enter" || !prevRect) {
+    if (direction === "enter" || !prevSnapshot) {
       container.animate(
         [
           { opacity: 0, transform: "translateY(-4px) scale(0.985)" },
@@ -1374,10 +1381,18 @@ function installInlineHelper(): void {
       return;
     }
 
+    const { rect: prevRect, isPill: prevIsPill } = prevSnapshot;
     const nextRect = container.getBoundingClientRect();
     if (nextRect.width <= 0 || nextRect.height <= 0) {
       return;
     }
+
+    // Use the pill's actual painted corner radius (~height / 2) rather than "999px".
+    // Interpolating from 999px -> 10px leaves border-radius > 100px mid-transition
+    // while the panel expands, causing it to bulge into a capsule before snapping flat.
+    const startRadiusPx = prevIsPill
+      ? Math.max(10, Math.round(Math.min(prevRect.width, prevRect.height) / 2))
+      : 10;
 
     const prevOverflow = container.style.overflow;
     container.style.overflow = "hidden";
@@ -1386,7 +1401,7 @@ function installInlineHelper(): void {
         {
           width: `${Math.round(prevRect.width)}px`,
           height: `${Math.round(prevRect.height)}px`,
-          borderRadius: prevRect.height <= 40 ? "999px" : "10px",
+          borderRadius: `${startRadiusPx}px`,
         },
         {
           width: `${Math.round(nextRect.width)}px`,
@@ -1421,7 +1436,7 @@ function installInlineHelper(): void {
     ensureShadowHost();
     if (!overlayEl) return;
 
-    const prevRect = transition === "back" ? captureCurrentOverlayRect() : null;
+    const prevSnapshot = transition === "back" ? captureCurrentOverlaySnapshot() : null;
     const targetInput = activeInput;
     const context = currentContext;
 
@@ -1538,7 +1553,7 @@ function installInlineHelper(): void {
       overlayEl.appendChild(menu);
 
       positionOverlay();
-      animateStage(menu, [list, footer], prevRect, transition);
+      animateStage(menu, [list, footer], prevSnapshot, transition);
       return;
     }
 
@@ -1593,7 +1608,7 @@ function installInlineHelper(): void {
     ensureShadowHost();
     if (!overlayEl) return;
 
-    const prevRect = captureCurrentOverlayRect();
+    const prevSnapshot = captureCurrentOverlaySnapshot();
     const targetInput = activeInput;
     const context = currentContext;
     const hasExisting = context.showExisting && context.existingMasks.length > 0;
@@ -1932,7 +1947,7 @@ function installInlineHelper(): void {
     overlayEl.appendChild(popover);
 
     positionOverlay();
-    animateStage(popover, [header, body], prevRect, prevRect ? "forward" : "enter");
+    animateStage(popover, [header, body], prevSnapshot, prevSnapshot ? "forward" : "enter");
 
     if (openedViaKeyboard) {
       descInput.focus();

@@ -571,6 +571,117 @@ async function runFirefoxUiTests(baseUrl) {
     assert.deepEqual(inlineErrors, [], `Unexpected Firefox inline helper errors: ${inlineErrors.join("; ")}`);
     await inlineCtx.close();
     console.log("✓ Firefox inline Email Field Helper (content.js) tests passed");
+
+    // 4. Inline pill -> popover opening morph animation regression test (no capsule bulge)
+    const morphCtx = await browser.newContext({ viewport: { width: 900, height: 650 } });
+    const morphPage = await morphCtx.newPage();
+    const morphErrors = [];
+    morphPage.on("pageerror", (e) => morphErrors.push(e.message));
+    morphPage.on("console", (msg) => {
+      if (msg.type() === "error") morphErrors.push(msg.text());
+    });
+
+    await morphPage.addInitScript(({ messages }) => {
+      window.chrome = {
+        i18n: {
+          getMessage(key, subs) {
+            const entry = messages[key];
+            if (!entry) return "";
+            const arr = subs === undefined ? [] : Array.isArray(subs) ? subs : [subs];
+            return entry.message.replace(/\$\$|\$([1-9])/g, (m, idx) =>
+              m === "$$" ? "$" : (arr[Number(idx) - 1] ?? ""),
+            );
+          },
+          getUILanguage: () => "en-US",
+        },
+        runtime: {
+          lastError: undefined,
+          sendMessage(msg, cb) {
+            if (msg.type === "FME_GET_INLINE_CONTEXT") {
+              cb({
+                ok: true,
+                enabled: true,
+                showExisting: true,
+                autoPrefixAddresses: false,
+                theme: "dark",
+                siteDomain: "developer.mozilla.org",
+                siteOrigin: "https://developer.mozilla.org",
+                suggestedDescription: "Mozilla",
+                accounts: [
+                  {
+                    id: "acc-1",
+                    label: "Personal",
+                    username: "alex@example.com",
+                    defaultMaskDomain: "example.com",
+                  },
+                ],
+                selectedAccountId: "acc-1",
+                existingMasks: [],
+              });
+            }
+          },
+        },
+      };
+    }, { messages: enMessages });
+
+    await morphPage.goto(`${baseUrl}/mock-signup`, { waitUntil: "domcontentloaded" });
+    await morphPage.evaluate(() => {
+      const orig = Element.prototype.attachShadow;
+      Element.prototype.attachShadow = function (init) {
+        return orig.call(this, { ...init, mode: "open" });
+      };
+    });
+    await morphPage.addScriptTag({ content: contentCode });
+
+    await morphPage.locator("#signup-email").click();
+    await morphPage.waitForFunction(() => {
+      const root = document.querySelector('[data-fme-inline-host="true"]')?.shadowRoot;
+      return Boolean(root?.querySelector(".fme-pill-trigger"));
+    });
+
+    const morphCheck = await morphPage.evaluate(() => {
+      const root = document.querySelector('[data-fme-inline-host="true"]').shadowRoot;
+      const pill = root.querySelector(".fme-pill");
+      const pillHeight = pill.getBoundingClientRect().height;
+      const maxAllowedRadius = Math.ceil(pillHeight / 2) + 1;
+
+      root.querySelector(".fme-pill-trigger").click();
+      const popover = root.querySelector(".fme-popover");
+      const anims = popover.getAnimations();
+      const morphAnim = anims.find((anim) => {
+        const kf = anim.effect?.getKeyframes?.() ?? [];
+        return kf.some((frame) => "borderRadius" in frame || "borderTopLeftRadius" in frame);
+      });
+      if (!morphAnim) {
+        return { found: false, pillHeight, maxAllowedRadius, samples: [] };
+      }
+
+      morphAnim.pause();
+      const samples = [];
+      for (const tMs of [0, 25, 50, 100, 150, 200]) {
+        morphAnim.currentTime = tMs;
+        const style = getComputedStyle(popover);
+        samples.push({
+          tMs,
+          radius: parseFloat(style.borderTopLeftRadius),
+          width: parseFloat(style.width),
+          height: parseFloat(style.height),
+        });
+      }
+      morphAnim.play();
+      return { found: true, pillHeight, maxAllowedRadius, samples };
+    });
+
+    assert.equal(morphCheck.found, true, "Expected pill -> popover morph animation");
+    for (const sample of morphCheck.samples) {
+      assert.ok(
+        sample.radius >= 9.5 && sample.radius <= morphCheck.maxAllowedRadius,
+        `At ${sample.tMs}ms, borderRadius was ${sample.radius}px (expected 10..${morphCheck.maxAllowedRadius}px; no capsule bulge)`,
+      );
+    }
+    assert.deepEqual(morphErrors, [], `Unexpected Firefox morph errors: ${morphErrors.join("; ")}`);
+    await morphCtx.close();
+    console.log("✓ Firefox inline pill -> popover morph animation check passed (no capsule bulge)");
   } finally {
     await browser.close();
   }
