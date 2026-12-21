@@ -1,5 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,6 +88,24 @@ function packageSourceArchive(releaseZipPath) {
       stdio: "inherit",
     },
   );
+
+  // Include a clean npm package-lock.json inside the AMO source archive so
+  // Mozilla reviewers can build reproducibly with stock Node + npm (`npm ci &&
+  // npm run build:firefox`) without installing pnpm, while keeping the repo
+  // pnpm-only.
+  const tempDir = mkdtempSync(path.join(os.tmpdir(), "masquerade-amo-lock-"));
+  try {
+    copyFileSync(path.join(repoRoot, "package.json"), path.join(tempDir, "package.json"));
+    execFileSync("npm", ["install", "--package-lock-only", "--no-audit", "--no-fund"], {
+      cwd: tempDir,
+      stdio: "inherit",
+    });
+    execFileSync("zip", ["-qj", releaseZipPath, path.join(tempDir, "package-lock.json")], {
+      stdio: "inherit",
+    });
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 
   const sizeKb = (statSync(releaseZipPath).size / 1024).toFixed(1);
   console.log(`Packaged ${path.relative(repoRoot, releaseZipPath)} (${sizeKb} KB)`);

@@ -66,6 +66,7 @@ jobs:
           done
           echo "Inspecting $SOURCE_ZIP"
           unzip -Z1 "$SOURCE_ZIP" | grep -qx "package.json"
+          unzip -Z1 "$SOURCE_ZIP" | grep -qx "package-lock.json"
 
       - name: Upload extension artifacts
         uses: actions/upload-artifact@v4
