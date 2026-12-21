@@ -466,6 +466,106 @@ async function runFirefoxUiTests(baseUrl) {
     await tinyCtx.close();
     console.log("✓ Firefox content-sized popup expansion from 25x25 initial viewport passed");
 
+    // 2c. Onboarding Backup JSON Choose File (click/Space/Enter) & popup-safe import handoff
+    const backupCtx = await browser.newContext({ viewport: { width: 416, height: 600 } });
+    const backupPage = await backupCtx.newPage();
+    const backupErrors = [];
+    backupPage.on("pageerror", (e) => backupErrors.push(e.message));
+    await installFirefoxExtensionMock(backupPage, { displayMode: "popup" });
+    await backupPage.addInitScript(() => {
+      // Override initial storage to onboarding (0 accounts) and no host permission yet.
+      const origGet = window.chrome.storage.local.get;
+      window.chrome.storage.local.get = async (keys) => {
+        const res = await origGet(keys);
+        if (keys === "fastmail_accounts") return { fastmail_accounts: [] };
+        if (Array.isArray(keys)) {
+          return { ...res, fastmail_accounts: [], selected_account_id: null };
+        }
+        return { ...res, fastmail_accounts: [], selected_account_id: null };
+      };
+      window.chrome.permissions.contains = async () => false;
+    });
+    await backupPage.goto(`${baseUrl}/popup.html`, { waitUntil: "networkidle" });
+    await backupPage.locator("summary.prefs-summary").first().click();
+    const ffChooseBtn = backupPage.locator(".backup-file-btn");
+    await ffChooseBtn.waitFor({ state: "visible" });
+
+    const dummyBackup = JSON.stringify(
+      {
+        format: "masquerade-backup",
+        version: 1,
+        encrypted: false,
+        exportedAt: "2026-12-21T00:00:00.000Z",
+        accounts: [
+          {
+            id: "dummy-acc-1",
+            label: "Personal",
+            username: "dummy@example.com",
+            apiToken: "fmu1-dummy-token-0000",
+            jmapAccountId: "u-dummy-1",
+            apiUrl: "https://api.fastmail.com/jmap/api/",
+            addedAt: "2026-01-01T00:00:00.000Z",
+          },
+        ],
+        selectedAccountId: "dummy-acc-1",
+        settings: {
+          displayMode: "popup",
+          remoteFaviconFallback: false,
+          theme: "dark",
+          inlineEmailHelper: true,
+          inlineShowExisting: true,
+          autoPrefixAddresses: false,
+        },
+      },
+      null,
+      2,
+    );
+
+    for (const trigger of ["click", "Space", "Enter"]) {
+      const chooserPromise = backupPage.waitForEvent("filechooser", { timeout: 3000 });
+      if (trigger === "click") {
+        await ffChooseBtn.click();
+      } else {
+        await ffChooseBtn.focus();
+        await backupPage.keyboard.press(trigger);
+      }
+      const chooser = await chooserPromise;
+      await chooser.setFiles({
+        name: "dummy-backup.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(dummyBackup, "utf8"),
+      });
+      await backupPage.waitForFunction(() => {
+        const el = document.querySelector(".backup-textarea");
+        return el && el.value.includes("masquerade-backup");
+      });
+      if (trigger !== "Enter") {
+        await backupPage.locator(".backup-textarea").fill("");
+      }
+    }
+
+    await backupPage.evaluate(() => {
+      const events = [];
+      window.__ffImportOrderEvents = events;
+      window.chrome.runtime.sendMessage = (msg) => {
+        events.push(`sendMessage:${msg?.type ?? "unknown"}`);
+      };
+      window.chrome.permissions.request = () => {
+        events.push("permissions.request");
+        return new Promise(() => {});
+      };
+    });
+    await backupPage.locator("button.btn-primary", { hasText: /Import/i }).click();
+    const ffImportEvents = await backupPage.evaluate(() => window.__ffImportOrderEvents);
+    assert.deepEqual(
+      ffImportEvents,
+      ["sendMessage:FME_APPLY_BACKUP", "permissions.request"],
+      `Expected FME_APPLY_BACKUP synchronously before permissions.request, got ${JSON.stringify(ffImportEvents)}`,
+    );
+    assert.deepEqual(backupErrors, [], `Unexpected backup import errors: ${backupErrors.join("; ")}`);
+    await backupCtx.close();
+    console.log("✓ Firefox Backup JSON Choose File & popup-safe import handoff tests passed");
+
     // 3. Inline Email Field Helper (content.js) inside Gecko
     const inlineCtx = await browser.newContext({ viewport: { width: 900, height: 650 } });
     const inlinePage = await inlineCtx.newPage();

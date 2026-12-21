@@ -1505,6 +1505,92 @@ async function main() {
         );
         assert(narrowErrors.length === 0, `Errors in narrow popup check: ${narrowErrors.join("; ")}`);
         console.log("Verified content-sized popup expansion from 25x25 initial viewport (onboarding unclipped)");
+
+        // Verify onboarding Backup JSON "Choose File" opens filechooser via click, Space, and Enter,
+        // and that plaintext Import with inlineEmailHelper dispatches FME_APPLY_BACKUP synchronously
+        // BEFORE requesting optional host permission (surviving popup teardown on Firefox/Ladybird).
+        await narrowPage.setViewportSize({ width: 416, height: 600 });
+        await narrowPage.locator("summary.prefs-summary").first().click();
+        const chooseFileBtn = narrowPage.locator(".backup-file-btn");
+        await chooseFileBtn.waitFor({ state: "visible" });
+
+        const dummyBackup = JSON.stringify(
+          {
+            format: "masquerade-backup",
+            version: 1,
+            encrypted: false,
+            exportedAt: "2026-12-21T00:00:00.000Z",
+            accounts: [
+              {
+                id: "dummy-acc-1",
+                label: "Personal",
+                username: "dummy@example.com",
+                apiToken: "fmu1-dummy-token-0000",
+                jmapAccountId: "u-dummy-1",
+                apiUrl: "https://api.fastmail.com/jmap/api/",
+                addedAt: "2026-01-01T00:00:00.000Z",
+              },
+            ],
+            selectedAccountId: "dummy-acc-1",
+            settings: {
+              displayMode: "popup",
+              remoteFaviconFallback: false,
+              theme: "dark",
+              inlineEmailHelper: true,
+              inlineShowExisting: true,
+              autoPrefixAddresses: false,
+            },
+          },
+          null,
+          2,
+        );
+
+        for (const trigger of ["click", "Space", "Enter"]) {
+          const chooserPromise = narrowPage.waitForEvent("filechooser", { timeout: 3000 });
+          if (trigger === "click") {
+            await chooseFileBtn.click();
+          } else {
+            await chooseFileBtn.focus();
+            await narrowPage.keyboard.press(trigger);
+          }
+          const chooser = await chooserPromise;
+          await chooser.setFiles({
+            name: "dummy-backup.json",
+            mimeType: "application/json",
+            buffer: Buffer.from(dummyBackup, "utf8"),
+          });
+          await narrowPage.waitForFunction(() => {
+            const el = document.querySelector(".backup-textarea");
+            return el && el.value.includes("masquerade-backup");
+          });
+          if (trigger !== "Enter") {
+            await narrowPage.locator(".backup-textarea").fill("");
+          }
+        }
+
+        // Spy on sendMessage vs permissions.request ordering while simulating popup close
+        // (permissions.request never resolves before teardown).
+        await narrowPage.evaluate(() => {
+          const events = [];
+          window.__importOrderEvents = events;
+          window.chrome.runtime.sendMessage = (msg) => {
+            events.push(`sendMessage:${msg?.type ?? "unknown"}`);
+            // Do not call callback (simulates popup torn down before response arrives).
+          };
+          window.chrome.permissions.request = () => {
+            events.push("permissions.request");
+            return new Promise(() => {});
+          };
+        });
+
+        await narrowPage.locator('button.btn-primary', { hasText: /Import/i }).click();
+        const importEvents = await narrowPage.evaluate(() => window.__importOrderEvents);
+        assert(
+          importEvents[0] === "sendMessage:FME_APPLY_BACKUP" &&
+            importEvents[1] === "permissions.request",
+          `Expected FME_APPLY_BACKUP before permissions.request, got ${JSON.stringify(importEvents)}`,
+        );
+        console.log("Verified Backup JSON Choose File (click/Space/Enter) & popup-safe import handoff");
       } finally {
         await narrowContext.close();
       }

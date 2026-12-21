@@ -1,4 +1,10 @@
-import type { DisplayMode, ExtensionSettings, FastmailAccount, ThemeMode } from "./types";
+import type {
+  DisplayMode,
+  ExtensionSettings,
+  FastmailAccount,
+  StorageData,
+  ThemeMode,
+} from "./types";
 
 export const ALL_ACCOUNTS_FILTER = "__all__";
 export const BACKUP_FORMAT = "masquerade-backup" as const;
@@ -54,6 +60,29 @@ export type BackupErrorCode =
   | "passphrase_required"
   | "decrypt_failed"
   | "no_valid_accounts";
+
+export interface ApplyBackupRequest {
+  type: "FME_APPLY_BACKUP";
+  rawJson: string;
+}
+
+export interface BackupApplyResult {
+  data: StorageData;
+  added: number;
+  updated: number;
+  needsInlinePermission: boolean;
+}
+
+export type ApplyBackupResponse =
+  | {
+      ok: true;
+      result: BackupApplyResult;
+    }
+  | {
+      ok: false;
+      errorCode?: BackupErrorCode;
+      error: string;
+    };
 
 export class BackupError extends Error {
   readonly code: BackupErrorCode;
@@ -432,6 +461,37 @@ export function inspectBackup(rawText: string): BackupInspection {
   }
 
   return { valid: false, errorCode: "invalid_format" };
+}
+
+/**
+ * Synchronously parses and strictly validates an unencrypted Masquerade backup JSON string.
+ * Throws `BackupError` if the input is invalid, unsupported, or encrypted.
+ */
+export function parsePlaintextBackup(rawText: string): BackupPayload {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    throw new BackupError("invalid_json", "Backup is not valid JSON.");
+  }
+
+  if (!isPlainRecord(parsed) || parsed.format !== BACKUP_FORMAT) {
+    throw new BackupError("invalid_format", "Not a Masquerade backup file.");
+  }
+
+  if (typeof parsed.version !== "number" || !Number.isInteger(parsed.version)) {
+    throw new BackupError("invalid_format", "Invalid backup version.");
+  }
+
+  if (parsed.version !== BACKUP_VERSION) {
+    throw new BackupError("unsupported_version", `Unsupported backup version: ${parsed.version}`);
+  }
+
+  if (parsed.encrypted !== false) {
+    throw new BackupError("invalid_format", "Expected an unencrypted backup payload.");
+  }
+
+  return validatePlaintextPayload(parsed);
 }
 
 /**

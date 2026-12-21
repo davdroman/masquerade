@@ -1,4 +1,10 @@
 import {
+  BackupError,
+  type ApplyBackupRequest,
+  type ApplyBackupResponse,
+  parsePlaintextBackup,
+} from "../lib/backup";
+import {
   getSidebarAction,
   hasChromeSidePanel,
   isFirefox,
@@ -30,6 +36,7 @@ import {
 } from "../lib/serviceDomains";
 import {
   MASKED_EMAILS_CACHE_KEY,
+  applyBackupToStorage,
   loadMaskedEmailsCache,
   loadStorage,
   onAccountsChanged,
@@ -53,6 +60,7 @@ const ACCOUNT_FETCH_BACKOFF_MS = 60_000;
 let menuSyncChain: Promise<void> = Promise.resolve();
 let inlineSyncChain: Promise<void> = Promise.resolve();
 let chromeSyncPullChain: Promise<void> = Promise.resolve();
+let backupApplyChain: Promise<void> = Promise.resolve();
 let cachedMasksByAccount: Record<string, MaskedEmail[]> | null = null;
 const inflightAccountFetches = new Map<string, Promise<MaskedEmail[] | null>>();
 const accountFetchFailedAt = new Map<string, number>();
@@ -204,6 +212,50 @@ function isInlineRequest(value: unknown): value is InlineRequest {
   if (!value || typeof value !== "object") return false;
   const msg = value as { type?: unknown };
   return msg.type === "FME_GET_INLINE_CONTEXT" || msg.type === "FME_CREATE_MASKED_EMAIL";
+}
+
+function isApplyBackupRequest(value: unknown): value is ApplyBackupRequest {
+  if (!value || typeof value !== "object") return false;
+  const msg = value as { type?: unknown; rawJson?: unknown };
+  return msg.type === "FME_APPLY_BACKUP" && typeof msg.rawJson === "string";
+}
+
+function isPrivilegedExtensionSender(sender: chrome.runtime.MessageSender): boolean {
+  if (sender.id !== chrome.runtime.id || sender.tab !== undefined) {
+    return false;
+  }
+  if (typeof sender.url === "string" && typeof chrome.runtime.getURL === "function") {
+    return sender.url.startsWith(chrome.runtime.getURL(""));
+  }
+  return true;
+}
+
+function handleApplyBackupMessage(rawJson: string): Promise<ApplyBackupResponse> {
+  const run = backupApplyChain.then(async (): Promise<ApplyBackupResponse> => {
+    try {
+      const payload = parsePlaintextBackup(rawJson);
+      const canEnableInline = await hasInlineHostPermission();
+      const result = await applyBackupToStorage(payload, { canEnableInline });
+      if (result.data.settings.inlineEmailHelper) {
+        await syncInlineContentScript(true);
+        void injectInlineHelperIntoActiveTab();
+      }
+      return { ok: true, result };
+    } catch (error) {
+      if (error instanceof BackupError) {
+        return { ok: false, errorCode: error.code, error: error.message };
+      }
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : t("errorActionFailed"),
+      };
+    }
+  });
+  backupApplyChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
 }
 
 function toAccountSummary(account: FastmailAccount): InlineAccountSummary {
@@ -706,6 +758,7 @@ chrome.action?.onClicked?.addListener(() => {
 
 chrome.permissions?.onAdded?.addListener(() => {
   void (async () => {
+    await backupApplyChain;
     if (!(await hasInlineHostPermission())) return;
     const { settings } = await loadStorage();
     if (!settings.inlineEmailHelper) {
@@ -735,6 +788,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) {
     return false;
   }
+
+  if (isApplyBackupRequest(message)) {
+    if (!isPrivilegedExtensionSender(sender)) {
+      return false;
+    }
+    void handleApplyBackupMessage(message.rawJson).then(sendResponse);
+    return true;
+  }
+
   if (!isInlineRequest(message)) {
     return false;
   }

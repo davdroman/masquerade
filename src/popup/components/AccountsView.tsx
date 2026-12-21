@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
+  type ApplyBackupResponse,
   BackupError,
   type BackupErrorCode,
+  type BackupPayload,
   buildBackupFilename,
   exportBackup,
   inspectBackup,
   parseBackup,
+  parsePlaintextBackup,
 } from "../../lib/backup";
 import {
   getSyncAccountProvider,
@@ -28,6 +31,7 @@ import {
   disableChromeSync,
   enableChromeSync,
   hasChromeSyncData,
+  updateSettings,
 } from "../../lib/storage";
 import type {
   DisplayMode,
@@ -105,6 +109,45 @@ function formatImportSuccess(added: number, updated: number): string {
   return t("backupImportSuccessSettings");
 }
 
+function sendApplyBackupMessage(rawJson: string): Promise<ApplyBackupResponse | null> {
+  if (typeof chrome === "undefined" || typeof chrome.runtime?.sendMessage !== "function") {
+    return Promise.resolve(null);
+  }
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value: ApplyBackupResponse | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    const parseResponse = (response: unknown): ApplyBackupResponse | null =>
+      response && typeof response === "object" && "ok" in response
+        ? (response as ApplyBackupResponse)
+        : null;
+
+    try {
+      const maybePromise = chrome.runtime.sendMessage(
+        { type: "FME_APPLY_BACKUP", rawJson },
+        (response: unknown) => {
+          if (chrome.runtime.lastError) {
+            finish(null);
+            return;
+          }
+          finish(parseResponse(response));
+        },
+      ) as unknown;
+      if (maybePromise && typeof (maybePromise as Promise<unknown>).then === "function") {
+        void (maybePromise as Promise<unknown>).then(
+          (response) => finish(parseResponse(response)),
+          () => finish(null),
+        );
+      }
+    } catch {
+      finish(null);
+    }
+  });
+}
+
 interface BackupImportPanelProps {
   idPrefix: string;
   onImported: (result: BackupImportResult) => void;
@@ -169,6 +212,9 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
   async function handleImport() {
     if (!trimmedRaw) return;
 
+    setError(null);
+    setSuccess(null);
+
     // Request optional host permission synchronously in the click turn for plaintext
     // backups that have Email Field Helper enabled, while the user gesture is active.
     const shouldPromptInlineNow =
@@ -176,24 +222,60 @@ function BackupImportPanel({ idPrefix, onImported }: BackupImportPanelProps) {
       !inspection.encrypted &&
       inspection.inlineEmailHelper &&
       hasInlinePermRef.current === false;
-    const inlinePermissionPromise = shouldPromptInlineNow
-      ? requestInlineHostPermission()
-      : null;
 
-    setError(null);
-    setSuccess(null);
+    let preParsedPlaintext: BackupPayload | null = null;
+    if (shouldPromptInlineNow) {
+      try {
+        preParsedPlaintext = parsePlaintextBackup(trimmedRaw);
+      } catch (err) {
+        setError(formatBackupError(err));
+        return;
+      }
+    }
+
+    // Browsers such as Firefox and Ladybird close toolbar popups as soon as the
+    // native permissions.request() dialog takes focus. Hand off storage persistence
+    // to the background worker synchronously BEFORE opening the prompt so the
+    // imported accounts and settings survive popup teardown, while keeping
+    // permissions.request() inside the same user-gesture turn.
+    const bgApplyPromise = shouldPromptInlineNow ? sendApplyBackupMessage(trimmedRaw) : null;
+    const inlinePermissionPromise = shouldPromptInlineNow ? requestInlineHostPermission() : null;
+
     setBusy(true);
     try {
-      const [payload, promptedGrant] = await Promise.all([
-        parseBackup(trimmedRaw, passphrase || undefined),
+      const [payload, promptedGrant, bgResponse] = await Promise.all([
+        preParsedPlaintext
+          ? Promise.resolve(preParsedPlaintext)
+          : parseBackup(trimmedRaw, passphrase || undefined),
         inlinePermissionPromise ?? Promise.resolve<boolean | null>(null),
+        bgApplyPromise ?? Promise.resolve<ApplyBackupResponse | null>(null),
       ]);
       const canEnableInline =
         promptedGrant !== null ? promptedGrant : await hasInlineHostPermission();
       if (canEnableInline) {
         hasInlinePermRef.current = true;
       }
-      const result = await applyBackupToStorage(payload, { canEnableInline });
+
+      let result: BackupImportResult;
+      if (bgResponse) {
+        if (!bgResponse.ok) {
+          throw bgResponse.errorCode
+            ? new BackupError(bgResponse.errorCode, bgResponse.error)
+            : new Error(bgResponse.error);
+        }
+        result = bgResponse.result;
+        if (canEnableInline && !result.data.settings.inlineEmailHelper) {
+          const nextSettings = await updateSettings({ inlineEmailHelper: true });
+          result = {
+            ...result,
+            data: { ...result.data, settings: nextSettings },
+            needsInlinePermission: false,
+          };
+        }
+      } else {
+        result = await applyBackupToStorage(payload, { canEnableInline });
+      }
+
       if (result.data.settings.inlineEmailHelper) {
         void syncInlineContentScript(true).then(() => injectInlineHelperIntoActiveTab());
       }

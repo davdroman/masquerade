@@ -11,6 +11,7 @@ import {
   inspectBackup,
   mergeAccounts,
   parseBackup,
+  parsePlaintextBackup,
 } from "../backup";
 import type { ExtensionSettings, FastmailAccount } from "../types";
 
@@ -476,6 +477,69 @@ describe("mergeAccounts", () => {
     expect(result.accounts).toHaveLength(2);
     expect(result.accounts[0]!.id).toBe(SAMPLE_ACCOUNTS[0]!.id);
     expect(result.accounts[1]!.id).not.toBe(SAMPLE_ACCOUNTS[0]!.id);
+  });
+});
+
+describe("parsePlaintextBackup", () => {
+  it("synchronously parses and validates an unencrypted dummy backup", async () => {
+    const raw = await exportBackup(
+      {
+        accounts: SAMPLE_ACCOUNTS,
+        selectedAccountId: SAMPLE_ACCOUNTS[0]!.id,
+        settings: {
+          displayMode: "popup",
+          remoteFaviconFallback: false,
+          theme: "dark",
+          inlineEmailHelper: true,
+          inlineShowExisting: true,
+          autoPrefixAddresses: false,
+          chromeSyncEnabled: false,
+        },
+      },
+      undefined,
+    );
+
+    const parsed = parsePlaintextBackup(raw);
+    expect(parsed.accounts).toHaveLength(2);
+    expect(parsed.settings.inlineEmailHelper).toBe(true);
+    expect(parsed.selectedAccountId).toBe(SAMPLE_ACCOUNTS[0]!.id);
+  });
+
+  it("rejects encrypted backups synchronously", async () => {
+    const encrypted = await exportBackup(
+      {
+        accounts: SAMPLE_ACCOUNTS,
+        selectedAccountId: SAMPLE_ACCOUNTS[0]!.id,
+        settings: {
+          displayMode: "sidepanel",
+          remoteFaviconFallback: false,
+          theme: "system",
+          inlineEmailHelper: false,
+          inlineShowExisting: true,
+          autoPrefixAddresses: false,
+          chromeSyncEnabled: false,
+        },
+      },
+      "dummy-passphrase",
+      10_000,
+    );
+
+    expect(() => parsePlaintextBackup(encrypted)).toThrowError(BackupError);
+  });
+
+  it("rejects malformed JSON and unsupported versions synchronously", () => {
+    expect(() => parsePlaintextBackup("{not-json")).toThrowError(BackupError);
+    expect(() =>
+      parsePlaintextBackup(
+        JSON.stringify({
+          format: BACKUP_FORMAT,
+          version: 99,
+          encrypted: false,
+          accounts: [],
+          settings: {},
+        }),
+      ),
+    ).toThrowError(BackupError);
   });
 });
 
