@@ -1,6 +1,5 @@
 # Masquerade
 
-[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/hbepakfalnenfebgkmojfabjjdpdllki?label=Chrome%20Web%20Store&color=4285F4)](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)
 [![CI](https://github.com/davdroman/masquerade/actions/workflows/ci.yml/badge.svg)](https://github.com/davdroman/masquerade/actions/workflows/ci.yml)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 
