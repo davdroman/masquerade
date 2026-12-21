@@ -6,7 +6,11 @@
 
 A Chrome and Firefox extension for Fastmail Masked Emails. Use it in your browser's side panel or sidebar, a floating popup, or directly inside signup forms.
 
-**[Install from the Chrome Web Store →](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**
+<p>
+  <a href="https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki">
+    <img src="docs/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" height="58" />
+  </a>
+</p>
 
 ![Masquerade side panel and in-page email field helper](docs/showcase.png)
 
