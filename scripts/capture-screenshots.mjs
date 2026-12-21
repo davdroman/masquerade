@@ -1420,6 +1420,96 @@ async function main() {
       }
     }
 
+    // Regression check for content-sized extension popup hosts (e.g. Ladybird),
+    // which initialize the popup view at a tiny minimum size (25x25) and size
+    // the popup window to the document's laid-out width and height.
+    {
+      const narrowContext = await browser.newContext({
+        viewport: { width: 25, height: 25 },
+        colorScheme: "dark",
+      });
+      const narrowPage = await narrowContext.newPage();
+      const narrowErrors = [];
+      narrowPage.on("pageerror", (err) => narrowErrors.push(err.message));
+      try {
+        await narrowPage.addInitScript(installChromeMock, {
+          accounts: [],
+          selectedAccountId: null,
+          masksByAccount: {},
+          settings: {
+            displayMode: "popup",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+          activeTabUrl: "https://example.com",
+        });
+        await narrowPage.goto(`${baseUrl}/popup.html`, { waitUntil: "networkidle" });
+        await narrowPage.waitForSelector(".section-title");
+
+        const initialMetrics = await narrowPage.evaluate(() => ({
+          surface: document.documentElement.dataset.surface,
+          htmlWidth: document.documentElement.getBoundingClientRect().width,
+          bodyWidth: document.body.getBoundingClientRect().width,
+          rootWidth: document.getElementById("root").getBoundingClientRect().width,
+          bodyHeight: document.body.getBoundingClientRect().height,
+        }));
+        assert(
+          initialMetrics.surface === "popup",
+          `Expected popup surface, got "${initialMetrics.surface}"`,
+        );
+        assert(
+          initialMetrics.htmlWidth >= 415 &&
+            initialMetrics.bodyWidth >= 415 &&
+            initialMetrics.rootWidth >= 415,
+          `Popup must request 416px even from a 25x25 initial viewport (got html=${initialMetrics.htmlWidth}, body=${initialMetrics.bodyWidth}, root=${initialMetrics.rootWidth})`,
+        );
+        assert(
+          initialMetrics.bodyHeight >= 440 && initialMetrics.bodyHeight <= 600,
+          `Expected popup height within 440..600px, got ${initialMetrics.bodyHeight}`,
+        );
+
+        await narrowPage.setViewportSize({
+          width: Math.ceil(initialMetrics.htmlWidth),
+          height: Math.min(600, Math.ceil(initialMetrics.bodyHeight)),
+        });
+        const settled = await narrowPage.evaluate(() => {
+          const title = document.querySelector(".section-title");
+          const tokenInput = document.querySelector("#fme-api-token");
+          const submitBtn = document.querySelector('button[type="submit"]');
+          const vw = document.documentElement.clientWidth;
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            clientWidth: vw,
+            titleRect: title?.getBoundingClientRect(),
+            inputRight: tokenInput?.getBoundingClientRect().right ?? 0,
+            btnRight: submitBtn?.getBoundingClientRect().right ?? 0,
+          };
+        });
+        assert(
+          settled.scrollWidth <= settled.clientWidth + 1,
+          `Popup overflowed after auto-sizing (${settled.scrollWidth} > ${settled.clientWidth})`,
+        );
+        assert(
+          settled.titleRect && settled.titleRect.width >= 200 && settled.titleRect.height <= 36,
+          `Onboarding heading wrapped or collapsed unexpectedly: ${JSON.stringify(settled.titleRect)}`,
+        );
+        assert(
+          settled.inputRight > 0 &&
+            settled.inputRight <= settled.clientWidth &&
+            settled.btnRight > 0 &&
+            settled.btnRight <= settled.clientWidth,
+          `Onboarding controls clipped (inputRight=${settled.inputRight}, btnRight=${settled.btnRight}, vw=${settled.clientWidth})`,
+        );
+        assert(narrowErrors.length === 0, `Errors in narrow popup check: ${narrowErrors.join("; ")}`);
+        console.log("Verified content-sized popup expansion from 25x25 initial viewport (onboarding unclipped)");
+      } finally {
+        await narrowContext.close();
+      }
+    }
+
     await runInlineBehavioralChecks(browser, contentScriptCode);
   } finally {
     if (browser) {

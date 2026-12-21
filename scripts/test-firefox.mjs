@@ -444,6 +444,28 @@ async function runFirefoxUiTests(baseUrl) {
     await popupCtx.close();
     console.log("✓ Firefox popup surface & sidebar switch tests passed");
 
+    // 2b. Content-sized popup expansion from tiny initial viewport (Ladybird / auto-sized popup hosts)
+    const tinyCtx = await browser.newContext({ viewport: { width: 25, height: 25 } });
+    const tinyPage = await tinyCtx.newPage();
+    const tinyErrors = [];
+    tinyPage.on("pageerror", (e) => tinyErrors.push(e.message));
+    await installFirefoxExtensionMock(tinyPage, { displayMode: "popup" });
+    await tinyPage.goto(`${baseUrl}/popup.html`, { waitUntil: "networkidle" });
+    await tinyPage.waitForSelector(".mask-card");
+
+    const tinyMetrics = await tinyPage.evaluate(() => ({
+      htmlWidth: document.documentElement.getBoundingClientRect().width,
+      bodyWidth: document.body.getBoundingClientRect().width,
+      rootWidth: document.getElementById("root").getBoundingClientRect().width,
+    }));
+    assert.ok(
+      tinyMetrics.htmlWidth >= 415 && tinyMetrics.bodyWidth >= 415 && tinyMetrics.rootWidth >= 415,
+      `Popup must expand to 416px from 25x25 initial viewport (got ${JSON.stringify(tinyMetrics)})`,
+    );
+    assert.deepEqual(tinyErrors, [], `Unexpected tiny-viewport popup errors: ${tinyErrors.join("; ")}`);
+    await tinyCtx.close();
+    console.log("✓ Firefox content-sized popup expansion from 25x25 initial viewport passed");
+
     // 3. Inline Email Field Helper (content.js) inside Gecko
     const inlineCtx = await browser.newContext({ viewport: { width: 900, height: 650 } });
     const inlinePage = await inlineCtx.newPage();
