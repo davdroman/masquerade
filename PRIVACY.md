@@ -1,6 +1,6 @@
 # Privacy Policy for Masquerade
 
-**Effective Date:** December 20, 2026
+**Effective Date:** December 21, 2026
 
 ## Summary
 
@@ -10,7 +10,7 @@ Masquerade has **no tracking, no analytics, no telemetry, and no developer-opera
 
 By default, Masquerade stores data exclusively in your browser's device-local storage (`storage.local`). Nothing is written to browser sync storage (`storage.sync`) or sent to any third-party cloud unless you opt in:
 
-- **Fastmail API tokens and account metadata** (account label, username, JMAP account ID, default masked-email domain) for each Fastmail account you connect.
+- **Fastmail API tokens and account metadata** (account label, username, JMAP account ID, Fastmail JMAP API URL, default masked-email domain) for each Fastmail account you connect.
 - **User preferences** (theme, side panel / sidebar vs. floating popup mode, inline helper toggles, auto-prefix preference, optional icon preference, and browser sync preference).
 - **Local masked-email cache** so the popup and sidebar open immediately. Removing an account in Settings deletes its token, metadata, and cached masked emails from local storage. Uninstalling the extension removes all locally stored data.
 
@@ -39,7 +39,7 @@ Masquerade communicates directly with Fastmail's official endpoints to fetch, cr
 - `https://api.fastmail.com/*`
 - `https://jmap.fastmail.com/*`
 
-Before sending your Bearer token to a JMAP `apiUrl` returned during session discovery, Masquerade validates that the URL uses `https:` and a `*.fastmail.com` hostname. API tokens never leave the extension's background script / service worker and are never exposed to web pages.
+Before sending your Bearer token to a JMAP `apiUrl` returned during session discovery, Masquerade validates that the URL uses `https:` and a `*.fastmail.com` hostname. API tokens are only used inside Masquerade's privileged extension contexts (popup/sidebar and background script) and are never sent to content scripts or exposed to web pages.
 
 ### Optional (Off by Default): Site Icons via DuckDuckGo
 
@@ -48,7 +48,7 @@ By default, Masquerade makes zero requests to third-party icon services:
 - **Chrome**: Reads site icons exclusively from Chrome's local on-device `/_favicon/` cache and renders deterministic letter monograms for uncached sites.
 - **Firefox**: Reads `data:image/` favicons already held in memory for currently open tabs and renders deterministic letter monograms for other sites.
 
-If you explicitly enable **Site Icons via DuckDuckGo** in Settings, your browser will request icons from `https://icons.duckduckgo.com` for masked emails without a local icon. Only the website domain name (for example, `github.com`) is sent, never your masked email addresses, API tokens, account info, or descriptions.
+If you explicitly enable **Site Icons via DuckDuckGo** in Settings, your browser will request icons from `https://icons.duckduckgo.com/ip3/<domain>.ico` for masked emails without a local icon. Only the website domain name (for example, `github.com`) is sent, never your masked email addresses, API tokens, account info, or descriptions.
 
 ## Browser Permissions Explained
 
@@ -60,6 +60,7 @@ If you explicitly enable **Site Icons via DuckDuckGo** in Settings, your browser
 - **`sidePanel`** *(Chrome only)*: Displays Masquerade in Chrome's docked Side Panel. On Firefox, this is declared via `sidebar_action` without an extra permission.
 - **`favicon`** *(Chrome only)*: Reads site icons from Chrome's local on-device favicon cache without making external network requests.
 - **Optional host permissions (`https://*/*`, `http://*/*`)**: Used **only** if you turn on **Email Field Helper** in Settings. Until enabled, no content script is registered and Masquerade has no broad website access. Turning **Email Field Helper** off unregisters the content script and revokes the optional host permissions.
+- **Firefox data collection declaration**: In `manifest.json`, Firefox declares `browser_specific_settings.gecko.data_collection_permissions.required: ["none"]` because Masquerade collects no analytics or telemetry and transmits no third-party data by default.
 
 ## Open Source & Transparency
 
