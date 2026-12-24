@@ -6,9 +6,8 @@
 A Chrome and Firefox extension for Fastmail Masked Emails. Use it in your browser's side panel or sidebar, a floating popup, or directly inside signup forms.
 
 <p>
-  <a href="https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki">
-    <img src="docs/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" height="58" />
-  </a>
+  <a href="https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki"><img src="docs/chrome-web-store-badge.png" alt="Available in the Chrome Web Store" height="58" /></a>&nbsp;
+  <a href="https://addons.mozilla.org/addon/masquerade-extension/"><img src="docs/firefox-addon-badge.svg" alt="Get the add-on for Firefox" height="58" /></a>
 </p>
 
 ![Masquerade side panel and in-page email field helper](docs/showcase.png)
@@ -33,14 +32,13 @@ There is no telemetry or tracking. Broad site access is only requested if you tu
 
 ### 1. Install
 - **Chrome (and Chromium browsers):** Install directly from the **[Chrome Web Store](https://chromewebstore.google.com/detail/masquerade/hbepakfalnenfebgkmojfabjjdpdllki)**.
-- **Firefox:** Build `dist-firefox/` below (or unzip `masquerade-v*-firefox.zip` from a release), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and select `dist-firefox/manifest.json`.
+- **Firefox:** Install directly from **[Firefox Add-ons](https://addons.mozilla.org/addon/masquerade-extension/)**.
 
 <details>
-<summary>Or install manually in Chrome from a GitHub Release</summary>
+<summary>Or install manually from a GitHub Release or source</summary>
 
-1. Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it, or build from source below.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and select the unzipped folder.
+- **Chrome:** Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it (or build `dist/` below), open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the unzipped folder.
+- **Firefox:** Build `dist-firefox/` below (or unzip `masquerade-v*-firefox.zip`), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and select `dist-firefox/manifest.json`.
 
 </details>
 
