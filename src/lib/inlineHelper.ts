@@ -3,7 +3,27 @@ export const INLINE_HOST_ORIGINS = ["https://*/*", "http://*/*"];
 
 function isFastmailHost(hostname: string): boolean {
   const lower = hostname.toLowerCase();
-  return lower === "fastmail.com" || lower.endsWith(".fastmail.com");
+  return (
+    lower === "fastmail.com" ||
+    lower.endsWith(".fastmail.com") ||
+    lower === "fastmail.fm" ||
+    lower.endsWith(".fastmail.fm")
+  );
+}
+
+function isEligiblePageUrl(urlString: string): boolean {
+  try {
+    const parsed = new URL(urlString);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return false;
+    }
+    if (!parsed.hostname) {
+      return false;
+    }
+    return !isFastmailHost(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
 export async function hasInlineHostPermission(): Promise<boolean> {
@@ -59,7 +79,7 @@ export async function syncInlineContentScript(enabled: boolean): Promise<void> {
         id: INLINE_SCRIPT_ID,
         js: ["content.js"],
         matches: INLINE_HOST_ORIGINS,
-        runAt: "document_idle",
+        runAt: "document_end",
         allFrames: true,
         persistAcrossSessions: true,
       };
@@ -115,11 +135,7 @@ export async function injectInlineHelperIntoActiveTab(): Promise<void> {
       return;
     }
 
-    const parsed = new URL(tab.url);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return;
-    }
-    if (isFastmailHost(parsed.hostname)) {
+    if (!isEligiblePageUrl(tab.url)) {
       return;
     }
 
@@ -130,4 +146,53 @@ export async function injectInlineHelperIntoActiveTab(): Promise<void> {
   } catch {
     // Best-effort injection; ignore restricted pages or missing content bundle.
   }
+}
+
+/**
+ * Ensures the inline helper is injected immediately into a tab's top-level frame
+ * (`frameId: 0`) and any intermediate frames. Used when a fast-loading subframe
+ * delegates its overlay before the parent/top page finishes loading.
+ */
+export async function injectInlineHelperIntoTopFrame(
+  tabId: number,
+  tabUrl?: string,
+): Promise<boolean> {
+  if (
+    typeof chrome === "undefined" ||
+    typeof chrome.scripting?.executeScript !== "function"
+  ) {
+    return false;
+  }
+
+  if (tabUrl && !isEligiblePageUrl(tabUrl)) {
+    return false;
+  }
+
+  const attempts: chrome.scripting.ScriptInjection<[], void>[] = [
+    {
+      target: { tabId, allFrames: true },
+      files: ["content.js"],
+      injectImmediately: true,
+    },
+    {
+      target: { tabId, frameIds: [0] },
+      files: ["content.js"],
+      injectImmediately: true,
+    },
+    {
+      target: { tabId, frameIds: [0] },
+      files: ["content.js"],
+    },
+  ];
+
+  for (const injection of attempts) {
+    try {
+      await chrome.scripting.executeScript(injection);
+      return true;
+    } catch {
+      // Try next narrower/more compatible injection strategy.
+    }
+  }
+
+  return false;
 }

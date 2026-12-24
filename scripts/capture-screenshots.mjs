@@ -1304,6 +1304,321 @@ async function runInlineBehavioralChecks(browser, contentScriptCode) {
       await context.close();
     }
   }
+
+  // 3. Short cross-origin iframe delegation (unclipped top-frame popover + bottom-right top-frame toast + fallback)
+  {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+      colorScheme: "dark",
+    });
+    const page = await context.newPage();
+    const pageErrors = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    try {
+      await page.route("https://*.example.test/**", (route) => {
+        const url = route.request().url();
+        if (url.startsWith("https://auth.example.test/")) {
+          return route.fulfill({
+            status: 200,
+            contentType: "text/html; charset=utf-8",
+            body: `<!doctype html><html><body style="margin:0;padding:12px;">
+              <form>
+                <input id="iframe-email" type="email" autocomplete="email" placeholder="Email" />
+                <input id="iframe-password" type="password" />
+              </form>
+            </body></html>`,
+          });
+        }
+        return route.fulfill({
+          status: 200,
+          contentType: "text/html; charset=utf-8",
+          body: `<!doctype html><html><body style="margin:0;padding:40px;height:1800px;">
+            <h1>Free Trial Signup</h1>
+            <iframe id="signup-frame" src="https://auth.example.test/form" style="width:420px;height:150px;border:2px solid #555;"></iframe>
+          </body></html>`,
+        });
+      });
+
+      const frameIds = new Map();
+      const framesById = new Map();
+      let relayTopReachable = true;
+      let recoveryPending = false;
+
+      await page.exposeBinding("__fmeBgRelay", async (source, msg) => {
+        const senderFrameId = frameIds.get(source.frame) ?? 0;
+        if (msg?.type === "FME_GET_INLINE_CONTEXT") {
+          return {
+            ok: true,
+            enabled: true,
+            showExisting: true,
+            autoPrefixAddresses: false,
+            theme: "dark",
+            siteDomain: "example.test",
+            siteOrigin: "https://www.example.test",
+            suggestedDescription: "Example",
+            accounts: MOCK_ACCOUNTS.map((a) => ({
+              id: a.id,
+              label: a.label,
+              username: a.username,
+              defaultMaskDomain: a.defaultMaskDomain,
+            })),
+            selectedAccountId: "acc-personal",
+            existingMasks: [],
+          };
+        }
+        if (msg?.type === "FME_CREATE_MASKED_EMAIL") {
+          return {
+            ok: true,
+            email: "trial.orchid42@example.com",
+            accountId: msg.accountId,
+            accountLabel: "Personal",
+            description: msg.description ?? "",
+            forDomain: msg.forDomain ?? "https://www.example.test",
+          };
+        }
+        if (msg?.type === "FME_TOP_RECOVERY_STATE") {
+          recoveryPending = Boolean(msg.active);
+          return { ok: true };
+        }
+        if (msg?.type === "FME_IFRAME_CHECK_RECOVERY") {
+          return { ok: true, recoveryPending };
+        }
+        const deliver = async (targetId, payload) => {
+          if (targetId === 0 && !relayTopReachable) return { ok: false };
+          const target = framesById.get(targetId);
+          if (!target) return { ok: false };
+          return target.evaluate((p) => window.__dispatchFmeRuntimeMessage?.(p) ?? { ok: false }, payload);
+        };
+        if (msg?.type === "FME_IFRAME_SHOW_OVERLAY") {
+          recoveryPending = false;
+          return deliver(0, {
+            type: "FME_TOP_SHOW_OVERLAY",
+            sessionId: msg.sessionId,
+            pingId: msg.pingId,
+            sourceFrameId: senderFrameId,
+            context: msg.context,
+            inputVisible: msg.inputVisible,
+          });
+        }
+        if (msg?.type === "FME_IFRAME_UPDATE_RECT") {
+          return deliver(0, {
+            type: "FME_TOP_UPDATE_RECT",
+            sessionId: msg.sessionId,
+            pingId: msg.pingId,
+            sourceFrameId: senderFrameId,
+            localRect: msg.localRect,
+            inputVisible: msg.inputVisible,
+          });
+        }
+        if (msg?.type === "FME_IFRAME_HIDE_OVERLAY") {
+          if (!msg.onlyIfUnmounted) recoveryPending = false;
+          return deliver(0, {
+            type: "FME_TOP_HIDE_OVERLAY",
+            sessionId: msg.sessionId,
+            sourceFrameId: senderFrameId,
+            onlyIfUnmounted: msg.onlyIfUnmounted,
+          });
+        }
+        if (msg?.type === "FME_IFRAME_SUSPEND_OVERLAY") {
+          recoveryPending = true;
+          return deliver(0, {
+            type: "FME_TOP_SUSPEND_OVERLAY",
+            sessionId: msg.sessionId,
+            sourceFrameId: senderFrameId,
+          });
+        }
+        if (msg?.type === "FME_IFRAME_RECONNECT_OVERLAY") {
+          if (!recoveryPending) return { ok: false };
+          return deliver(0, {
+            type: "FME_TOP_RECONNECT_OVERLAY",
+            pingId: msg.pingId,
+            sourceFrameId: senderFrameId,
+            inputVisible: msg.inputVisible,
+          });
+        }
+        if (msg?.type === "FME_IFRAME_KEY_ACTION") {
+          return deliver(0, {
+            type: "FME_TOP_KEY_ACTION",
+            sessionId: msg.sessionId,
+            sourceFrameId: senderFrameId,
+            action: msg.action,
+          });
+        }
+        if (msg?.type === "FME_TOP_RELAY_TO_CHILD") {
+          if (senderFrameId !== 0) return { ok: false };
+          return deliver(msg.targetFrameId, msg.payload);
+        }
+        return { ok: false };
+      });
+
+      await page.goto("https://www.example.test/sign-up", { waitUntil: "load" });
+      const topFrame = page.mainFrame();
+      const childFrame = page.frame({ url: "https://auth.example.test/form" });
+      assert(childFrame, "Expected cross-origin signup iframe to load");
+      frameIds.set(topFrame, 0);
+      framesById.set(0, topFrame);
+      frameIds.set(childFrame, 1);
+      framesById.set(1, childFrame);
+
+      for (const frame of [topFrame, childFrame]) {
+        await frame.evaluate(() => {
+          const origAttach = Element.prototype.attachShadow;
+          const map = new WeakMap();
+          Element.prototype.attachShadow = function (init) {
+            const root = origAttach.call(this, init);
+            map.set(this, root);
+            return root;
+          };
+          window.__getFmeShadowRoot = () => {
+            const host = document.querySelector('[data-fme-inline-host="true"]');
+            return host ? (map.get(host) ?? null) : null;
+          };
+          const listeners = [];
+          window.__dispatchFmeRuntimeMessage = (payload) => {
+            let resp = null;
+            for (const fn of listeners) {
+              fn(payload, { id: "test-ext" }, (r) => {
+                resp = r;
+              });
+            }
+            return resp;
+          };
+          window.chrome = {
+            runtime: {
+              id: "test-ext",
+              lastError: null,
+              onMessage: { addListener: (fn) => listeners.push(fn) },
+              sendMessage(msg, cb) {
+                window.__fmeBgRelay(msg).then((res) => cb?.(res));
+              },
+            },
+          };
+        });
+        await frame.addScriptTag({ content: contentScriptCode });
+      }
+
+      // Focus email input inside the 150px cross-origin iframe
+      await childFrame.locator("#iframe-email").click();
+      await waitForShadowSelector(page, ".fme-pill");
+
+      const childHasHost = await childFrame.evaluate(() =>
+        Boolean(document.querySelector('[data-fme-inline-host="true"]')),
+      );
+      assert(!childHasHost, "Expected overlay host to mount in top frame, not inside short iframe");
+
+      // Open Create Masked Email popover in top frame and verify it is NOT clipped to the 150px iframe
+      await clickShadowElement(page, ".fme-pill-trigger");
+      await waitForShadowSelector(page, ".fme-popover");
+      await waitForVisualStability(page);
+
+      const popoverMetrics = await page.evaluate(() => {
+        const root = window.__getFmeShadowRoot?.();
+        const popover = root?.querySelector(".fme-popover");
+        const body = root?.querySelector(".fme-body");
+        const rect = popover?.getBoundingClientRect();
+        return {
+          top: rect ? Math.round(rect.top) : -1,
+          height: rect ? Math.round(rect.height) : -1,
+          bodyClientH: body?.clientHeight ?? -1,
+          bodyScrollH: body?.scrollHeight ?? -1,
+        };
+      });
+      assert(
+        popoverMetrics.height > 200 && popoverMetrics.bodyScrollH <= popoverMetrics.bodyClientH + 1,
+        `Expected unclipped top-frame popover for short iframe, got ${JSON.stringify(popoverMetrics)}`,
+      );
+
+      // Scroll top page and verify delegated popover tracks the iframe input
+      await page.evaluate(() => window.scrollTo(0, 60));
+      await page.waitForTimeout(80);
+      const scrolledTop = await page.evaluate(() => {
+        const rect = window.__getFmeShadowRoot?.()?.querySelector(".fme-popover")?.getBoundingClientRect();
+        return rect ? Math.round(rect.top) : -1;
+      });
+      assert(
+        Math.abs(scrolledTop - (popoverMetrics.top - 60)) <= 2,
+        `Expected top-frame popover to track scroll (${popoverMetrics.top - 60}), got ${scrolledTop}`,
+      );
+
+      // Submit Create & Fill in top frame -> fills cross-origin iframe input and shows toast at bottom-right of top page
+      await clickShadowElement(page, ".fme-btn-primary");
+      await waitForShadowSelector(page, ".fme-popover", { visible: false });
+      await waitForShadowSelector(page, ".fme-toast");
+
+      const filledEmail = await childFrame.locator("#iframe-email").inputValue();
+      assert(
+        filledEmail === "trial.orchid42@example.com",
+        `Expected iframe email to be filled, got "${filledEmail}"`,
+      );
+
+      const toastMetrics = await page.evaluate(() => {
+        const rect = window.__getFmeShadowRoot?.()?.querySelector(".fme-toast")?.getBoundingClientRect();
+        return rect
+          ? {
+              right: Math.round(rect.right),
+              bottom: Math.round(rect.bottom),
+              vw: window.innerWidth,
+              vh: window.innerHeight,
+            }
+          : null;
+      });
+      assert(
+        toastMetrics &&
+          Math.abs(toastMetrics.vw - toastMetrics.right - 16) <= 2 &&
+          Math.abs(toastMetrics.vh - toastMetrics.bottom - 16) <= 2,
+        `Expected toast at bottom-right of top viewport (16px inset), got ${JSON.stringify(toastMetrics)}`,
+      );
+
+      const childHasToast = await childFrame.evaluate(() =>
+        Boolean(window.__getFmeShadowRoot?.()?.querySelector(".fme-toast")),
+      );
+      assert(!childHasToast, "Toast must not render inside the short iframe when delegated to top frame");
+
+      // Clearing the filled email input inside the iframe should reopen the delegated pill in top frame
+      await childFrame.locator("#iframe-email").fill("");
+      await waitForShadowSelector(page, ".fme-pill");
+
+      // Replacing the email input node during hydration must not dismiss the delegated pill
+      await childFrame.evaluate(() => {
+        const oldInput = document.getElementById("iframe-email");
+        const parent = oldInput.parentElement;
+        oldInput.remove();
+        window.setTimeout(() => {
+          const fresh = document.createElement("input");
+          fresh.id = "iframe-email";
+          fresh.type = "email";
+          fresh.autocomplete = "email";
+          fresh.placeholder = "Email";
+          parent.prepend(fresh);
+        }, 80);
+      });
+      await page.waitForTimeout(420);
+      const pillSurvivedSwap = await page.evaluate(() =>
+        Boolean(window.__getFmeShadowRoot?.()?.querySelector(".fme-pill")),
+      );
+      assert(pillSurvivedSwap, "Delegated pill must survive async email <input> replacement in Chromium");
+
+      // Fallback check: when top frame is unreachable, child iframe still falls back to local pill
+      await childFrame.locator("#iframe-password").focus();
+      await waitForShadowSelector(page, ".fme-pill", { visible: false });
+      relayTopReachable = false;
+      await childFrame.locator("#iframe-email").focus();
+      await childFrame.waitForFunction(() =>
+        Boolean(window.__getFmeShadowRoot?.()?.querySelector(".fme-pill")),
+      );
+
+      assert(
+        pageErrors.length === 0,
+        `Page errors during cross-origin iframe delegation checks: ${pageErrors.join("; ")}`,
+      );
+      console.log(
+        "Verified short cross-origin iframe delegation (unclipped top popover, scroll tracking, bottom-right toast, clear-to-reopen, fallback)",
+      );
+    } finally {
+      await context.close();
+    }
+  }
 }
 
 async function main() {

@@ -18,6 +18,117 @@ export interface InlineExistingMask {
   accountLabel: string;
 }
 
+export interface InlineRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+
+export type InlineSuccessContext = Extract<InlineContextResponse, { ok: true }>;
+
+export type InlineChildFrameMessage =
+  | { type: "FME_CHILD_MOUNTED"; sessionId: string }
+  | { type: "FME_CHILD_RECONNECTED"; sessionId: string; mode: "pill" | "popover" }
+  | { type: "FME_CHILD_FALLBACK"; sessionId: string }
+  | { type: "FME_CHILD_FILL"; sessionId: string; email: string }
+  | { type: "FME_CHILD_REFOCUS"; sessionId: string }
+  | { type: "FME_CHILD_CLOSED"; sessionId: string; refocus: boolean };
+
+export type InlineTopFrameMessage =
+  | {
+      type: "FME_TOP_SHOW_OVERLAY";
+      sessionId: string;
+      pingId: string;
+      sourceFrameId: number;
+      context: InlineSuccessContext;
+      inputVisible: boolean;
+    }
+  | {
+      type: "FME_TOP_UPDATE_RECT";
+      sessionId: string;
+      pingId: string;
+      sourceFrameId: number;
+      localRect: InlineRect;
+      inputVisible: boolean;
+    }
+  | {
+      type: "FME_TOP_HIDE_OVERLAY";
+      sessionId: string;
+      sourceFrameId: number;
+      onlyIfUnmounted?: boolean;
+    }
+  | {
+      type: "FME_TOP_SUSPEND_OVERLAY";
+      sessionId: string;
+      sourceFrameId: number;
+    }
+  | {
+      type: "FME_TOP_RECONNECT_OVERLAY";
+      pingId: string;
+      sourceFrameId: number;
+      inputVisible: boolean;
+    }
+  | {
+      type: "FME_TOP_KEY_ACTION";
+      sessionId: string;
+      sourceFrameId: number;
+      action: "arrowDown" | "escape";
+    };
+
+export type InlineDelegationRequest =
+  | {
+      type: "FME_IFRAME_SHOW_OVERLAY";
+      sessionId: string;
+      pingId: string;
+      context: InlineSuccessContext;
+      inputVisible: boolean;
+    }
+  | {
+      type: "FME_IFRAME_UPDATE_RECT";
+      sessionId: string;
+      pingId: string;
+      localRect: InlineRect;
+      inputVisible: boolean;
+    }
+  | {
+      type: "FME_IFRAME_HIDE_OVERLAY";
+      sessionId: string;
+      onlyIfUnmounted?: boolean;
+    }
+  | {
+      type: "FME_IFRAME_SUSPEND_OVERLAY";
+      sessionId: string;
+    }
+  | {
+      type: "FME_IFRAME_CHECK_RECOVERY";
+    }
+  | {
+      type: "FME_IFRAME_RECONNECT_OVERLAY";
+      pingId: string;
+      inputVisible: boolean;
+    }
+  | {
+      type: "FME_IFRAME_KEY_ACTION";
+      sessionId: string;
+      action: "arrowDown" | "escape";
+    }
+  | {
+      type: "FME_TOP_RECOVERY_STATE";
+      active: boolean;
+    }
+  | {
+      type: "FME_TOP_RELAY_TO_CHILD";
+      targetFrameId: number;
+      payload: InlineChildFrameMessage;
+    };
+
+export type InlineRelayResponse =
+  | { ok: true; needsPing?: boolean; alreadyMounted?: boolean; recoveryPending?: boolean }
+  | { ok: false };
+
 export type InlineRequest =
   | { type: "FME_GET_INLINE_CONTEXT"; pageUrl: string }
   | {
@@ -26,7 +137,8 @@ export type InlineRequest =
       forDomain: string;
       description: string;
       emailPrefix?: string;
-    };
+    }
+  | InlineDelegationRequest;
 
 export type InlineContextResponse =
   | {

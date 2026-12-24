@@ -185,6 +185,141 @@ export function isEmailFieldElement(el: Element | null): el is HTMLInputElement 
   return true;
 }
 
+export interface EmailReplacementDescriptor {
+  id: string;
+  name: string;
+  autocomplete: string;
+  placeholder: string;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+function rectCenterDistance(
+  a: Pick<EmailReplacementDescriptor, "left" | "top" | "width" | "height">,
+  b: Pick<EmailReplacementDescriptor, "left" | "top" | "width" | "height">,
+): number {
+  const ax = a.left + a.width / 2;
+  const ay = a.top + a.height / 2;
+  const bx = b.left + b.width / 2;
+  const by = b.top + b.height / 2;
+  return Math.hypot(ax - bx, ay - by);
+}
+
+/**
+ * Pure heuristic to match a detached email input with its hydrated/re-rendered
+ * replacement in the same document. Returns the index of the best matching
+ * candidate, or -1 if no conservative match exists.
+ */
+export function selectReplacementEmailCandidate(
+  previous: EmailReplacementDescriptor,
+  candidates: readonly EmailReplacementDescriptor[],
+  maxDistancePx = 140,
+): number {
+  if (candidates.length === 0) return -1;
+
+  if (previous.id) {
+    const idx = candidates.findIndex((c) => c.id === previous.id);
+    if (idx >= 0) return idx;
+  }
+
+  if (previous.name) {
+    const matches = candidates
+      .map((c, idx) => ({ c, idx }))
+      .filter(({ c }) => c.name === previous.name);
+    if (matches.length === 1) return matches[0]!.idx;
+    if (matches.length > 1) {
+      matches.sort((a, b) => rectCenterDistance(previous, a.c) - rectCenterDistance(previous, b.c));
+      return matches[0]!.idx;
+    }
+  }
+
+  if (previous.placeholder || previous.autocomplete) {
+    const matches = candidates
+      .map((c, idx) => ({ c, idx, dist: rectCenterDistance(previous, c) }))
+      .filter(
+        ({ c, dist }) =>
+          dist <= maxDistancePx &&
+          ((previous.placeholder && c.placeholder === previous.placeholder) ||
+            (previous.autocomplete && c.autocomplete === previous.autocomplete)),
+      )
+      .sort((a, b) => a.dist - b.dist);
+    if (matches.length > 0) return matches[0]!.idx;
+  }
+
+  if (candidates.length === 1) {
+    const dist = rectCenterDistance(previous, candidates[0]!);
+    if (previous.width <= 0 || previous.height <= 0 || dist <= maxDistancePx) {
+      return 0;
+    }
+  }
+
+  return -1;
+}
+
+export function collectVisibleEmailFields(rootDoc: Document): HTMLInputElement[] {
+  const results: HTMLInputElement[] = [];
+  const visitRoot = (root: Document | ShadowRoot): void => {
+    const inputs = root.querySelectorAll("input");
+    for (const input of inputs) {
+      if (isEmailFieldElement(input)) {
+        results.push(input);
+      }
+    }
+    const all = root.querySelectorAll("*");
+    for (const el of all) {
+      if (el.shadowRoot) {
+        visitRoot(el.shadowRoot);
+      }
+    }
+  };
+  visitRoot(rootDoc);
+  return results;
+}
+
+export function findFirstEmailFieldElement(rootDoc: Document): HTMLInputElement | null {
+  const fields = collectVisibleEmailFields(rootDoc);
+  return fields[0] ?? null;
+}
+
+export function findReplacementEmailInput(
+  detached: HTMLInputElement,
+  lastRect: { left: number; top: number; width: number; height: number } | null,
+  rootDoc: Document = document,
+): HTMLInputElement | null {
+  const visibleFields = collectVisibleEmailFields(rootDoc);
+  if (visibleFields.length === 0) return null;
+
+  const previous: EmailReplacementDescriptor = {
+    id: detached.id || "",
+    name: detached.name || "",
+    autocomplete: detached.getAttribute("autocomplete") ?? "",
+    placeholder: detached.placeholder || "",
+    left: lastRect?.left ?? 0,
+    top: lastRect?.top ?? 0,
+    width: lastRect?.width ?? 0,
+    height: lastRect?.height ?? 0,
+  };
+
+  const candidateDescriptors: EmailReplacementDescriptor[] = visibleFields.map((el) => {
+    const rect = el.getBoundingClientRect();
+    return {
+      id: el.id || "",
+      name: el.name || "",
+      autocomplete: el.getAttribute("autocomplete") ?? "",
+      placeholder: el.placeholder || "",
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
+  });
+
+  const matchIndex = selectReplacementEmailCandidate(previous, candidateDescriptors);
+  return matchIndex >= 0 ? (visibleFields[matchIndex] ?? null) : null;
+}
+
 /**
  * Sets an input's value via the native prototype setter and dispatches bubbling
  * `input` and `change` events so React, Vue, Angular, and Svelte forms react cleanly.

@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   isEmailInputCandidate,
   isExcludedPageUrl,
+  selectReplacementEmailCandidate,
   type EmailInputDescriptor,
+  type EmailReplacementDescriptor,
 } from "../emailFieldDetector";
 
 function makeInput(overrides: Partial<EmailInputDescriptor> = {}): EmailInputDescriptor {
@@ -153,5 +155,50 @@ describe("isEmailInputCandidate", () => {
     expect(isEmailInputCandidate(makeInput({ name: "username" }))).toBe(false);
     expect(isEmailInputCandidate(makeInput({ name: "firstName" }))).toBe(false);
     expect(isEmailInputCandidate(makeInput({ placeholder: "Mailing address" }))).toBe(false);
+  });
+});
+
+describe("selectReplacementEmailCandidate", () => {
+  const base: EmailReplacementDescriptor = {
+    id: "signup-email",
+    name: "email",
+    autocomplete: "email",
+    placeholder: "you@example.com",
+    left: 20,
+    top: 40,
+    width: 240,
+    height: 36,
+  };
+
+  it("prefers exact id match even when layout shifted", () => {
+    const idx = selectReplacementEmailCandidate(base, [
+      { ...base, id: "other", name: "other", top: 40 },
+      { ...base, id: "signup-email", top: 260 },
+    ]);
+    expect(idx).toBe(1);
+  });
+
+  it("matches by exact name and breaks ties by nearest position", () => {
+    const prev = { ...base, id: "" };
+    const idx = selectReplacementEmailCandidate(prev, [
+      { ...prev, top: 300 },
+      { ...prev, top: 52 },
+    ]);
+    expect(idx).toBe(1);
+  });
+
+  it("matches a single visible email input within proximity when attributes differ", () => {
+    const prev = { ...base, id: "", name: "", placeholder: "", autocomplete: "" };
+    expect(
+      selectReplacementEmailCandidate(prev, [{ ...prev, id: "hydrated-1", top: 80 }]),
+    ).toBe(0);
+  });
+
+  it("returns -1 when no conservative match exists", () => {
+    const prev = { ...base, id: "", name: "", placeholder: "", autocomplete: "" };
+    expect(selectReplacementEmailCandidate(prev, [])).toBe(-1);
+    expect(
+      selectReplacementEmailCandidate(prev, [{ ...prev, id: "far-footer", top: 600 }]),
+    ).toBe(-1);
   });
 });

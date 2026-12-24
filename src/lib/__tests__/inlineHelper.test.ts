@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   INLINE_HOST_ORIGINS,
   INLINE_SCRIPT_ID,
+  injectInlineHelperIntoTopFrame,
   syncInlineContentScript,
 } from "../inlineHelper";
 
@@ -9,7 +10,7 @@ const EXPECTED_DESCRIPTOR = {
   id: INLINE_SCRIPT_ID,
   js: ["content.js"],
   matches: INLINE_HOST_ORIGINS,
-  runAt: "document_idle",
+  runAt: "document_end",
   allFrames: true,
   persistAcrossSessions: true,
 };
@@ -232,5 +233,78 @@ describe("syncInlineContentScript", () => {
 
     await expect(syncInlineContentScript(true)).resolves.toBeUndefined();
     expect(consoleErrorSpy).not.toHaveBeenCalled();
+  });
+});
+
+describe("injectInlineHelperIntoTopFrame", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("injects content.js immediately across tab frames for eligible http(s) URLs", async () => {
+    const executeScript = vi.fn(async () => []);
+    vi.stubGlobal("chrome", { scripting: { executeScript } });
+
+    const result = await injectInlineHelperIntoTopFrame(
+      42,
+      "https://www.backblaze.com/sign-up/cloud-storage",
+    );
+
+    expect(result).toBe(true);
+    expect(executeScript).toHaveBeenCalledWith({
+      target: { tabId: 42, allFrames: true },
+      files: ["content.js"],
+      injectImmediately: true,
+    });
+  });
+
+  it("falls back to frameIds: [0] without injectImmediately if narrower browser APIs reject earlier attempts", async () => {
+    const executeScript = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("allFrames failed"))
+      .mockRejectedValueOnce(new Error("injectImmediately unsupported"))
+      .mockResolvedValueOnce([]);
+    vi.stubGlobal("chrome", { scripting: { executeScript } });
+
+    const result = await injectInlineHelperIntoTopFrame(
+      42,
+      "https://www.backblaze.com/sign-up/cloud-storage",
+    );
+
+    expect(result).toBe(true);
+    expect(executeScript).toHaveBeenNthCalledWith(1, {
+      target: { tabId: 42, allFrames: true },
+      files: ["content.js"],
+      injectImmediately: true,
+    });
+    expect(executeScript).toHaveBeenNthCalledWith(2, {
+      target: { tabId: 42, frameIds: [0] },
+      files: ["content.js"],
+      injectImmediately: true,
+    });
+    expect(executeScript).toHaveBeenNthCalledWith(3, {
+      target: { tabId: 42, frameIds: [0] },
+      files: ["content.js"],
+    });
+  });
+
+  it("skips injection for Fastmail hosts and non-http(s) URLs", async () => {
+    const executeScript = vi.fn(async () => []);
+    vi.stubGlobal("chrome", { scripting: { executeScript } });
+
+    expect(await injectInlineHelperIntoTopFrame(42, "https://app.fastmail.com/mail")).toBe(false);
+    expect(await injectInlineHelperIntoTopFrame(42, "https://fastmail.fm/login")).toBe(false);
+    expect(await injectInlineHelperIntoTopFrame(42, "chrome://extensions")).toBe(false);
+    expect(await injectInlineHelperIntoTopFrame(42, "about:blank")).toBe(false);
+    expect(executeScript).not.toHaveBeenCalled();
+  });
+
+  it("returns false when executeScript rejects", async () => {
+    const executeScript = vi.fn(async () => {
+      throw new Error("Missing host permission");
+    });
+    vi.stubGlobal("chrome", { scripting: { executeScript } });
+
+    expect(await injectInlineHelperIntoTopFrame(42, "https://example.com/signup")).toBe(false);
   });
 });

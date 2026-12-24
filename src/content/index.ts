@@ -2,20 +2,39 @@ import { validateEmailPrefix } from "../lib/domain";
 import { parseMessageSlots, t } from "../lib/i18n";
 import type {
   InlineAccountSummary,
+  InlineChildFrameMessage,
   InlineContextResponse,
   InlineCreateResponse,
   InlineExistingMask,
+  InlineRect,
+  InlineRelayResponse,
   InlineRequest,
+  InlineTopFrameMessage,
 } from "../lib/inlineProtocol";
 import { derivePrefixFromDescription } from "../lib/serviceDomains";
 import type { ThemeMode } from "../lib/types";
 import {
+  findFirstEmailFieldElement,
+  findReplacementEmailInput,
   isEmailFieldElement,
   isExcludedPageUrl,
   setNativeInputValue,
 } from "./emailFieldDetector";
+import {
+  findIframeByWindow,
+  getIframeContentMetrics,
+  isValidInlineRect,
+  toInlineRect,
+  translateRectThroughIframe,
+} from "./frameGeometry";
 
 const GUARD_KEY = "__fmeInlineHelperInstalled__";
+const FRAME_PING_FIELD = "__fmeFrameOffsetPing";
+const FRAME_PING_TTL_MS = 3000;
+const DELEGATE_FALLBACK_MS = 800;
+const INPUT_REBIND_GRACE_MS = 350;
+const IFRAME_RELOAD_RECOVERY_MS = 1800;
+const MAX_FRAME_HOPS = 8;
 const VIEWPORT_MARGIN = 8;
 const ANCHOR_GAP = 6;
 const POPOVER_WIDTH = 320;
@@ -968,6 +987,87 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
+function detectTopFrame(): boolean {
+  try {
+    return window === window.top;
+  } catch {
+    return false;
+  }
+}
+
+function createNonce(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+function measureLocalInput(input: HTMLInputElement): { rect: InlineRect; visible: boolean } {
+  const rect = toInlineRect(input.getBoundingClientRect());
+  const viewportW = window.innerWidth;
+  const viewportH = window.innerHeight;
+  const isZeroSize = rect.width <= 0 || rect.height <= 0;
+  const isOffscreen =
+    rect.bottom < 0 || rect.top > viewportH || rect.right < 0 || rect.left > viewportW;
+  return { rect, visible: !isZeroSize && !isOffscreen };
+}
+
+interface FramePingPayload {
+  [FRAME_PING_FIELD]: string;
+  rect: InlineRect;
+  visible: boolean;
+  hops: number;
+}
+
+function isFramePingPayload(value: unknown): value is FramePingPayload {
+  if (!value || typeof value !== "object") return false;
+  const data = value as Record<string, unknown>;
+  return (
+    typeof data[FRAME_PING_FIELD] === "string" &&
+    data[FRAME_PING_FIELD].length > 0 &&
+    isValidInlineRect(data.rect) &&
+    typeof data.visible === "boolean" &&
+    typeof data.hops === "number" &&
+    Number.isInteger(data.hops) &&
+    data.hops >= 0 &&
+    data.hops <= MAX_FRAME_HOPS
+  );
+}
+
+interface DelegatedOverlaySession {
+  sessionId: string;
+  sourceFrameId: number;
+  anchorIframe: HTMLIFrameElement;
+  rectInAnchorIframe: InlineRect;
+  lastAnchorTopRect: InlineRect | null;
+  inputVisible: boolean;
+  isDirectChild: boolean;
+  suspended: boolean;
+}
+
+type PendingFramePing =
+  | {
+      kind: "show";
+      sessionId: string;
+      sourceFrameId: number;
+      context: SuccessContext;
+      inputVisible: boolean;
+      expiresAt: number;
+    }
+  | {
+      kind: "update";
+      sessionId: string;
+      sourceFrameId: number;
+      expiresAt: number;
+    }
+  | {
+      kind: "reconnect";
+      sessionId: string;
+      sourceFrameId: number;
+      inputVisible: boolean;
+      expiresAt: number;
+    };
+
 function installInlineHelper(): void {
   const globalWindow = window as unknown as Record<string, unknown>;
   if (globalWindow[GUARD_KEY]) {
@@ -978,7 +1078,9 @@ function installInlineHelper(): void {
   }
   globalWindow[GUARD_KEY] = true;
 
+  const isTopFrame = detectTopFrame();
   let suppressNextFocusTarget: HTMLInputElement | null = null;
+  let suppressNextFocusTimer: number | null = null;
 
   let host: HTMLDivElement | null = null;
   let shadowRoot: ShadowRoot | null = null;
@@ -987,6 +1089,13 @@ function installInlineHelper(): void {
   let toastWrapEl: HTMLDivElement | null = null;
 
   let activeInput: HTMLInputElement | null = null;
+  let lastActiveInputRect: InlineRect | null = null;
+  let inputDomObserver: MutationObserver | null = null;
+  let inputRebindTimer: number | null = null;
+  let delegatedSession: DelegatedOverlaySession | null = null;
+  let delegatedRecoveryTimer: number | null = null;
+  let anchorIframeResizeObserver: ResizeObserver | null = null;
+  let topIframeDomObserver: MutationObserver | null = null;
   let currentContext: SuccessContext | null = null;
   let cachedContext: SuccessContext | null = null;
   let cachedContextUrl = "";
@@ -999,6 +1108,19 @@ function installInlineHelper(): void {
   let toastVisible = false;
   let activeListenersAttached = false;
   let colorSchemeQuery: MediaQueryList | null = null;
+
+  // Top-frame pending offset pings (single-use, registered via trusted runtime messages).
+  const pendingPings = new Map<string, PendingFramePing>();
+
+  // Child-frame delegation state (when this iframe has delegated its UI to the top frame).
+  let delegatedToTopSessionId: string | null = null;
+  let delegatedToTopMounted = false;
+  let delegatedFallbackTimer: number | null = null;
+  let childRectSyncRaf: number | null = null;
+  let childDelegationListenersAttached = false;
+  let pendingReconnectInput: HTMLInputElement | null = null;
+  let reconnectWaitObserver: MutationObserver | null = null;
+  let reconnectWaitTimer: number | null = null;
 
   function invalidateContextCache(): void {
     cachedContext = null;
@@ -1110,10 +1232,490 @@ function installInlineHelper(): void {
     }
   }
 
-  function hideOverlay(): void {
+  function recordActiveInputRect(input: HTMLInputElement): InlineRect {
+    const rect = toInlineRect(input.getBoundingClientRect());
+    if (rect.width > 0 && rect.height > 0) {
+      lastActiveInputRect = rect;
+    }
+    return rect;
+  }
+
+  function clearInputRebindTimer(): void {
+    if (inputRebindTimer !== null) {
+      window.clearTimeout(inputRebindTimer);
+      inputRebindTimer = null;
+    }
+  }
+
+  function detachInputDomObserver(): void {
+    clearInputRebindTimer();
+    if (inputDomObserver) {
+      inputDomObserver.disconnect();
+      inputDomObserver = null;
+    }
+  }
+
+  function resolveLiveActiveInput(): HTMLInputElement | null {
+    if (!activeInput) return null;
+    if (activeInput.isConnected) {
+      clearInputRebindTimer();
+      recordActiveInputRect(activeInput);
+      return activeInput;
+    }
+    const replacement = findReplacementEmailInput(activeInput, lastActiveInputRect, document);
+    if (replacement) {
+      activeInput = replacement;
+      clearInputRebindTimer();
+      recordActiveInputRect(replacement);
+      return replacement;
+    }
+    return null;
+  }
+
+  function startInputRebindGrace(): void {
+    if (inputRebindTimer !== null) return;
+    inputRebindTimer = window.setTimeout(() => {
+      inputRebindTimer = null;
+      const rebound = resolveLiveActiveInput();
+      if (rebound) {
+        if (delegatedToTopSessionId) {
+          scheduleChildRectSync();
+        } else if (mode !== "hidden") {
+          scheduleReposition();
+        }
+        return;
+      }
+      if (delegatedToTopSessionId) {
+        cancelChildDelegation(true);
+      } else if (mode !== "hidden") {
+        hideOverlay();
+      }
+    }, INPUT_REBIND_GRACE_MS);
+  }
+
+  function attachInputDomObserver(): void {
+    if (inputDomObserver || typeof MutationObserver !== "function") return;
+    const targetNode = document.documentElement || document.body;
+    if (!targetNode) return;
+    inputDomObserver = new MutationObserver(() => {
+      if (!activeInput || (mode === "hidden" && !delegatedToTopSessionId)) {
+        return;
+      }
+      if (activeInput.isConnected) {
+        clearInputRebindTimer();
+        recordActiveInputRect(activeInput);
+        return;
+      }
+      const rebound = resolveLiveActiveInput();
+      if (rebound) {
+        if (delegatedToTopSessionId) {
+          scheduleChildRectSync();
+        } else if (mode !== "hidden") {
+          scheduleReposition();
+        }
+        return;
+      }
+      startInputRebindGrace();
+    });
+    inputDomObserver.observe(targetNode, { childList: true, subtree: true });
+  }
+
+  function clearDelegatedRecoveryTimer(): void {
+    if (delegatedRecoveryTimer !== null) {
+      window.clearTimeout(delegatedRecoveryTimer);
+      delegatedRecoveryTimer = null;
+    }
+  }
+
+  function detachTopDelegatedObservers(): void {
+    if (anchorIframeResizeObserver) {
+      anchorIframeResizeObserver.disconnect();
+      anchorIframeResizeObserver = null;
+    }
+    if (topIframeDomObserver) {
+      topIframeDomObserver.disconnect();
+      topIframeDomObserver = null;
+    }
+  }
+
+  function notifyTopRecoveryState(active: boolean): void {
+    if (!isTopFrame) return;
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_TOP_RECOVERY_STATE",
+      active,
+    });
+  }
+
+  function suspendDelegatedSession(): void {
+    if (!isTopFrame || !delegatedSession || mode === "hidden") return;
+    if (!delegatedSession.suspended) {
+      delegatedSession.suspended = true;
+      notifyTopRecoveryState(true);
+    }
+    clearDelegatedRecoveryTimer();
+    const suspendedSessionId = delegatedSession.sessionId;
+    delegatedRecoveryTimer = window.setTimeout(() => {
+      delegatedRecoveryTimer = null;
+      if (delegatedSession && delegatedSession.sessionId === suspendedSessionId && delegatedSession.suspended) {
+        hideOverlay({ notifyChild: false });
+      }
+    }, IFRAME_RELOAD_RECOVERY_MS);
+  }
+
+  function attachTopDelegatedObservers(iframe: HTMLIFrameElement): void {
+    detachTopDelegatedObservers();
+    if (typeof ResizeObserver === "function") {
+      anchorIframeResizeObserver = new ResizeObserver(() => {
+        if (delegatedSession && mode !== "hidden") {
+          scheduleReposition();
+        }
+      });
+      try {
+        anchorIframeResizeObserver.observe(iframe);
+      } catch {
+        // Ignore observe failures on detached elements.
+      }
+    }
+    if (typeof MutationObserver === "function") {
+      const targetNode = document.documentElement || document.body;
+      if (targetNode) {
+        topIframeDomObserver = new MutationObserver(() => {
+          if (!delegatedSession || mode === "hidden") return;
+          if (!delegatedSession.anchorIframe.isConnected && !delegatedSession.suspended) {
+            suspendDelegatedSession();
+          }
+        });
+        topIframeDomObserver.observe(targetNode, { childList: true, subtree: true });
+      }
+    }
+  }
+
+  function clearReconnectWait(): void {
+    if (reconnectWaitTimer !== null) {
+      window.clearTimeout(reconnectWaitTimer);
+      reconnectWaitTimer = null;
+    }
+    if (reconnectWaitObserver) {
+      reconnectWaitObserver.disconnect();
+      reconnectWaitObserver = null;
+    }
+  }
+
+  function relayToChild(targetFrameId: number, payload: InlineChildFrameMessage): void {
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_TOP_RELAY_TO_CHILD",
+      targetFrameId,
+      payload,
+    });
+  }
+
+  function clearDelegatedFallbackTimer(): void {
+    if (delegatedFallbackTimer !== null) {
+      window.clearTimeout(delegatedFallbackTimer);
+      delegatedFallbackTimer = null;
+    }
+  }
+
+  function detachChildDelegationListeners(): void {
+    if (!childDelegationListenersAttached) return;
+    childDelegationListenersAttached = false;
+    document.removeEventListener("pointerdown", handleChildDelegatedPointerDown, true);
+    window.removeEventListener("keydown", handleChildDelegatedKeyDown, true);
+    window.removeEventListener("scroll", scheduleChildRectSync, true);
+    window.removeEventListener("resize", scheduleChildRectSync);
+    window.removeEventListener("pagehide", handleChildPageHide);
+  }
+
+  function attachChildDelegationListeners(): void {
+    if (childDelegationListenersAttached) return;
+    childDelegationListenersAttached = true;
+    document.addEventListener("pointerdown", handleChildDelegatedPointerDown, true);
+    window.addEventListener("keydown", handleChildDelegatedKeyDown, true);
+    window.addEventListener("scroll", scheduleChildRectSync, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleChildRectSync, { passive: true });
+    window.addEventListener("pagehide", handleChildPageHide);
+  }
+
+  function cancelChildDelegation(notifyTop: boolean): void {
+    const prevSessionId = delegatedToTopSessionId;
+    delegatedToTopSessionId = null;
+    delegatedToTopMounted = false;
+    pendingReconnectInput = null;
+    clearDelegatedFallbackTimer();
+    clearReconnectWait();
+    if (childRectSyncRaf !== null) {
+      window.cancelAnimationFrame(childRectSyncRaf);
+      childRectSyncRaf = null;
+    }
+    detachChildDelegationListeners();
+    if (mode === "hidden") {
+      detachInputDomObserver();
+      activeInput = null;
+      lastActiveInputRect = null;
+      currentContext = null;
+    }
+    if (notifyTop && prevSessionId) {
+      void sendRuntimeMessage<InlineRelayResponse>({
+        type: "FME_IFRAME_HIDE_OVERLAY",
+        sessionId: prevSessionId,
+      });
+    }
+  }
+
+  function syncChildRectToTop(): void {
+    const sessionId = delegatedToTopSessionId;
+    if (!sessionId || !activeInput) return;
+    const liveInput = resolveLiveActiveInput();
+    if (!liveInput) {
+      startInputRebindGrace();
+      return;
+    }
+
+    const { rect, visible } = measureLocalInput(liveInput);
+    const pingId = createNonce();
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_IFRAME_UPDATE_RECT",
+      sessionId,
+      pingId,
+      localRect: rect,
+      inputVisible: visible,
+    }).then((ack) => {
+      if (delegatedToTopSessionId !== sessionId) {
+        return;
+      }
+      const currentInput = resolveLiveActiveInput();
+      if (!currentInput) {
+        return;
+      }
+      if (ack?.ok && ack.needsPing) {
+        const latest = measureLocalInput(currentInput);
+        try {
+          window.parent.postMessage(
+            {
+              [FRAME_PING_FIELD]: pingId,
+              rect: latest.rect,
+              visible: latest.visible,
+              hops: 0,
+            } satisfies FramePingPayload,
+            "*",
+          );
+        } catch {
+          // Ignore cross-frame postMessage errors.
+        }
+      }
+    });
+  }
+
+  function scheduleChildRectSync(): void {
+    if (!delegatedToTopSessionId) return;
+    if (childRectSyncRaf !== null) return;
+    childRectSyncRaf = window.requestAnimationFrame(() => {
+      childRectSyncRaf = null;
+      syncChildRectToTop();
+    });
+  }
+
+  function handleChildDelegatedPointerDown(event: PointerEvent): void {
+    if (!delegatedToTopSessionId) return;
+    const liveInput = resolveLiveActiveInput();
+    const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+    if (liveInput && (event.target === liveInput || path.includes(liveInput))) {
+      return;
+    }
+    cancelChildDelegation(true);
+  }
+
+  function handleChildDelegatedKeyDown(event: KeyboardEvent): void {
+    const sessionId = delegatedToTopSessionId;
+    if (!sessionId) return;
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      cancelChildDelegation(true);
+      return;
+    }
+
+    const liveInput = resolveLiveActiveInput();
+    if (
+      event.key === "ArrowDown" &&
+      liveInput &&
+      getDeepActiveElement() === liveInput
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      void sendRuntimeMessage<InlineRelayResponse>({
+        type: "FME_IFRAME_KEY_ACTION",
+        sessionId,
+        action: "arrowDown",
+      });
+    }
+  }
+
+  function handleChildPageHide(): void {
+    const sessionId = delegatedToTopSessionId;
+    if (!sessionId) return;
+    cancelChildDelegation(false);
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_IFRAME_SUSPEND_OVERLAY",
+      sessionId,
+    });
+  }
+
+  function fallbackToLocalPill(target: HTMLInputElement, context: SuccessContext): void {
+    const candidate = target.isConnected
+      ? target
+      : findReplacementEmailInput(target, lastActiveInputRect, document);
+    if (!candidate || !candidate.isConnected || getDeepActiveElement() !== candidate) {
+      return;
+    }
+    activeInput = candidate;
+    recordActiveInputRect(candidate);
+    currentContext = context;
+    attachInputDomObserver();
+    renderPill();
+  }
+
+  function startChildDelegation(target: HTMLInputElement, context: SuccessContext): void {
+    if (delegatedToTopSessionId) {
+      cancelChildDelegation(true);
+    }
+    if (mode !== "hidden") {
+      hideOverlay({ notifyChild: false });
+    }
+
+    const sessionId = createNonce();
+    const pingId = createNonce();
+    delegatedToTopSessionId = sessionId;
+    delegatedToTopMounted = false;
+    activeInput = target;
+    recordActiveInputRect(target);
+    currentContext = context;
+    attachChildDelegationListeners();
+    attachInputDomObserver();
+
+    const { visible } = measureLocalInput(target);
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_IFRAME_SHOW_OVERLAY",
+      sessionId,
+      pingId,
+      context,
+      inputVisible: visible,
+    }).then((ack) => {
+      if (delegatedToTopSessionId !== sessionId) {
+        if (ack?.ok) {
+          void sendRuntimeMessage<InlineRelayResponse>({
+            type: "FME_IFRAME_HIDE_OVERLAY",
+            sessionId,
+          });
+        }
+        return;
+      }
+
+      const liveTarget = resolveLiveActiveInput();
+      if (!ack?.ok) {
+        cancelChildDelegation(false);
+        if (liveTarget) {
+          fallbackToLocalPill(liveTarget, context);
+        }
+        return;
+      }
+
+      if (!liveTarget || getDeepActiveElement() !== liveTarget) {
+        cancelChildDelegation(true);
+        return;
+      }
+
+      clearDelegatedFallbackTimer();
+      delegatedFallbackTimer = window.setTimeout(() => {
+        delegatedFallbackTimer = null;
+        if (delegatedToTopSessionId !== sessionId || delegatedToTopMounted) {
+          return;
+        }
+        void sendRuntimeMessage<InlineRelayResponse>({
+          type: "FME_IFRAME_HIDE_OVERLAY",
+          sessionId,
+          onlyIfUnmounted: true,
+        }).then((res) => {
+          if (delegatedToTopSessionId !== sessionId || delegatedToTopMounted) {
+            return;
+          }
+          if (res?.ok && res.alreadyMounted) {
+            delegatedToTopMounted = true;
+            return;
+          }
+          const fallbackTarget = resolveLiveActiveInput() ?? liveTarget;
+          cancelChildDelegation(false);
+          fallbackToLocalPill(fallbackTarget, context);
+        });
+      }, DELEGATE_FALLBACK_MS);
+
+      const latest = measureLocalInput(liveTarget);
+      try {
+        window.parent.postMessage(
+          {
+            [FRAME_PING_FIELD]: pingId,
+            rect: latest.rect,
+            visible: latest.visible,
+            hops: 0,
+          } satisfies FramePingPayload,
+          "*",
+        );
+      } catch {
+        cancelChildDelegation(true);
+        fallbackToLocalPill(liveTarget, context);
+      }
+    });
+  }
+
+  function attemptChildReconnect(emailInput: HTMLInputElement): void {
+    if (isTopFrame || delegatedToTopSessionId !== null || mode !== "hidden") {
+      return;
+    }
+    const pingId = createNonce();
+    pendingReconnectInput = emailInput;
+    const { visible } = measureLocalInput(emailInput);
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_IFRAME_RECONNECT_OVERLAY",
+      pingId,
+      inputVisible: visible,
+    }).then((ack) => {
+      if (!ack?.ok || pendingReconnectInput !== emailInput || !emailInput.isConnected) {
+        if (pendingReconnectInput === emailInput) {
+          pendingReconnectInput = null;
+        }
+        return;
+      }
+      const latest = measureLocalInput(emailInput);
+      try {
+        window.parent.postMessage(
+          {
+            [FRAME_PING_FIELD]: pingId,
+            rect: latest.rect,
+            visible: latest.visible,
+            hops: 0,
+          } satisfies FramePingPayload,
+          "*",
+        );
+      } catch {
+        pendingReconnectInput = null;
+      }
+    });
+  }
+
+  function hideOverlay(options?: { notifyChild?: boolean; refocusChild?: boolean }): void {
+    const prevDelegated = delegatedSession;
+    const hadRecovery = Boolean(prevDelegated?.suspended || delegatedRecoveryTimer !== null);
     mode = "hidden";
     activeInput = null;
+    lastActiveInputRect = null;
+    delegatedSession = null;
     currentContext = null;
+    clearDelegatedRecoveryTimer();
+    detachTopDelegatedObservers();
+    if (!delegatedToTopSessionId) {
+      detachInputDomObserver();
+    }
     detachActiveListeners();
     if (repositionRaf !== null) {
       window.cancelAnimationFrame(repositionRaf);
@@ -1124,6 +1726,16 @@ function installInlineHelper(): void {
       overlayEl.textContent = "";
       overlayEl.style.visibility = "";
       overlayEl.style.pointerEvents = "";
+    }
+    if (hadRecovery) {
+      notifyTopRecoveryState(false);
+    }
+    if (prevDelegated && !prevDelegated.suspended && options?.notifyChild !== false) {
+      relayToChild(prevDelegated.sourceFrameId, {
+        type: "FME_CHILD_CLOSED",
+        sessionId: prevDelegated.sessionId,
+        refocus: Boolean(options?.refocusChild),
+      });
     }
     cleanupHostIfIdle();
   }
@@ -1251,20 +1863,68 @@ function installInlineHelper(): void {
     startToastTimer();
   }
 
-  function positionOverlay(): void {
-    if (mode === "hidden" || !activeInput || !overlayEl) return;
+  function getAnchorRectAndVisibility(): { rect: InlineRect; visible: boolean } | null {
+    if (activeInput) {
+      const liveInput = resolveLiveActiveInput();
+      if (liveInput) {
+        return {
+          rect: recordActiveInputRect(liveInput),
+          visible: true,
+        };
+      }
+      if (lastActiveInputRect) {
+        startInputRebindGrace();
+        return {
+          rect: lastActiveInputRect,
+          visible: true,
+        };
+      }
+      return null;
+    }
 
-    if (!activeInput.isConnected) {
+    if (delegatedSession) {
+      if (!delegatedSession.anchorIframe.isConnected) {
+        if (!delegatedSession.suspended) {
+          suspendDelegatedSession();
+        }
+        if (delegatedSession.lastAnchorTopRect) {
+          return {
+            rect: delegatedSession.lastAnchorTopRect,
+            visible: true,
+          };
+        }
+        return null;
+      }
+      const translated = translateRectThroughIframe(
+        delegatedSession.rectInAnchorIframe,
+        delegatedSession.inputVisible,
+        getIframeContentMetrics(delegatedSession.anchorIframe),
+      );
+      if (translated.visible && translated.rect.width > 0 && translated.rect.height > 0) {
+        delegatedSession.lastAnchorTopRect = translated.rect;
+      }
+      return translated;
+    }
+
+    return null;
+  }
+
+  function positionOverlay(): void {
+    if (mode === "hidden" || !overlayEl || (!activeInput && !delegatedSession)) return;
+
+    const anchor = getAnchorRectAndVisibility();
+    if (!anchor) {
       hideOverlay();
       return;
     }
 
-    const inputRect = activeInput.getBoundingClientRect();
+    const inputRect = anchor.rect;
     const viewportW = window.innerWidth;
     const viewportH = window.innerHeight;
 
     const isZeroSize = inputRect.width <= 0 || inputRect.height <= 0;
     const isOffscreen =
+      !anchor.visible ||
       inputRect.bottom < 0 ||
       inputRect.top > viewportH ||
       inputRect.right < 0 ||
@@ -1317,22 +1977,50 @@ function installInlineHelper(): void {
     });
   }
 
+  function clearSuppressedFocus(): void {
+    suppressNextFocusTarget = null;
+    if (suppressNextFocusTimer !== null) {
+      window.clearTimeout(suppressNextFocusTimer);
+      suppressNextFocusTimer = null;
+    }
+  }
+
   function refocusWithoutReopening(input: HTMLInputElement): void {
     if (!input.isConnected) return;
+    clearSuppressedFocus();
     suppressNextFocusTarget = input;
     input.focus();
-    queueMicrotask(() => {
+    suppressNextFocusTimer = window.setTimeout(() => {
+      suppressNextFocusTimer = null;
       if (suppressNextFocusTarget === input) {
         suppressNextFocusTarget = null;
       }
-    });
+    }, 50);
   }
 
-  function completeFill(targetInput: HTMLInputElement, email: string, toastTitle: string): void {
-    setNativeInputValue(targetInput, email);
+  function completeFill(
+    targetInput: HTMLInputElement | null,
+    targetDelegated: DelegatedOverlaySession | null,
+    email: string,
+    toastTitle: string,
+  ): void {
     void navigator.clipboard?.writeText(email).catch(() => {});
+    if (targetDelegated) {
+      relayToChild(targetDelegated.sourceFrameId, {
+        type: "FME_CHILD_FILL",
+        sessionId: targetDelegated.sessionId,
+        email,
+      });
+      hideOverlay({ notifyChild: false });
+      showToast(toastTitle, email);
+      return;
+    }
+    const liveTarget =
+      (targetInput && targetInput.isConnected ? targetInput : resolveLiveActiveInput()) ?? targetInput;
+    if (!liveTarget || !liveTarget.isConnected) return;
+    setNativeInputValue(liveTarget, email);
     hideOverlay();
-    refocusWithoutReopening(targetInput);
+    refocusWithoutReopening(liveTarget);
     showToast(toastTitle, email);
   }
 
@@ -1432,12 +2120,13 @@ function installInlineHelper(): void {
   }
 
   function renderPill(transition: "enter" | "back" = "enter"): void {
-    if (!activeInput || !currentContext) return;
+    if ((!activeInput && !delegatedSession) || !currentContext) return;
     ensureShadowHost();
     if (!overlayEl) return;
 
     const prevSnapshot = transition === "back" ? captureCurrentOverlaySnapshot() : null;
     const targetInput = activeInput;
+    const targetDelegated = delegatedSession;
     const context = currentContext;
 
     applyTheme(context.theme);
@@ -1470,7 +2159,7 @@ function installInlineHelper(): void {
           event.preventDefault();
         });
         row.addEventListener("click", () => {
-          completeFill(targetInput, mask.email, t("toastMaskedEmailFilled"));
+          completeFill(targetInput, targetDelegated, mask.email, t("toastMaskedEmailFilled"));
         });
 
         const iconWrap = document.createElement("span");
@@ -1604,12 +2293,13 @@ function installInlineHelper(): void {
   }
 
   function renderPopover(openedViaKeyboard = false): void {
-    if (!activeInput || !currentContext) return;
+    if ((!activeInput && !delegatedSession) || !currentContext) return;
     ensureShadowHost();
     if (!overlayEl) return;
 
     const prevSnapshot = captureCurrentOverlaySnapshot();
     const targetInput = activeInput;
+    const targetDelegated = delegatedSession;
     const context = currentContext;
     const hasExisting = context.showExisting && context.existingMasks.length > 0;
 
@@ -1645,7 +2335,12 @@ function installInlineHelper(): void {
         if (viaKeyboard) {
           const firstMenuItem = overlayEl?.querySelector<HTMLButtonElement>(".fme-menu button");
           firstMenuItem?.focus();
-        } else {
+        } else if (targetDelegated) {
+          relayToChild(targetDelegated.sourceFrameId, {
+            type: "FME_CHILD_REFOCUS",
+            sessionId: targetDelegated.sessionId,
+          });
+        } else if (targetInput) {
           refocusWithoutReopening(targetInput);
         }
       });
@@ -1678,8 +2373,9 @@ function installInlineHelper(): void {
     closeBtn.title = t("inlineCloseTooltip");
     closeBtn.appendChild(createCloseSvg(13));
     closeBtn.addEventListener("click", (event) => {
-      hideOverlay();
-      if (event.detail === 0) {
+      const shouldRefocus = event.detail === 0;
+      hideOverlay({ notifyChild: true, refocusChild: shouldRefocus });
+      if (shouldRefocus && targetInput) {
         refocusWithoutReopening(targetInput);
       }
     });
@@ -1919,11 +2615,19 @@ function installInlineHelper(): void {
         if (response && response.ok) {
           invalidateContextCache();
         }
-        if (mode !== "popover" || activeInput !== targetInput) {
+        const stillSameAnchor = targetDelegated
+          ? delegatedSession?.sessionId === targetDelegated.sessionId
+          : activeInput === targetInput || (activeInput !== null && !targetInput?.isConnected);
+        if (mode !== "popover" || !stillSameAnchor) {
           return;
         }
         if (response && response.ok) {
-          completeFill(targetInput, response.email, t("toastMaskedEmailCreatedAndFilled"));
+          completeFill(
+            targetInput,
+            targetDelegated,
+            response.email,
+            t("toastMaskedEmailCreatedAndFilled"),
+          );
           return;
         }
         submitting = false;
@@ -1958,9 +2662,43 @@ function installInlineHelper(): void {
     }
   }
 
+  function presentForCandidate(target: HTMLInputElement, context: SuccessContext): void {
+    if (!isTopFrame) {
+      startChildDelegation(target, context);
+      return;
+    }
+    if (delegatedSession) {
+      hideOverlay({ notifyChild: true, refocusChild: false });
+    }
+    activeInput = target;
+    recordActiveInputRect(target);
+    currentContext = context;
+    attachInputDomObserver();
+    renderPill();
+  }
+
   function handleCandidateFocused(target: HTMLInputElement): void {
     if (suppressNextFocusTarget === target) {
-      suppressNextFocusTarget = null;
+      clearSuppressedFocus();
+      return;
+    }
+
+    if (activeInput && !activeInput.isConnected) {
+      const rebound = resolveLiveActiveInput();
+      if (rebound === target) {
+        if (delegatedToTopSessionId !== null) {
+          scheduleChildRectSync();
+          return;
+        }
+        if (mode !== "hidden") {
+          scheduleReposition();
+          return;
+        }
+      }
+    }
+
+    if (target === activeInput && delegatedToTopSessionId !== null) {
+      scheduleChildRectSync();
       return;
     }
 
@@ -1977,12 +2715,11 @@ function installInlineHelper(): void {
       cachedContextUrl === pageUrl &&
       now - cachedContextAt < CONTEXT_CACHE_TTL_MS
     ) {
-      activeInput = target;
-      currentContext = cachedContext;
-      renderPill();
+      presentForCandidate(target, cachedContext);
       return;
     }
 
+    const initialRect = toInlineRect(target.getBoundingClientRect());
     void sendRuntimeMessage<InlineContextResponse>({
       type: "FME_GET_INLINE_CONTEXT",
       pageUrl,
@@ -1990,6 +2727,9 @@ function installInlineHelper(): void {
       if (seq !== requestSeq) return;
       if (!response || !response.ok || !response.enabled || response.accounts.length === 0) {
         invalidateContextCache();
+        if (delegatedToTopSessionId !== null) {
+          cancelChildDelegation(true);
+        }
         if (mode !== "hidden") {
           hideOverlay();
         }
@@ -1999,13 +2739,14 @@ function installInlineHelper(): void {
       cachedContextUrl = pageUrl;
       cachedContextAt = Date.now();
 
-      if (!target.isConnected || getDeepActiveElement() !== target) {
+      const liveTarget = target.isConnected
+        ? target
+        : findReplacementEmailInput(target, initialRect, document);
+      if (!liveTarget || !liveTarget.isConnected || getDeepActiveElement() !== liveTarget) {
         return;
       }
 
-      activeInput = target;
-      currentContext = response;
-      renderPill();
+      presentForCandidate(liveTarget, response);
     });
   }
 
@@ -2017,6 +2758,9 @@ function installInlineHelper(): void {
 
     const rawTarget = (path.length > 0 ? path[0] : event.target) as Element | null;
     if (!isEmailFieldElement(rawTarget)) {
+      if (delegatedToTopSessionId !== null) {
+        cancelChildDelegation(true);
+      }
       if (mode !== "hidden") {
         hideOverlay();
       }
@@ -2027,7 +2771,7 @@ function installInlineHelper(): void {
   }
 
   function handleInput(event: Event): void {
-    if (mode !== "hidden") return;
+    if (mode !== "hidden" || delegatedToTopSessionId !== null) return;
     const path = typeof event.composedPath === "function" ? event.composedPath() : [];
     if (host && (event.target === host || path.includes(host))) {
       return;
@@ -2041,6 +2785,7 @@ function installInlineHelper(): void {
       return;
     }
 
+    clearSuppressedFocus();
     handleCandidateFocused(rawTarget);
   }
 
@@ -2162,21 +2907,433 @@ function installInlineHelper(): void {
 
     const focusWasInOverlay = Boolean(shadowRoot?.activeElement);
     const wasPopover = mode === "popover";
+    const shouldRefocus = wasPopover || focusWasInOverlay;
     const targetToFocus = activeInput;
-    hideOverlay();
-    if ((wasPopover || focusWasInOverlay) && targetToFocus) {
+    hideOverlay({ notifyChild: true, refocusChild: shouldRefocus });
+    if (shouldRefocus && targetToFocus) {
       refocusWithoutReopening(targetToFocus);
     }
+  }
+
+  function pruneExpiredPings(now: number): void {
+    for (const [key, entry] of pendingPings.entries()) {
+      if (now > entry.expiresAt) {
+        pendingPings.delete(key);
+      }
+    }
+  }
+
+  function handleFramePingMessage(event: MessageEvent): void {
+    if (!isFramePingPayload(event.data)) return;
+    const data = event.data;
+
+    if (!isTopFrame) {
+      if (data.hops >= MAX_FRAME_HOPS) return;
+      const iframe = findIframeByWindow(document, event.source);
+      if (!iframe) return;
+      const translated = translateRectThroughIframe(
+        data.rect,
+        data.visible,
+        getIframeContentMetrics(iframe),
+      );
+      try {
+        window.parent.postMessage(
+          {
+            [FRAME_PING_FIELD]: data[FRAME_PING_FIELD],
+            rect: translated.rect,
+            visible: translated.visible,
+            hops: data.hops + 1,
+          } satisfies FramePingPayload,
+          "*",
+        );
+      } catch {
+        // Ignore postMessage failures.
+      }
+      return;
+    }
+
+    const pingId = data[FRAME_PING_FIELD];
+    const pending = pendingPings.get(pingId);
+    if (!pending) return;
+    pendingPings.delete(pingId);
+    const now = Date.now();
+    pruneExpiredPings(now);
+    if (now > pending.expiresAt) return;
+
+    const iframe = findIframeByWindow(document, event.source);
+    if (!iframe) {
+      if (pending.kind === "show") {
+        relayToChild(pending.sourceFrameId, {
+          type: "FME_CHILD_FALLBACK",
+          sessionId: pending.sessionId,
+        });
+      }
+      return;
+    }
+
+    if (pending.kind === "show") {
+      const prevDelegated = delegatedSession;
+      if (
+        prevDelegated &&
+        (prevDelegated.sessionId !== pending.sessionId ||
+          prevDelegated.sourceFrameId !== pending.sourceFrameId)
+      ) {
+        relayToChild(prevDelegated.sourceFrameId, {
+          type: "FME_CHILD_CLOSED",
+          sessionId: prevDelegated.sessionId,
+          refocus: false,
+        });
+      }
+      if (mode !== "hidden") {
+        hideOverlay({ notifyChild: false });
+      }
+      activeInput = null;
+      delegatedSession = {
+        sessionId: pending.sessionId,
+        sourceFrameId: pending.sourceFrameId,
+        anchorIframe: iframe,
+        rectInAnchorIframe: data.rect,
+        lastAnchorTopRect: null,
+        inputVisible: data.visible && pending.inputVisible,
+        isDirectChild: data.hops === 0,
+        suspended: false,
+      };
+      currentContext = pending.context;
+      attachTopDelegatedObservers(iframe);
+      renderPill();
+      relayToChild(pending.sourceFrameId, {
+        type: "FME_CHILD_MOUNTED",
+        sessionId: pending.sessionId,
+      });
+      return;
+    }
+
+    if (pending.kind === "reconnect") {
+      if (
+        !delegatedSession ||
+        !delegatedSession.suspended ||
+        delegatedSession.sessionId !== pending.sessionId
+      ) {
+        return;
+      }
+      if (delegatedSession.anchorIframe.isConnected && delegatedSession.anchorIframe !== iframe) {
+        return;
+      }
+      clearDelegatedRecoveryTimer();
+      delegatedSession.suspended = false;
+      delegatedSession.sourceFrameId = pending.sourceFrameId;
+      delegatedSession.anchorIframe = iframe;
+      delegatedSession.rectInAnchorIframe = data.rect;
+      delegatedSession.inputVisible = data.visible && pending.inputVisible;
+      delegatedSession.isDirectChild = data.hops === 0;
+      notifyTopRecoveryState(false);
+      attachTopDelegatedObservers(iframe);
+      positionOverlay();
+      relayToChild(pending.sourceFrameId, {
+        type: "FME_CHILD_RECONNECTED",
+        sessionId: delegatedSession.sessionId,
+        mode: mode === "popover" ? "popover" : "pill",
+      });
+      return;
+    }
+
+    if (
+      delegatedSession &&
+      delegatedSession.sessionId === pending.sessionId &&
+      delegatedSession.sourceFrameId === pending.sourceFrameId
+    ) {
+      delegatedSession.anchorIframe = iframe;
+      delegatedSession.rectInAnchorIframe = data.rect;
+      delegatedSession.inputVisible = data.visible;
+      delegatedSession.isDirectChild = data.hops === 0;
+      attachTopDelegatedObservers(iframe);
+      scheduleReposition();
+    }
+  }
+
+  function handleRuntimeMessage(
+    rawMessage: unknown,
+    sender: chrome.runtime.MessageSender,
+    sendResponse: (response?: InlineRelayResponse) => void,
+  ): boolean {
+    if (chrome.runtime?.id && sender?.id && sender.id !== chrome.runtime.id) {
+      return false;
+    }
+    if (!rawMessage || typeof rawMessage !== "object") {
+      return false;
+    }
+
+    if (isTopFrame) {
+      const msg = rawMessage as Partial<InlineTopFrameMessage>;
+      if (msg.type === "FME_TOP_SHOW_OVERLAY") {
+        const now = Date.now();
+        pruneExpiredPings(now);
+        pendingPings.set(msg.pingId!, {
+          kind: "show",
+          sessionId: msg.sessionId!,
+          sourceFrameId: msg.sourceFrameId!,
+          context: msg.context!,
+          inputVisible: Boolean(msg.inputVisible),
+          expiresAt: now + FRAME_PING_TTL_MS,
+        });
+        sendResponse({ ok: true });
+        return false;
+      }
+
+      if (msg.type === "FME_TOP_UPDATE_RECT") {
+        if (
+          !delegatedSession ||
+          delegatedSession.sessionId !== msg.sessionId ||
+          delegatedSession.sourceFrameId !== msg.sourceFrameId
+        ) {
+          sendResponse({ ok: false });
+          return false;
+        }
+        if (delegatedSession.isDirectChild && delegatedSession.anchorIframe.isConnected) {
+          delegatedSession.rectInAnchorIframe = msg.localRect!;
+          delegatedSession.inputVisible = Boolean(msg.inputVisible);
+          scheduleReposition();
+          sendResponse({ ok: true, needsPing: false });
+          return false;
+        }
+        const now = Date.now();
+        pruneExpiredPings(now);
+        pendingPings.set(msg.pingId!, {
+          kind: "update",
+          sessionId: msg.sessionId!,
+          sourceFrameId: msg.sourceFrameId!,
+          expiresAt: now + FRAME_PING_TTL_MS,
+        });
+        sendResponse({ ok: true, needsPing: true });
+        return false;
+      }
+
+      if (msg.type === "FME_TOP_HIDE_OVERLAY") {
+        const isMountedSession = Boolean(
+          delegatedSession &&
+            delegatedSession.sessionId === msg.sessionId &&
+            delegatedSession.sourceFrameId === msg.sourceFrameId,
+        );
+        if (msg.onlyIfUnmounted && isMountedSession) {
+          sendResponse({ ok: true, alreadyMounted: true });
+          return false;
+        }
+        for (const [key, entry] of pendingPings.entries()) {
+          if (entry.sessionId === msg.sessionId && entry.sourceFrameId === msg.sourceFrameId) {
+            pendingPings.delete(key);
+          }
+        }
+        if (isMountedSession) {
+          hideOverlay({ notifyChild: false });
+        }
+        sendResponse({ ok: true, alreadyMounted: false });
+        return false;
+      }
+
+      if (msg.type === "FME_TOP_SUSPEND_OVERLAY") {
+        if (
+          delegatedSession &&
+          delegatedSession.sessionId === msg.sessionId &&
+          delegatedSession.sourceFrameId === msg.sourceFrameId
+        ) {
+          suspendDelegatedSession();
+          sendResponse({ ok: true });
+          return false;
+        }
+        sendResponse({ ok: false });
+        return false;
+      }
+
+      if (msg.type === "FME_TOP_RECONNECT_OVERLAY") {
+        if (!delegatedSession || !delegatedSession.suspended || mode === "hidden") {
+          sendResponse({ ok: false });
+          return false;
+        }
+        const now = Date.now();
+        pruneExpiredPings(now);
+        pendingPings.set(msg.pingId!, {
+          kind: "reconnect",
+          sessionId: delegatedSession.sessionId,
+          sourceFrameId: msg.sourceFrameId!,
+          inputVisible: Boolean(msg.inputVisible),
+          expiresAt: now + FRAME_PING_TTL_MS,
+        });
+        sendResponse({ ok: true });
+        return false;
+      }
+
+      if (msg.type === "FME_TOP_KEY_ACTION") {
+        if (
+          !delegatedSession ||
+          delegatedSession.sessionId !== msg.sessionId ||
+          delegatedSession.sourceFrameId !== msg.sourceFrameId
+        ) {
+          sendResponse({ ok: false });
+          return false;
+        }
+        if (msg.action === "escape") {
+          hideOverlay({ notifyChild: false });
+          sendResponse({ ok: true });
+          return false;
+        }
+        if (msg.action === "arrowDown" && mode === "pill") {
+          const menuItems = getMenuItems();
+          if (menuItems.length > 0) {
+            menuItems[0]!.focus();
+          } else {
+            renderPopover(true);
+          }
+          sendResponse({ ok: true });
+          return false;
+        }
+        sendResponse({ ok: false });
+        return false;
+      }
+      return false;
+    }
+
+    // Subframe handlers for commands relayed from the top frame.
+    const msg = rawMessage as Partial<InlineChildFrameMessage>;
+    if (msg.type === "FME_CHILD_MOUNTED") {
+      if (msg.sessionId === delegatedToTopSessionId) {
+        delegatedToTopMounted = true;
+        clearDelegatedFallbackTimer();
+      }
+      sendResponse({ ok: true });
+      return false;
+    }
+
+    if (msg.type === "FME_CHILD_RECONNECTED") {
+      const target =
+        pendingReconnectInput && pendingReconnectInput.isConnected
+          ? pendingReconnectInput
+          : findFirstEmailFieldElement(document);
+      pendingReconnectInput = null;
+      clearReconnectWait();
+      if (target && target.isConnected && msg.sessionId) {
+        delegatedToTopSessionId = msg.sessionId;
+        delegatedToTopMounted = true;
+        activeInput = target;
+        recordActiveInputRect(target);
+        attachChildDelegationListeners();
+        attachInputDomObserver();
+        scheduleChildRectSync();
+        sendResponse({ ok: true });
+        return false;
+      }
+      sendResponse({ ok: false });
+      return false;
+    }
+
+    if (msg.type === "FME_CHILD_FALLBACK") {
+      if (msg.sessionId === delegatedToTopSessionId) {
+        const target = resolveLiveActiveInput() ?? activeInput;
+        const ctx = currentContext;
+        cancelChildDelegation(false);
+        if (target && ctx) {
+          fallbackToLocalPill(target, ctx);
+        }
+      }
+      sendResponse({ ok: true });
+      return false;
+    }
+
+    if (msg.type === "FME_CHILD_FILL") {
+      const target = msg.sessionId === delegatedToTopSessionId ? resolveLiveActiveInput() : null;
+      if (target && target.isConnected) {
+        cancelChildDelegation(false);
+        invalidateContextCache();
+        setNativeInputValue(target, msg.email!);
+        refocusWithoutReopening(target);
+        sendResponse({ ok: true });
+        return false;
+      }
+      sendResponse({ ok: false });
+      return false;
+    }
+
+    if (msg.type === "FME_CHILD_REFOCUS") {
+      const target = msg.sessionId === delegatedToTopSessionId ? resolveLiveActiveInput() : null;
+      if (target && target.isConnected) {
+        refocusWithoutReopening(target);
+        sendResponse({ ok: true });
+        return false;
+      }
+      sendResponse({ ok: false });
+      return false;
+    }
+
+    if (msg.type === "FME_CHILD_CLOSED") {
+      if (msg.sessionId === delegatedToTopSessionId) {
+        const target = resolveLiveActiveInput() ?? activeInput;
+        cancelChildDelegation(false);
+        if (msg.refocus && target && target.isConnected) {
+          refocusWithoutReopening(target);
+        }
+      }
+      sendResponse({ ok: true });
+      return false;
+    }
+
+    return false;
+  }
+
+  window.addEventListener("message", handleFramePingMessage);
+  if (typeof chrome !== "undefined" && typeof chrome.runtime?.onMessage?.addListener === "function") {
+    chrome.runtime.onMessage.addListener(handleRuntimeMessage);
   }
 
   // While hidden, keep only capture-phase `focusin` and fast-short-circuit `input` (for cleared email fields) attached.
   document.addEventListener("focusin", handleFocusIn, true);
   document.addEventListener("input", handleInput, true);
 
-  // If the script was injected while an email field is already focused, activate immediately.
-  const initiallyActive = getDeepActiveElement();
-  if (isEmailFieldElement(initiallyActive)) {
-    handleCandidateFocused(initiallyActive);
+  // If the script was injected into a subframe that just reloaded/replaced a delegated session,
+  // reclaim that suspended top-frame overlay before activating normally.
+  const activateInitiallyFocused = (): void => {
+    const initiallyActive = getDeepActiveElement();
+    if (isEmailFieldElement(initiallyActive)) {
+      handleCandidateFocused(initiallyActive);
+    }
+  };
+
+  if (!isTopFrame) {
+    void sendRuntimeMessage<InlineRelayResponse>({
+      type: "FME_IFRAME_CHECK_RECOVERY",
+    }).then((res) => {
+      if (delegatedToTopSessionId !== null || mode !== "hidden") {
+        return;
+      }
+      if (res?.ok && res.recoveryPending) {
+        const focused = getDeepActiveElement();
+        const immediate = isEmailFieldElement(focused)
+          ? focused
+          : findFirstEmailFieldElement(document);
+        if (immediate) {
+          attemptChildReconnect(immediate);
+          return;
+        }
+        if (typeof MutationObserver === "function") {
+          const targetNode = document.documentElement || document.body;
+          if (targetNode) {
+            reconnectWaitObserver = new MutationObserver(() => {
+              const found = findFirstEmailFieldElement(document);
+              if (found) {
+                clearReconnectWait();
+                attemptChildReconnect(found);
+              }
+            });
+            reconnectWaitObserver.observe(targetNode, { childList: true, subtree: true });
+            reconnectWaitTimer = window.setTimeout(() => {
+              clearReconnectWait();
+            }, IFRAME_RELOAD_RECOVERY_MS);
+            return;
+          }
+        }
+      }
+      activateInitiallyFocused();
+    });
+  } else {
+    activateInitiallyFocused();
   }
 }
 

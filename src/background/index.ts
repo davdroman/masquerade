@@ -20,6 +20,7 @@ import { t } from "../lib/i18n";
 import {
   hasInlineHostPermission,
   injectInlineHelperIntoActiveTab,
+  injectInlineHelperIntoTopFrame,
   syncInlineContentScript,
 } from "../lib/inlineHelper";
 import {
@@ -28,7 +29,9 @@ import {
   type InlineContextResponse,
   type InlineCreateResponse,
   type InlineExistingMask,
+  type InlineRelayResponse,
   type InlineRequest,
+  type InlineTopFrameMessage,
 } from "../lib/inlineProtocol";
 import {
   derivePrefixFromDescription,
@@ -56,6 +59,7 @@ import {
 } from "./contextMenu";
 
 const ACCOUNT_FETCH_BACKOFF_MS = 60_000;
+const IFRAME_RECOVERY_TTL_MS = 2_000;
 
 let menuSyncChain: Promise<void> = Promise.resolve();
 let inlineSyncChain: Promise<void> = Promise.resolve();
@@ -64,6 +68,7 @@ let backupApplyChain: Promise<void> = Promise.resolve();
 let cachedMasksByAccount: Record<string, MaskedEmail[]> | null = null;
 const inflightAccountFetches = new Map<string, Promise<MaskedEmail[] | null>>();
 const accountFetchFailedAt = new Map<string, number>();
+const suspendedRecoveryByTab = new Map<number, number>();
 
 let lastMenuSignature: string | null = null;
 let lastDisplayMode: DisplayMode | null = null;
@@ -211,7 +216,43 @@ async function syncFromStorage(): Promise<void> {
 function isInlineRequest(value: unknown): value is InlineRequest {
   if (!value || typeof value !== "object") return false;
   const msg = value as { type?: unknown };
-  return msg.type === "FME_GET_INLINE_CONTEXT" || msg.type === "FME_CREATE_MASKED_EMAIL";
+  return (
+    msg.type === "FME_GET_INLINE_CONTEXT" ||
+    msg.type === "FME_CREATE_MASKED_EMAIL" ||
+    msg.type === "FME_IFRAME_SHOW_OVERLAY" ||
+    msg.type === "FME_IFRAME_UPDATE_RECT" ||
+    msg.type === "FME_IFRAME_HIDE_OVERLAY" ||
+    msg.type === "FME_IFRAME_SUSPEND_OVERLAY" ||
+    msg.type === "FME_IFRAME_CHECK_RECOVERY" ||
+    msg.type === "FME_IFRAME_RECONNECT_OVERLAY" ||
+    msg.type === "FME_IFRAME_KEY_ACTION" ||
+    msg.type === "FME_TOP_RECOVERY_STATE" ||
+    msg.type === "FME_TOP_RELAY_TO_CHILD"
+  );
+}
+
+function sendMessageToTabFrame<T>(
+  tabId: number,
+  frameId: number,
+  message: unknown,
+): Promise<T | null> {
+  return new Promise((resolve) => {
+    try {
+      if (typeof chrome === "undefined" || typeof chrome.tabs?.sendMessage !== "function") {
+        resolve(null);
+        return;
+      }
+      chrome.tabs.sendMessage(tabId, message, { frameId }, (response: T | undefined) => {
+        if (chrome.runtime.lastError) {
+          resolve(null);
+          return;
+        }
+        resolve(response ?? null);
+      });
+    } catch {
+      resolve(null);
+    }
+  });
 }
 
 function isApplyBackupRequest(value: unknown): value is ApplyBackupRequest {
@@ -273,10 +314,13 @@ function toAccountSummary(account: FastmailAccount): InlineAccountSummary {
 async function handleGetInlineContext(
   pageUrl: string,
   senderTabUrl?: string,
+  isSubframe = false,
 ): Promise<InlineContextResponse> {
   try {
     const { accounts, selectedAccountId, settings } = await loadStorage();
-    const site = extractTabSiteInfo(pageUrl || senderTabUrl);
+    const site =
+      (isSubframe && senderTabUrl ? extractTabSiteInfo(senderTabUrl) : null) ??
+      extractTabSiteInfo(pageUrl || senderTabUrl);
     const resolvedSelectedAccountId =
       selectedAccountId && accounts.some((acc) => acc.id === selectedAccountId)
         ? selectedAccountId
@@ -415,6 +459,12 @@ interface InjectToastLabels {
   createdTitle: string;
 }
 
+interface InjectExecutionOptions {
+  fill?: boolean;
+  showToast?: boolean;
+  filledOverride?: boolean;
+}
+
 /**
  * Injected into the active frame on context-menu click.
  * Must remain completely self-contained (no outer closures).
@@ -423,7 +473,10 @@ function injectEmailAndToast(
   email: string | null,
   errorMessage: string | null,
   labels: InjectToastLabels,
-): void {
+  options?: InjectExecutionOptions,
+): boolean {
+  const shouldFill = options?.fill !== false;
+  const shouldShowToast = options?.showToast !== false;
   const TOAST_HOST_ID = "fme-extension-toast-host";
 
   const showToast = (title: string, detail: string, isError: boolean, copyValue?: string) => {
@@ -624,43 +677,50 @@ function injectEmailAndToast(
   };
 
   if (errorMessage || !email) {
-    showToast("Masquerade", errorMessage || labels.defaultError, true);
-    return;
-  }
-
-  let active: Element | null = document.activeElement;
-  while (active?.shadowRoot?.activeElement) {
-    active = active.shadowRoot.activeElement;
-  }
-
-  let filled = false;
-  if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
-    const prototype =
-      active instanceof HTMLInputElement
-        ? HTMLInputElement.prototype
-        : HTMLTextAreaElement.prototype;
-    const nativeSetter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
-    if (nativeSetter) {
-      nativeSetter.call(active, email);
-    } else {
-      active.value = email;
+    if (shouldShowToast) {
+      showToast("Masquerade", errorMessage || labels.defaultError, true);
     }
-    active.dispatchEvent(new Event("input", { bubbles: true }));
-    active.dispatchEvent(new Event("change", { bubbles: true }));
-    filled = true;
-  } else if (active instanceof HTMLElement && active.isContentEditable) {
-    active.focus();
-    const inserted = document.execCommand("insertText", false, email);
-    if (!inserted) {
-      active.textContent = email;
-    }
-    active.dispatchEvent(new Event("input", { bubbles: true }));
-    filled = true;
+    return false;
   }
 
-  void navigator.clipboard?.writeText(email).catch(() => {});
+  let filled = Boolean(options?.filledOverride);
+  if (shouldFill) {
+    let active: Element | null = document.activeElement;
+    while (active?.shadowRoot?.activeElement) {
+      active = active.shadowRoot.activeElement;
+    }
 
-  showToast(filled ? labels.filledTitle : labels.createdTitle, email, false, email);
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
+      const prototype =
+        active instanceof HTMLInputElement
+          ? HTMLInputElement.prototype
+          : HTMLTextAreaElement.prototype;
+      const nativeSetter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+      if (nativeSetter) {
+        nativeSetter.call(active, email);
+      } else {
+        active.value = email;
+      }
+      active.dispatchEvent(new Event("input", { bubbles: true }));
+      active.dispatchEvent(new Event("change", { bubbles: true }));
+      filled = true;
+    } else if (active instanceof HTMLElement && active.isContentEditable) {
+      active.focus();
+      const inserted = document.execCommand("insertText", false, email);
+      if (!inserted) {
+        active.textContent = email;
+      }
+      active.dispatchEvent(new Event("input", { bubbles: true }));
+      filled = true;
+    }
+
+    void navigator.clipboard?.writeText(email).catch(() => {});
+  }
+
+  if (shouldShowToast) {
+    showToast(filled ? labels.filledTitle : labels.createdTitle, email, false, email);
+  }
+  return filled;
 }
 
 function buildInjectToastLabels(accountLabel: string | null): InjectToastLabels {
@@ -686,13 +746,52 @@ async function runInject(
   accountLabel: string | null,
   errorMessage: string | null,
 ): Promise<void> {
+  const labels = buildInjectToastLabels(accountLabel);
+
+  if (frameId !== undefined && frameId > 0) {
+    if (errorMessage || !email) {
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId, frameIds: [0] },
+          func: injectEmailAndToast,
+          args: [email, errorMessage, labels, { fill: false, showToast: true }],
+        });
+        return;
+      } catch {
+        // Fall back to showing the error toast in the originating frame.
+      }
+    } else {
+      const fillResults = await chrome.scripting.executeScript({
+        target: { tabId, frameIds: [frameId] },
+        func: injectEmailAndToast,
+        args: [email, null, labels, { fill: true, showToast: false }],
+      });
+      const filled = Boolean(fillResults?.[0]?.result);
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId, frameIds: [0] },
+          func: injectEmailAndToast,
+          args: [email, null, labels, { fill: false, showToast: true, filledOverride: filled }],
+        });
+        return;
+      } catch {
+        await chrome.scripting.executeScript({
+          target: { tabId, frameIds: [frameId] },
+          func: injectEmailAndToast,
+          args: [email, null, labels, { fill: false, showToast: true, filledOverride: filled }],
+        });
+        return;
+      }
+    }
+  }
+
   const target: chrome.scripting.InjectionTarget =
     frameId !== undefined ? { tabId, frameIds: [frameId] } : { tabId };
 
   await chrome.scripting.executeScript({
     target,
     func: injectEmailAndToast,
-    args: [email, errorMessage, buildInjectToastLabels(accountLabel)],
+    args: [email, errorMessage, labels],
   });
 }
 
@@ -802,12 +901,153 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "FME_GET_INLINE_CONTEXT") {
-    void handleGetInlineContext(message.pageUrl, sender.tab?.url).then(sendResponse);
+    const isSubframe = typeof sender.frameId === "number" && sender.frameId > 0;
+    void handleGetInlineContext(message.pageUrl, sender.tab?.url, isSubframe).then(sendResponse);
     return true;
   }
 
   if (message.type === "FME_CREATE_MASKED_EMAIL") {
     void handleCreateMaskedEmailMessage(message).then(sendResponse);
+    return true;
+  }
+
+  if (message.type === "FME_TOP_RECOVERY_STATE") {
+    const tabId = sender.tab?.id;
+    if (tabId === undefined || sender.frameId !== 0) {
+      sendResponse({ ok: false } satisfies InlineRelayResponse);
+      return false;
+    }
+    if (message.active) {
+      suspendedRecoveryByTab.set(tabId, Date.now() + IFRAME_RECOVERY_TTL_MS);
+    } else {
+      suspendedRecoveryByTab.delete(tabId);
+    }
+    sendResponse({ ok: true } satisfies InlineRelayResponse);
+    return false;
+  }
+
+  if (message.type === "FME_IFRAME_CHECK_RECOVERY") {
+    const tabId = sender.tab?.id;
+    const sourceFrameId = sender.frameId;
+    if (tabId === undefined || typeof sourceFrameId !== "number" || sourceFrameId <= 0) {
+      sendResponse({ ok: false } satisfies InlineRelayResponse);
+      return false;
+    }
+    const expiresAt = suspendedRecoveryByTab.get(tabId);
+    const recoveryPending = expiresAt !== undefined && Date.now() <= expiresAt;
+    if (!recoveryPending && expiresAt !== undefined) {
+      suspendedRecoveryByTab.delete(tabId);
+    }
+    sendResponse({ ok: true, recoveryPending } satisfies InlineRelayResponse);
+    return false;
+  }
+
+  if (
+    message.type === "FME_IFRAME_SHOW_OVERLAY" ||
+    message.type === "FME_IFRAME_UPDATE_RECT" ||
+    message.type === "FME_IFRAME_HIDE_OVERLAY" ||
+    message.type === "FME_IFRAME_SUSPEND_OVERLAY" ||
+    message.type === "FME_IFRAME_RECONNECT_OVERLAY" ||
+    message.type === "FME_IFRAME_KEY_ACTION"
+  ) {
+    const tabId = sender.tab?.id;
+    const sourceFrameId = sender.frameId;
+    if (tabId === undefined || typeof sourceFrameId !== "number" || sourceFrameId <= 0) {
+      sendResponse({ ok: false } satisfies InlineRelayResponse);
+      return false;
+    }
+
+    let forwarded: InlineTopFrameMessage;
+    if (message.type === "FME_IFRAME_SHOW_OVERLAY") {
+      suspendedRecoveryByTab.delete(tabId);
+      forwarded = {
+        type: "FME_TOP_SHOW_OVERLAY",
+        sessionId: message.sessionId,
+        pingId: message.pingId,
+        sourceFrameId,
+        context: message.context,
+        inputVisible: message.inputVisible,
+      };
+    } else if (message.type === "FME_IFRAME_UPDATE_RECT") {
+      forwarded = {
+        type: "FME_TOP_UPDATE_RECT",
+        sessionId: message.sessionId,
+        pingId: message.pingId,
+        sourceFrameId,
+        localRect: message.localRect,
+        inputVisible: message.inputVisible,
+      };
+    } else if (message.type === "FME_IFRAME_HIDE_OVERLAY") {
+      if (!message.onlyIfUnmounted) {
+        suspendedRecoveryByTab.delete(tabId);
+      }
+      forwarded = {
+        type: "FME_TOP_HIDE_OVERLAY",
+        sessionId: message.sessionId,
+        sourceFrameId,
+        onlyIfUnmounted: message.onlyIfUnmounted,
+      };
+    } else if (message.type === "FME_IFRAME_SUSPEND_OVERLAY") {
+      suspendedRecoveryByTab.set(tabId, Date.now() + IFRAME_RECOVERY_TTL_MS);
+      forwarded = {
+        type: "FME_TOP_SUSPEND_OVERLAY",
+        sessionId: message.sessionId,
+        sourceFrameId,
+      };
+    } else if (message.type === "FME_IFRAME_RECONNECT_OVERLAY") {
+      const expiresAt = suspendedRecoveryByTab.get(tabId);
+      if (expiresAt === undefined || Date.now() > expiresAt) {
+        suspendedRecoveryByTab.delete(tabId);
+        sendResponse({ ok: false } satisfies InlineRelayResponse);
+        return false;
+      }
+      forwarded = {
+        type: "FME_TOP_RECONNECT_OVERLAY",
+        pingId: message.pingId,
+        sourceFrameId,
+        inputVisible: message.inputVisible,
+      };
+    } else {
+      forwarded = {
+        type: "FME_TOP_KEY_ACTION",
+        sessionId: message.sessionId,
+        sourceFrameId,
+        action: message.action,
+      };
+    }
+
+    void (async () => {
+      let res = await sendMessageToTabFrame<InlineRelayResponse>(tabId, 0, forwarded);
+      if (!res && message.type === "FME_IFRAME_SHOW_OVERLAY") {
+        const injected = await injectInlineHelperIntoTopFrame(tabId, sender.tab?.url);
+        if (injected) {
+          res = await sendMessageToTabFrame<InlineRelayResponse>(tabId, 0, forwarded);
+        }
+      }
+      sendResponse(res ?? ({ ok: false } satisfies InlineRelayResponse));
+    })();
+    return true;
+  }
+
+  if (message.type === "FME_TOP_RELAY_TO_CHILD") {
+    const tabId = sender.tab?.id;
+    if (
+      tabId === undefined ||
+      sender.frameId !== 0 ||
+      !Number.isInteger(message.targetFrameId) ||
+      message.targetFrameId <= 0
+    ) {
+      sendResponse({ ok: false } satisfies InlineRelayResponse);
+      return false;
+    }
+
+    void sendMessageToTabFrame<InlineRelayResponse>(
+      tabId,
+      message.targetFrameId,
+      message.payload,
+    ).then((res) => {
+      sendResponse(res ?? ({ ok: false } satisfies InlineRelayResponse));
+    });
     return true;
   }
 
