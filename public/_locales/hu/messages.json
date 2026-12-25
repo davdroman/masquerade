@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Parancs beállítása"
   },
+  "shortcutPressPrompt": {
+    "message": "Nyomjon meg egy billentyűparancsot…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Billentyűparancs rögzítése"
+  },
+  "shortcutClear": {
+    "message": "Törlés"
+  },
+  "shortcutInvalidHint": {
+    "message": "Használja a Ctrl/Cmd vagy az Alt billentyűt egy betűvel, számmal vagy funkcióbillentyűvel (legfeljebb 2 módosító)."
+  },
+  "shortcutUpdateError": {
+    "message": "Nem sikerült menteni ezt a billentyűparancsot. Próbáljon másik billentyűkombinációt."
+  },
   "settingInlineHelperTitle": {
     "message": "E-mail mező segéd"
   },

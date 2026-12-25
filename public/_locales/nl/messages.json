@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Instellen"
   },
+  "shortcutPressPrompt": {
+    "message": "Druk op sneltoets…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Sneltoets opnemen"
+  },
+  "shortcutClear": {
+    "message": "Wissen"
+  },
+  "shortcutInvalidHint": {
+    "message": "Gebruik Ctrl/Cmd of Alt met een letter, cijfer of functietoets (maximaal 2 modificatietoetsen)."
+  },
+  "shortcutUpdateError": {
+    "message": "Die sneltoets kon niet worden opgeslagen. Probeer een andere toetsencombinatie."
+  },
   "settingInlineHelperTitle": {
     "message": "E-mailveldhulp"
   },

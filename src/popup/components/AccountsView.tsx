@@ -1,4 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 import {
   type ApplyBackupResponse,
   BackupError,
@@ -11,10 +18,14 @@ import {
   parsePlaintextBackup,
 } from "../../lib/backup";
 import {
+  getExecuteActionShortcut,
   getSyncAccountProvider,
   getSyncBrandName,
   isFirefox,
   openShortcutSettings,
+  subscribeCommandShortcutChanges,
+  supportsInlineShortcutRecording,
+  updateExecuteActionShortcut,
 } from "../../lib/browser";
 import { t } from "../../lib/i18n";
 import {
@@ -24,7 +35,13 @@ import {
   requestInlineHostPermission,
   syncInlineContentScript,
 } from "../../lib/inlineHelper";
-import { parseShortcutKeys } from "../../lib/shortcut";
+import {
+  captureShortcutFromKeyboardEvent,
+  formatShortcutLabel,
+  getPressedModifierLabels,
+  isMacPlatform,
+  parseShortcutKeys,
+} from "../../lib/shortcut";
 import {
   applyBackupToStorage,
   clearChromeSyncData,
@@ -440,6 +457,10 @@ export function AccountsView({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const [shortcut, setShortcut] = useState("");
+  const [recordingShortcut, setRecordingShortcut] = useState(false);
+  const [shortcutBusy, setShortcutBusy] = useState(false);
+  const [shortcutPreviewModifiers, setShortcutPreviewModifiers] = useState<string[]>([]);
+  const [shortcutError, setShortcutError] = useState<string | null>(null);
   const [inlinePermissionNote, setInlinePermissionNote] = useState<string | null>(null);
   const [inlineBusy, setInlineBusy] = useState(false);
 
@@ -461,6 +482,9 @@ export function AccountsView({
 
   const syncBrand = getSyncBrandName();
   const syncProvider = getSyncAccountProvider();
+  const isMac = useMemo(() => isMacPlatform(), []);
+  const canRecordShortcutInline = supportsInlineShortcutRecording();
+  const shortcutCaptureRef = useRef<HTMLDivElement | null>(null);
 
   const exportCopyTimerRef = useRef<number | null>(null);
   const onUpdateSettingsRef = useRef(onUpdateSettings);
@@ -478,16 +502,9 @@ export function AccountsView({
     let cancelled = false;
 
     async function loadShortcut() {
-      if (typeof chrome === "undefined" || typeof chrome.commands?.getAll !== "function") {
-        return;
-      }
-      try {
-        const commands = await chrome.commands.getAll();
-        if (cancelled) return;
-        const executeAction = commands.find((cmd) => cmd.name === "_execute_action");
-        setShortcut(executeAction?.shortcut?.trim() ?? "");
-      } catch {
-        // Ignore when chrome.commands is unavailable.
+      const value = await getExecuteActionShortcut();
+      if (!cancelled) {
+        setShortcut(value);
       }
     }
 
@@ -496,11 +513,20 @@ export function AccountsView({
       void loadShortcut();
     };
     window.addEventListener("focus", handleFocus);
+    const unsubscribeChanges = subscribeCommandShortcutChanges(() => {
+      void loadShortcut();
+    });
     return () => {
       cancelled = true;
       window.removeEventListener("focus", handleFocus);
+      unsubscribeChanges();
     };
   }, []);
+
+  useEffect(() => {
+    if (!recordingShortcut) return;
+    shortcutCaptureRef.current?.focus();
+  }, [recordingShortcut]);
 
   useEffect(() => {
     let cancelled = false;
@@ -535,12 +561,18 @@ export function AccountsView({
   }, [settings.inlineEmailHelper]);
 
   useEffect(() => {
-    if (confirmRemoveId === null && !confirmClearSync && !showAddAccount) return;
+    if (!recordingShortcut && confirmRemoveId === null && !confirmClearSync && !showAddAccount) {
+      return;
+    }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
-      if (confirmRemoveId !== null) {
+      if (recordingShortcut) {
+        setRecordingShortcut(false);
+        setShortcutPreviewModifiers([]);
+        setShortcutError(null);
+      } else if (confirmRemoveId !== null) {
         setConfirmRemoveId(null);
       } else if (confirmClearSync) {
         setConfirmClearSync(false);
@@ -550,10 +582,87 @@ export function AccountsView({
     }
     window.addEventListener("keydown", handleKeyDown, true);
     return () => window.removeEventListener("keydown", handleKeyDown, true);
-  }, [confirmRemoveId, confirmClearSync, showAddAccount]);
+  }, [recordingShortcut, confirmRemoveId, confirmClearSync, showAddAccount]);
+
+  function cancelShortcutRecording() {
+    setRecordingShortcut(false);
+    setShortcutPreviewModifiers([]);
+    setShortcutError(null);
+  }
 
   function handleOpenShortcuts() {
+    if (canRecordShortcutInline) {
+      setShortcutError(null);
+      setShortcutPreviewModifiers([]);
+      setRecordingShortcut(true);
+      return;
+    }
     void openShortcutSettings();
+  }
+
+  async function applyRecordedShortcut(nextShortcut: string) {
+    setShortcutBusy(true);
+    setShortcutError(null);
+    setShortcutPreviewModifiers([]);
+    try {
+      await updateExecuteActionShortcut(nextShortcut);
+      const updated = await getExecuteActionShortcut();
+      setShortcut(updated || nextShortcut);
+      setRecordingShortcut(false);
+    } catch {
+      setShortcutError(t("shortcutUpdateError"));
+      shortcutCaptureRef.current?.focus();
+    } finally {
+      setShortcutBusy(false);
+    }
+  }
+
+  async function handleClearShortcut() {
+    setShortcutBusy(true);
+    setShortcutError(null);
+    setShortcutPreviewModifiers([]);
+    try {
+      await updateExecuteActionShortcut("");
+      const updated = await getExecuteActionShortcut();
+      setShortcut(updated);
+      setRecordingShortcut(false);
+    } catch {
+      setShortcutError(t("shortcutUpdateError"));
+    } finally {
+      setShortcutBusy(false);
+    }
+  }
+
+  function handleShortcutKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Tab") {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    if (shortcutBusy) {
+      return;
+    }
+
+    const result = captureShortcutFromKeyboardEvent(event, isMac);
+    if (result.kind === "ignore") {
+      setShortcutPreviewModifiers(getPressedModifierLabels(event, isMac));
+      return;
+    }
+    if (result.kind === "cancel") {
+      cancelShortcutRecording();
+      return;
+    }
+    if (result.kind === "invalid") {
+      setShortcutPreviewModifiers([]);
+      setShortcutError(t("shortcutInvalidHint"));
+      return;
+    }
+    void applyRecordedShortcut(result.shortcut);
+  }
+
+  function handleShortcutKeyUp(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (shortcutBusy) return;
+    setShortcutPreviewModifiers(getPressedModifierLabels(event, isMac));
   }
 
   async function handleToggleInlineHelper(checked: boolean) {
@@ -804,40 +913,100 @@ export function AccountsView({
 
       <div className="setting-divider" />
 
-      <div className="setting-row">
-        <div className="setting-info">
-          <div className="setting-title">{t("settingShortcutTitle")}</div>
-          <div className="setting-desc">{t("settingShortcutDesc")}</div>
-        </div>
-        <div className="shortcut-controls">
-          {shortcut ? (
-            <>
-              <span className="shortcut-keys" aria-hidden="true">
-                {parseShortcutKeys(shortcut).map((key, i) => (
-                  <kbd key={`${key}-${i}`} className="shortcut-key">
-                    {key}
-                  </kbd>
-                ))}
-              </span>
-              <button
-                type="button"
-                className="btn-ghost shortcut-edit-btn"
-                aria-label={t("editShortcutAria", [shortcut])}
-                onClick={handleOpenShortcuts}
-              >
-                {t("edit")}
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              className="btn-secondary shortcut-btn"
-              onClick={handleOpenShortcuts}
-            >
-              {t("setShortcut")}
-            </button>
+      <div className="setting-group">
+        <div className="setting-row">
+          <div className="setting-info">
+            <div className="setting-title">{t("settingShortcutTitle")}</div>
+            <div className="setting-desc">{t("settingShortcutDesc")}</div>
+          </div>
+          {!recordingShortcut && (
+            <div className="shortcut-controls">
+              {shortcut ? (
+                <>
+                  <span className="shortcut-keys" aria-hidden="true">
+                    {parseShortcutKeys(shortcut, { isMac }).map((key, i) => (
+                      <kbd key={`${key}-${i}`} className="shortcut-key">
+                        {key}
+                      </kbd>
+                    ))}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-ghost shortcut-edit-btn"
+                    aria-label={t("editShortcutAria", [
+                      formatShortcutLabel(shortcut, { isMac }) || shortcut,
+                    ])}
+                    onClick={handleOpenShortcuts}
+                  >
+                    {t("edit")}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-secondary shortcut-btn"
+                  onClick={handleOpenShortcuts}
+                >
+                  {t("setShortcut")}
+                </button>
+              )}
+            </div>
           )}
         </div>
+        {recordingShortcut && (
+          <div className="shortcut-recorder-wrap">
+            <div className="shortcut-recorder-row">
+              <div
+                ref={shortcutCaptureRef}
+                role="textbox"
+                aria-readonly="true"
+                aria-label={t("shortcutCaptureAria")}
+                aria-busy={shortcutBusy || undefined}
+                tabIndex={0}
+                className={`shortcut-capture${shortcutError ? " invalid" : ""}`}
+                onKeyDown={handleShortcutKeyDown}
+                onKeyUp={handleShortcutKeyUp}
+                onBlur={() => setShortcutPreviewModifiers([])}
+              >
+                {shortcutPreviewModifiers.length > 0 ? (
+                  <span className="shortcut-keys" aria-hidden="true">
+                    {shortcutPreviewModifiers.map((modifier, i) => (
+                      <kbd key={`${modifier}-${i}`} className="shortcut-key">
+                        {modifier}
+                      </kbd>
+                    ))}
+                    <span className="shortcut-capture-ellipsis">…</span>
+                  </span>
+                ) : (
+                  <span className="shortcut-capture-placeholder">{t("shortcutPressPrompt")}</span>
+                )}
+              </div>
+              {shortcut && (
+                <button
+                  type="button"
+                  className="btn-ghost shortcut-action-btn"
+                  disabled={shortcutBusy}
+                  onClick={() => void handleClearShortcut()}
+                >
+                  {t("shortcutClear")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn-ghost shortcut-action-btn"
+                disabled={shortcutBusy}
+                onClick={cancelShortcutRecording}
+              >
+                {t("cancel")}
+              </button>
+            </div>
+            {shortcutError && (
+              <div className="setting-status-note shortcut-error" role="status">
+                {shortcutError}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="setting-divider" />

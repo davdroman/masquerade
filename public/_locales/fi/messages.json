@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Aseta pikanäppäin"
   },
+  "shortcutPressPrompt": {
+    "message": "Paina pikanäppäintä…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Tallenna pikanäppäin"
+  },
+  "shortcutClear": {
+    "message": "Tyhjennä"
+  },
+  "shortcutInvalidHint": {
+    "message": "Käytä Ctrl/Cmd- tai Alt-näppäintä kirjaimen, numeron tai toimintonäppäimen kanssa (enintään 2 muokkausnäppäintä)."
+  },
+  "shortcutUpdateError": {
+    "message": "Pikanäppäintä ei voitu tallentaa. Kokeile toista näppäinyhdistelmää."
+  },
   "settingInlineHelperTitle": {
     "message": "Sähköpostikentän apuri"
   },

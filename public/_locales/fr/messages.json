@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Définir un raccourci"
   },
+  "shortcutPressPrompt": {
+    "message": "Appuyez sur un raccourci…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Enregistrer un raccourci clavier"
+  },
+  "shortcutClear": {
+    "message": "Effacer"
+  },
+  "shortcutInvalidHint": {
+    "message": "Utilisez Ctrl/Cmd ou Alt avec une lettre, un chiffre ou une touche de fonction (2 modificateurs max.)."
+  },
+  "shortcutUpdateError": {
+    "message": "Impossible d'enregistrer ce raccourci. Essayez une autre combinaison de touches."
+  },
   "settingInlineHelperTitle": {
     "message": "Assistant de champ e-mail"
   },

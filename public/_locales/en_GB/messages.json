@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Set shortcut"
   },
+  "shortcutPressPrompt": {
+    "message": "Press shortcut…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Record keyboard shortcut"
+  },
+  "shortcutClear": {
+    "message": "Clear"
+  },
+  "shortcutInvalidHint": {
+    "message": "Use Ctrl/Cmd or Alt with a letter, number, or function key (up to 2 modifiers)."
+  },
+  "shortcutUpdateError": {
+    "message": "Could not save that shortcut. Try a different key combination."
+  },
   "settingInlineHelperTitle": {
     "message": "Email Field Helper"
   },

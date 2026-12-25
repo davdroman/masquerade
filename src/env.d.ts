@@ -7,9 +7,21 @@ interface FirefoxSidebarActionApi {
   isOpen?: (details: { windowId?: number }) => Promise<boolean>;
 }
 
+interface FirefoxCommandChangeInfo {
+  name: string;
+  oldShortcut?: string;
+  newShortcut?: string;
+}
+
 interface FirefoxCommandsApi {
   getAll: () => Promise<chrome.commands.Command[]>;
+  update?: (details: { name: string; description?: string; shortcut?: string }) => Promise<void>;
+  reset?: (name: string) => Promise<void>;
   openShortcutSettings?: () => Promise<void>;
+  onChanged?: {
+    addListener: (listener: (changeInfo: FirefoxCommandChangeInfo) => void) => void;
+    removeListener: (listener: (changeInfo: FirefoxCommandChangeInfo) => void) => void;
+  };
 }
 
 interface FirefoxActionApi {

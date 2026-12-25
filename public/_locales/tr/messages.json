@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Kısayol ayarla"
   },
+  "shortcutPressPrompt": {
+    "message": "Kısayola basın…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Klavye kısayolunu kaydet"
+  },
+  "shortcutClear": {
+    "message": "Temizle"
+  },
+  "shortcutInvalidHint": {
+    "message": "En fazla 2 değiştirici olmak üzere Ctrl/Cmd veya Alt ile bir harf, rakam ya da işlev tuşu kullanın."
+  },
+  "shortcutUpdateError": {
+    "message": "Bu kısayol kaydedilemedi. Farklı bir tuş bileşimi deneyin."
+  },
   "settingInlineHelperTitle": {
     "message": "E-posta Alanı Yardımcısı"
   },

@@ -1645,6 +1645,73 @@ button:disabled {
   font-size: 11.5px;
 }
 
+.shortcut-recorder-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.shortcut-recorder-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shortcut-capture {
+  flex: 1;
+  min-width: 0;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-input);
+  background: var(--input-bg);
+  cursor: text;
+  user-select: none;
+  outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.shortcut-capture:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--border-highlight-soft);
+}
+
+.shortcut-capture.invalid {
+  border-color: var(--danger);
+}
+
+.shortcut-capture.invalid:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-border);
+}
+
+.shortcut-capture-placeholder {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-capture-ellipsis {
+  margin-left: 2px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.shortcut-action-btn {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.shortcut-error {
+  color: var(--danger);
+}
+
 .segmented {
   display: inline-flex;
   gap: 2px;

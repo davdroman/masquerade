@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Definir atajo"
   },
+  "shortcutPressPrompt": {
+    "message": "Pulsa un atajo…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Grabar atajo de teclado"
+  },
+  "shortcutClear": {
+    "message": "Borrar"
+  },
+  "shortcutInvalidHint": {
+    "message": "Usa Ctrl/Cmd o Alt con una letra, número o tecla de función (hasta 2 modificadores)."
+  },
+  "shortcutUpdateError": {
+    "message": "No se pudo guardar ese atajo. Prueba con otra combinación de teclas."
+  },
   "settingInlineHelperTitle": {
     "message": "Asistente en campos de correo"
   },

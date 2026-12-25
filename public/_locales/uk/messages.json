@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Призначити"
   },
+  "shortcutPressPrompt": {
+    "message": "Натисніть комбінацію…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Записати комбінацію клавіш"
+  },
+  "shortcutClear": {
+    "message": "Очистити"
+  },
+  "shortcutInvalidHint": {
+    "message": "Використовуйте Ctrl/Cmd або Alt із літерою, цифрою чи функціональною клавішею (до 2 модифікаторів)."
+  },
+  "shortcutUpdateError": {
+    "message": "Не вдалося зберегти цю комбінацію. Спробуйте інше поєднання клавіш."
+  },
   "settingInlineHelperTitle": {
     "message": "Помічник у полях email"
   },

@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Ange genväg"
   },
+  "shortcutPressPrompt": {
+    "message": "Tryck på genväg…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Spela in kortkommando"
+  },
+  "shortcutClear": {
+    "message": "Rensa"
+  },
+  "shortcutInvalidHint": {
+    "message": "Använd Ctrl/Cmd eller Alt tillsammans med en bokstav, siffra eller funktionstangent (högst 2 modifierare)."
+  },
+  "shortcutUpdateError": {
+    "message": "Det gick inte att spara genvägen. Prova en annan tangentkombination."
+  },
   "settingInlineHelperTitle": {
     "message": "E-postfältshjälpare"
   },

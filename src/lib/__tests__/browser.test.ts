@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   closeFirefoxSidebarSync,
   getBrowserTarget,
+  getExecuteActionShortcut,
   getSidebarAction,
   getSyncAccountProvider,
   getSyncBrandName,
@@ -9,8 +10,11 @@ import {
   openActionPopupSync,
   openFirefoxSidebarSync,
   openShortcutSettings,
+  subscribeCommandShortcutChanges,
+  supportsInlineShortcutRecording,
   supportsLocalFaviconEndpoint,
   toggleFirefoxSidebarSync,
+  updateExecuteActionShortcut,
 } from "../browser";
 
 function stubFirefoxGlobals(overrides?: {
@@ -23,7 +27,14 @@ function stubFirefoxGlobals(overrides?: {
     openPopup?: ReturnType<typeof vi.fn>;
   };
   commands?: {
+    getAll?: ReturnType<typeof vi.fn>;
+    update?: ReturnType<typeof vi.fn>;
+    reset?: ReturnType<typeof vi.fn>;
     openShortcutSettings?: ReturnType<typeof vi.fn>;
+    onChanged?: {
+      addListener: ReturnType<typeof vi.fn>;
+      removeListener: ReturnType<typeof vi.fn>;
+    };
   };
   chrome?: Record<string, unknown>;
 }) {
@@ -155,6 +166,63 @@ describe("browser compatibility helpers", () => {
 
     await expect(openShortcutSettings()).resolves.toBe(true);
     expect(tabsCreate).toHaveBeenCalledWith({ url: "chrome://extensions/shortcuts" });
+  });
+
+  it("detects inline shortcut recording support via commands.update", () => {
+    vi.stubGlobal("browser", undefined);
+    vi.stubGlobal("chrome", {
+      commands: { getAll: vi.fn(async () => []) },
+    });
+    expect(supportsInlineShortcutRecording()).toBe(false);
+
+    stubFirefoxGlobals({
+      commands: { update: vi.fn(async () => {}) },
+    });
+    expect(supportsInlineShortcutRecording()).toBe(true);
+  });
+
+  it("reads, updates, clears, and subscribes to _execute_action shortcut changes", async () => {
+    let currentShortcut = "Command+Shift+M";
+    const listeners = new Set<(info: { name: string }) => void>();
+    const update = vi.fn(async (details: { name: string; shortcut?: string }) => {
+      currentShortcut = details.shortcut ?? "";
+      for (const listener of listeners) {
+        listener({ name: details.name });
+      }
+    });
+    const reset = vi.fn(async () => {
+      currentShortcut = "";
+    });
+    const getAll = vi.fn(async () => [{ name: "_execute_action", shortcut: currentShortcut }]);
+    const addListener = vi.fn((fn: (info: { name: string }) => void) => listeners.add(fn));
+    const removeListener = vi.fn((fn: (info: { name: string }) => void) => listeners.delete(fn));
+
+    stubFirefoxGlobals({
+      commands: {
+        getAll,
+        update,
+        reset,
+        onChanged: { addListener, removeListener },
+      },
+    });
+
+    const onChanged = vi.fn();
+    const unsubscribe = subscribeCommandShortcutChanges(onChanged);
+
+    await expect(getExecuteActionShortcut()).resolves.toBe("Command+Shift+M");
+    await updateExecuteActionShortcut("Alt+Shift+K");
+    expect(update).toHaveBeenCalledWith({ name: "_execute_action", shortcut: "Alt+Shift+K" });
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    await expect(getExecuteActionShortcut()).resolves.toBe("Alt+Shift+K");
+
+    // Fallback to reset when clearing with empty string rejects
+    update.mockRejectedValueOnce(new Error("empty shortcut unsupported"));
+    await updateExecuteActionShortcut("");
+    expect(reset).toHaveBeenCalledWith("_execute_action");
+    await expect(getExecuteActionShortcut()).resolves.toBe("");
+
+    unsubscribe();
+    expect(removeListener).toHaveBeenCalledTimes(1);
   });
 
   it("invokes open, close, and toggle synchronously on Firefox sidebarAction", async () => {

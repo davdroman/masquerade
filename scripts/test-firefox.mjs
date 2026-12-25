@@ -107,6 +107,8 @@ async function installFirefoxExtensionMock(page, options = {}) {
         sidebarClose: 0,
         sidebarToggle: 0,
         openShortcutSettings: 0,
+        commandUpdates: [],
+        commandResets: [],
         tabsCreateUrls: [],
         openPopupArgs: [],
         faviconFetches: 0,
@@ -257,12 +259,34 @@ async function installFirefoxExtensionMock(page, options = {}) {
         return origFetch(input, init);
       };
 
+      let currentShortcut = "Command+Shift+M";
+      const commandChangeListeners = new Set();
       const sharedCommands = {
         async getAll() {
-          return [{ name: "_execute_action", shortcut: "Command+Shift+M" }];
+          return [{ name: "_execute_action", shortcut: currentShortcut }];
+        },
+        async update(details) {
+          const oldShortcut = currentShortcut;
+          currentShortcut = details?.shortcut ?? "";
+          calls.commandUpdates.push(details);
+          for (const fn of commandChangeListeners) {
+            fn({ name: details.name, oldShortcut, newShortcut: currentShortcut });
+          }
+        },
+        async reset(name) {
+          const oldShortcut = currentShortcut;
+          currentShortcut = "";
+          calls.commandResets.push(name);
+          for (const fn of commandChangeListeners) {
+            fn({ name, oldShortcut, newShortcut: "" });
+          }
         },
         async openShortcutSettings() {
           calls.openShortcutSettings += 1;
+        },
+        onChanged: {
+          addListener: (fn) => commandChangeListeners.add(fn),
+          removeListener: (fn) => commandChangeListeners.delete(fn),
         },
       };
 
@@ -400,11 +424,44 @@ async function runFirefoxUiTests(baseUrl) {
       "Firefox build must show Firefox-accurate DuckDuckGo site icons description",
     );
 
-    // Click shortcut button -> must call browser.commands.openShortcutSettings(), not chrome://extensions/shortcuts
+    // Click Edit shortcut -> opens inline shortcut recorder (does not open chrome:// or native settings)
     await page.locator(".shortcut-edit-btn").click();
-    const postShortcutCalls = await page.evaluate(() => window.__ffMockCalls);
-    assert.equal(postShortcutCalls.openShortcutSettings, 1);
-    assert.deepEqual(postShortcutCalls.tabsCreateUrls, []);
+    const captureBox = page.locator(".shortcut-capture");
+    await captureBox.waitFor({ state: "visible" });
+    const postShortcutOpenCalls = await page.evaluate(() => window.__ffMockCalls);
+    assert.equal(postShortcutOpenCalls.openShortcutSettings, 0);
+    assert.deepEqual(postShortcutOpenCalls.tabsCreateUrls, []);
+
+    // Invalid shortcut shows inline hint and keeps recorder open
+    await page.keyboard.press("KeyM");
+    await page.locator(".shortcut-error").waitFor({ state: "visible" });
+    assert.equal(await captureBox.isVisible(), true);
+
+    // Escape cancels recording without leaving Settings
+    await page.keyboard.press("Escape");
+    await captureBox.waitFor({ state: "hidden" });
+    assert.equal(await page.locator(".section-title").first().isVisible(), true);
+
+    // Reopen recorder and record a valid shortcut (Alt+Shift+K works identically on macOS and Linux)
+    await page.locator(".shortcut-edit-btn").click();
+    await captureBox.waitFor({ state: "visible" });
+    await page.keyboard.press("Alt+Shift+KeyK");
+    await captureBox.waitFor({ state: "hidden" });
+
+    const updatedCalls = await page.evaluate(() => window.__ffMockCalls);
+    assert.deepEqual(updatedCalls.commandUpdates, [
+      { name: "_execute_action", shortcut: "Alt+Shift+K" },
+    ]);
+
+    // Clear removes the shortcut and returns to the "Set shortcut" button
+    await page.locator(".shortcut-edit-btn").click();
+    await page.locator(".shortcut-action-btn", { hasText: "Clear" }).click();
+    await page.locator(".shortcut-btn").waitFor({ state: "visible" });
+    const clearedCalls = await page.evaluate(() => window.__ffMockCalls);
+    assert.deepEqual(clearedCalls.commandUpdates.at(-1), {
+      name: "_execute_action",
+      shortcut: "",
+    });
 
     // Expand "+ Add account" and check Privacy & security note mentions Firefox Sync
     await page.locator(".add-account-btn").click();

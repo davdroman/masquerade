@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Festlegen"
   },
+  "shortcutPressPrompt": {
+    "message": "Tastenkürzel drücken…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Tastenkürzel aufzeichnen"
+  },
+  "shortcutClear": {
+    "message": "Löschen"
+  },
+  "shortcutInvalidHint": {
+    "message": "Verwende Strg/Cmd oder Alt mit einem Buchstaben, einer Zahl oder einer Funktionstaste (max. 2 Sondertasten)."
+  },
+  "shortcutUpdateError": {
+    "message": "Dieses Tastenkürzel konnte nicht gespeichert werden. Versuche eine andere Tastenkombination."
+  },
   "settingInlineHelperTitle": {
     "message": "E-Mail-Feld-Helfer"
   },

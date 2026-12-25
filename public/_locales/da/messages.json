@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Angiv genvej"
   },
+  "shortcutPressPrompt": {
+    "message": "Tryk på genvej…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Optag tastaturgenvej"
+  },
+  "shortcutClear": {
+    "message": "Ryd"
+  },
+  "shortcutInvalidHint": {
+    "message": "Brug Ctrl/Cmd eller Alt sammen med et bogstav, tal eller en funktionstast (højst 2 modifikationstaster)."
+  },
+  "shortcutUpdateError": {
+    "message": "Kunne ikke gemme den genvej. Prøv en anden tastekombination."
+  },
   "settingInlineHelperTitle": {
     "message": "E-mailfelthjælper"
   },

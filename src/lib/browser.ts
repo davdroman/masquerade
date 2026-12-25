@@ -1,9 +1,32 @@
 export type BrowserTarget = "chrome" | "firefox";
 
 const CHROME_SHORTCUTS_URL = "chrome://extensions/shortcuts";
+export const EXECUTE_ACTION_COMMAND = "_execute_action";
+
+type ExtendedCommandsApi = {
+  getAll?: () => Promise<chrome.commands.Command[]>;
+  update?: (details: { name: string; description?: string; shortcut?: string }) => Promise<void>;
+  reset?: (name: string) => Promise<void>;
+  openShortcutSettings?: () => Promise<void>;
+  onChanged?: {
+    addListener: (listener: (changeInfo: { name: string }) => void) => void;
+    removeListener: (listener: (changeInfo: { name: string }) => void) => void;
+  };
+};
 
 function getFirefoxBrowser(): typeof browser {
   return typeof browser !== "undefined" ? browser : undefined;
+}
+
+function getCommandsApi(): ExtendedCommandsApi | undefined {
+  const ffCommands = getFirefoxBrowser()?.commands;
+  if (ffCommands) {
+    return ffCommands;
+  }
+  if (typeof chrome !== "undefined" && chrome.commands) {
+    return chrome.commands as unknown as ExtendedCommandsApi;
+  }
+  return undefined;
 }
 
 /**
@@ -155,27 +178,84 @@ export function openActionPopupSync(windowId?: number): Promise<void> | null {
 }
 
 /**
+ * Returns true when the browser supports programmatic command shortcut updates
+ * (`commands.update`), which allows inline shortcut recording (Firefox 60+ and Ladybird).
+ */
+export function supportsInlineShortcutRecording(): boolean {
+  return typeof getCommandsApi()?.update === "function";
+}
+
+/**
+ * Reads the currently assigned shortcut for `_execute_action`, if any.
+ */
+export async function getExecuteActionShortcut(): Promise<string> {
+  const commandsApi = getCommandsApi();
+  if (typeof commandsApi?.getAll !== "function") {
+    return "";
+  }
+  try {
+    const commands = await commandsApi.getAll();
+    const executeAction = commands.find((cmd) => cmd.name === EXECUTE_ACTION_COMMAND);
+    return executeAction?.shortcut?.trim() ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Updates (or clears when `shortcut` is `""`) the `_execute_action` keyboard shortcut
+ * via `commands.update` (falling back to `commands.reset` when clearing if needed).
+ */
+export async function updateExecuteActionShortcut(shortcut: string): Promise<void> {
+  const commandsApi = getCommandsApi();
+  const trimmed = shortcut.trim();
+  if (typeof commandsApi?.update !== "function") {
+    if (!trimmed && typeof commandsApi?.reset === "function") {
+      await commandsApi.reset(EXECUTE_ACTION_COMMAND);
+      return;
+    }
+    throw new Error("Shortcut updates are not supported in this browser.");
+  }
+
+  try {
+    await commandsApi.update({ name: EXECUTE_ACTION_COMMAND, shortcut: trimmed });
+  } catch (error) {
+    if (!trimmed && typeof commandsApi.reset === "function") {
+      await commandsApi.reset(EXECUTE_ACTION_COMMAND);
+      return;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Subscribes to external command shortcut changes (`commands.onChanged`) when available.
+ */
+export function subscribeCommandShortcutChanges(listener: () => void): () => void {
+  const onChanged = getCommandsApi()?.onChanged;
+  if (!onChanged) {
+    return () => {};
+  }
+  const handleChange = (changeInfo: { name: string }) => {
+    if (changeInfo?.name === EXECUTE_ACTION_COMMAND) {
+      listener();
+    }
+  };
+  onChanged.addListener(handleChange);
+  return () => {
+    onChanged.removeListener(handleChange);
+  };
+}
+
+/**
  * Opens the browser's extension keyboard shortcut manager.
  * - Firefox 137+: `browser.commands.openShortcutSettings()`
  * - Chrome: opens `chrome://extensions/shortcuts` in a new tab.
  */
 export function openShortcutSettings(): Promise<boolean> {
-  const ffCommands = getFirefoxBrowser()?.commands;
-  if (typeof ffCommands?.openShortcutSettings === "function") {
-    return ffCommands
-      .openShortcutSettings()
-      .then(() => true)
-      .catch(() => false);
-  }
-
-  if (
-    typeof chrome !== "undefined" &&
-    typeof (chrome.commands as { openShortcutSettings?: () => Promise<void> } | undefined)
-      ?.openShortcutSettings === "function"
-  ) {
-    return (
-      chrome.commands as unknown as { openShortcutSettings: () => Promise<void> }
-    )
+  const commandsApi = getCommandsApi();
+  if (typeof commandsApi?.openShortcutSettings === "function") {
+    return commandsApi
       .openShortcutSettings()
       .then(() => true)
       .catch(() => false);

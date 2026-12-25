@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Imposta scorciatoia"
   },
+  "shortcutPressPrompt": {
+    "message": "Premi una scorciatoia…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Registra scorciatoia da tastiera"
+  },
+  "shortcutClear": {
+    "message": "Cancella"
+  },
+  "shortcutInvalidHint": {
+    "message": "Usa Ctrl/Cmd o Alt con una lettera, un numero o un tasto funzione (fino a 2 modificatori)."
+  },
+  "shortcutUpdateError": {
+    "message": "Impossibile salvare questa scorciatoia. Prova una combinazione di tasti diversa."
+  },
   "settingInlineHelperTitle": {
     "message": "Assistente campi email"
   },

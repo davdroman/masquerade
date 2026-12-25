@@ -427,6 +427,26 @@
     "message": "Set shortcut",
     "description": "Button label when no keyboard shortcut is assigned yet"
   },
+  "shortcutPressPrompt": {
+    "message": "Press shortcut…",
+    "description": "Prompt shown inside the inline shortcut recorder while waiting for a key combination"
+  },
+  "shortcutCaptureAria": {
+    "message": "Record keyboard shortcut",
+    "description": "Accessible label for the inline keyboard shortcut capture box"
+  },
+  "shortcutClear": {
+    "message": "Clear",
+    "description": "Button label to clear the assigned keyboard shortcut"
+  },
+  "shortcutInvalidHint": {
+    "message": "Use Ctrl/Cmd or Alt with a letter, number, or function key (up to 2 modifiers).",
+    "description": "Validation hint when an unsupported keyboard shortcut combination is pressed"
+  },
+  "shortcutUpdateError": {
+    "message": "Could not save that shortcut. Try a different key combination.",
+    "description": "Error shown if the browser rejects saving the recorded keyboard shortcut"
+  },
   "settingInlineHelperTitle": {
     "message": "Email Field Helper",
     "description": "Setting title for the inline prompt below email fields on webpages"

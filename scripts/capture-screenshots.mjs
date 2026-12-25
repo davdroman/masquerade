@@ -327,6 +327,11 @@ function installChromeMock(config) {
           ? [{ id: 1, active: true, url: config.activeTabUrl }]
           : [];
       },
+      async create(opts) {
+        window.__mockCreatedTabUrls = window.__mockCreatedTabUrls ?? [];
+        window.__mockCreatedTabUrls.push(opts?.url ?? "");
+        return { id: 2, url: opts?.url ?? "" };
+      },
       onActivated: noopEvent(),
       onUpdated: noopEvent(),
     },
@@ -345,17 +350,48 @@ function installChromeMock(config) {
       async setPanelBehavior() {},
       async open() {},
     },
-    commands: {
-      async getAll() {
-        return [
-          {
-            name: "_execute_action",
-            description: "Open or close Masquerade",
-            shortcut: config.shortcut ?? "⇧⌘M",
+    commands: (() => {
+      let currentShortcut = config.shortcut !== undefined ? config.shortcut : "⇧⌘M";
+      const commandListeners = new Set();
+      const api = {
+        async getAll() {
+          return [
+            {
+              name: "_execute_action",
+              description: "Open or close Masquerade",
+              shortcut: currentShortcut,
+            },
+          ];
+        },
+      };
+      if (config.supportsCommandUpdate) {
+        api.update = async (details) => {
+          const oldShortcut = currentShortcut;
+          currentShortcut = details?.shortcut ?? "";
+          window.__mockCommandUpdates = window.__mockCommandUpdates ?? [];
+          window.__mockCommandUpdates.push(details);
+          for (const fn of commandListeners) {
+            fn({ name: details.name, oldShortcut, newShortcut: currentShortcut });
+          }
+        };
+        api.reset = async (name) => {
+          const oldShortcut = currentShortcut;
+          currentShortcut = "";
+          for (const fn of commandListeners) {
+            fn({ name, oldShortcut, newShortcut: "" });
+          }
+        };
+        api.onChanged = {
+          addListener(fn) {
+            commandListeners.add(fn);
           },
-        ];
-      },
-    },
+          removeListener(fn) {
+            commandListeners.delete(fn);
+          },
+        };
+      }
+      return api;
+    })(),
     permissions: {
       async contains() {
         return Boolean(config.settings?.inlineEmailHelper);
@@ -2097,6 +2133,127 @@ async function main() {
         );
       } finally {
         await autofillContext.close();
+      }
+    }
+
+    // Regression check for Keyboard Shortcut:
+    // - Chrome (no commands.update) opens chrome://extensions/shortcuts
+    // - Firefox / Ladybird (commands.update present) records, validates, cancels, updates, and clears inline
+    {
+      const shortcutContext = await browser.newContext({
+        viewport: { width: 416, height: 600 },
+        deviceScaleFactor: 2,
+        colorScheme: "dark",
+      });
+      try {
+        const chromePage = await shortcutContext.newPage();
+        const chromeErrors = [];
+        chromePage.on("pageerror", (err) => chromeErrors.push(err.message));
+        await attachOfflineRoutes(chromePage);
+        await chromePage.addInitScript(installChromeMock, {
+          accounts: [MOCK_ACCOUNTS[0]],
+          selectedAccountId: MOCK_ACCOUNTS[0].id,
+          masksByAccount: MOCK_MASKS_BY_JMAP_ACCOUNT,
+          settings: {
+            displayMode: "popup",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+          shortcut: "",
+          supportsCommandUpdate: false,
+          inlineHelperPromptState: "dismissed",
+          activeTabUrl: "https://github.com/signup",
+        });
+        await chromePage.goto(`${baseUrl}/popup.html`, { waitUntil: "networkidle" });
+        await chromePage.locator('button[aria-label="Settings"]').click();
+        await chromePage.locator(".shortcut-btn").click();
+        assert(
+          (await chromePage.locator(".shortcut-capture").count()) === 0,
+          "Chrome must not open inline shortcut recorder when commands.update is absent",
+        );
+        const createdUrls = await chromePage.evaluate(() => window.__mockCreatedTabUrls ?? []);
+        assert(
+          JSON.stringify(createdUrls) === JSON.stringify(["chrome://extensions/shortcuts"]),
+          `Expected chrome://extensions/shortcuts tab, got ${JSON.stringify(createdUrls)}`,
+        );
+        assert(chromeErrors.length === 0, `Unexpected Chrome shortcut errors: ${chromeErrors.join("; ")}`);
+
+        const recorderPage = await shortcutContext.newPage();
+        const recorderErrors = [];
+        recorderPage.on("pageerror", (err) => recorderErrors.push(err.message));
+        await attachOfflineRoutes(recorderPage);
+        await recorderPage.addInitScript(installChromeMock, {
+          accounts: [MOCK_ACCOUNTS[0]],
+          selectedAccountId: MOCK_ACCOUNTS[0].id,
+          masksByAccount: MOCK_MASKS_BY_JMAP_ACCOUNT,
+          settings: {
+            displayMode: "popup",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+          shortcut: "",
+          supportsCommandUpdate: true,
+          inlineHelperPromptState: "dismissed",
+          activeTabUrl: "https://github.com/signup",
+        });
+        await recorderPage.goto(`${baseUrl}/popup.html`, { waitUntil: "networkidle" });
+        await recorderPage.locator('button[aria-label="Settings"]').click();
+        await recorderPage.locator(".shortcut-btn").click();
+        const captureBox = recorderPage.locator(".shortcut-capture");
+        await captureBox.waitFor({ state: "visible" });
+
+        const recorderOverflow = await recorderPage.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }));
+        assert(
+          recorderOverflow.scrollWidth <= recorderOverflow.clientWidth,
+          `Inline shortcut recorder caused horizontal overflow (${recorderOverflow.scrollWidth} > ${recorderOverflow.clientWidth})`,
+        );
+
+        await recorderPage.keyboard.press("Shift+KeyM");
+        await recorderPage.locator(".shortcut-error").waitFor({ state: "visible" });
+        await recorderPage.keyboard.press("Escape");
+        await captureBox.waitFor({ state: "hidden" });
+        assert(
+          await recorderPage.locator(".section-title").first().isVisible(),
+          "Escape while recording must stay in Settings",
+        );
+
+        await recorderPage.locator(".shortcut-btn").click();
+        await captureBox.waitFor({ state: "visible" });
+        await recorderPage.keyboard.press("Alt+Shift+KeyK");
+        await captureBox.waitFor({ state: "hidden" });
+        await recorderPage.locator(".shortcut-edit-btn").waitFor({ state: "visible" });
+
+        await recorderPage.locator(".shortcut-edit-btn").click();
+        await recorderPage.locator(".shortcut-action-btn", { hasText: "Clear" }).click();
+        await recorderPage.locator(".shortcut-btn").waitFor({ state: "visible" });
+
+        const updates = await recorderPage.evaluate(() => window.__mockCommandUpdates ?? []);
+        const expectedUpdates = [
+          { name: "_execute_action", shortcut: "Alt+Shift+K" },
+          { name: "_execute_action", shortcut: "" },
+        ];
+        assert(
+          JSON.stringify(updates) === JSON.stringify(expectedUpdates),
+          `Expected command updates ${JSON.stringify(expectedUpdates)}, got ${JSON.stringify(updates)}`,
+        );
+        assert(
+          recorderErrors.length === 0,
+          `Unexpected inline shortcut recorder errors: ${recorderErrors.join("; ")}`,
+        );
+        console.log(
+          "Verified Keyboard Shortcut (Chrome shortcuts tab + inline recorder validation/Escape/save/clear)",
+        );
+      } finally {
+        await shortcutContext.close();
       }
     }
 

@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "ショートカットを設定"
   },
+  "shortcutPressPrompt": {
+    "message": "ショートカットを入力…"
+  },
+  "shortcutCaptureAria": {
+    "message": "キーボードショートカットを記録"
+  },
+  "shortcutClear": {
+    "message": "クリア"
+  },
+  "shortcutInvalidHint": {
+    "message": "Ctrl/Cmd または Alt と文字・数字・ファンクションキーを組み合わせてください（修飾キーは最大2つ）。"
+  },
+  "shortcutUpdateError": {
+    "message": "そのショートカットは保存できませんでした。別のキーの組み合わせをお試しください。"
+  },
   "settingInlineHelperTitle": {
     "message": "メール入力欄ヘルパー"
   },

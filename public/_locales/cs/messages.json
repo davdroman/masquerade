@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Nastavit zkratku"
   },
+  "shortcutPressPrompt": {
+    "message": "Stiskněte zkratku…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Zaznamenat klávesovou zkratku"
+  },
+  "shortcutClear": {
+    "message": "Vymazat"
+  },
+  "shortcutInvalidHint": {
+    "message": "Použijte Ctrl/Cmd nebo Alt s písmenem, číslicí nebo funkční klávesou (nejvýše 2 modifikátory)."
+  },
+  "shortcutUpdateError": {
+    "message": "Tuto zkratku se nepodařilo uložit. Zkuste jinou kombinaci kláves."
+  },
   "settingInlineHelperTitle": {
     "message": "Pomocník v e-mailových polích"
   },

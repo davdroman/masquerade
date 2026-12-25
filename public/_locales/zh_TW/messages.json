@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "設定快速鍵"
   },
+  "shortcutPressPrompt": {
+    "message": "請按下快速鍵…"
+  },
+  "shortcutCaptureAria": {
+    "message": "錄製鍵盤快速鍵"
+  },
+  "shortcutClear": {
+    "message": "清除"
+  },
+  "shortcutInvalidHint": {
+    "message": "請將 Ctrl/Cmd 或 Alt 與字母、數字或功能鍵搭配使用（最多 2 個修飾鍵）。"
+  },
+  "shortcutUpdateError": {
+    "message": "無法儲存該快速鍵，請嘗試其他按鍵組合。"
+  },
   "settingInlineHelperTitle": {
     "message": "電子郵件欄位小幫手"
   },

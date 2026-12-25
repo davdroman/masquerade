@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Назначить"
   },
+  "shortcutPressPrompt": {
+    "message": "Нажмите сочетание…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Записать сочетание клавиш"
+  },
+  "shortcutClear": {
+    "message": "Очистить"
+  },
+  "shortcutInvalidHint": {
+    "message": "Используйте Ctrl/Cmd или Alt с буквой, цифрой или функциональной клавишей (до 2 модификаторов)."
+  },
+  "shortcutUpdateError": {
+    "message": "Не удалось сохранить это сочетание. Попробуйте другую комбинацию клавиш."
+  },
   "settingInlineHelperTitle": {
     "message": "Помощник в полях email"
   },

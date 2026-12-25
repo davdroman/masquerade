@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Angi snarvei"
   },
+  "shortcutPressPrompt": {
+    "message": "Trykk på snarvei…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Registrer tastatursnarvei"
+  },
+  "shortcutClear": {
+    "message": "Tøm"
+  },
+  "shortcutInvalidHint": {
+    "message": "Bruk Ctrl/Cmd eller Alt sammen med en bokstav, et tall eller en funksjonstast (opptil 2 modifikasjonstaster)."
+  },
+  "shortcutUpdateError": {
+    "message": "Kunne ikke lagre den snarveien. Prøv en annen tastekombinasjon."
+  },
   "settingInlineHelperTitle": {
     "message": "E-postfelthjelper"
   },

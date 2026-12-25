@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Definir atalho"
   },
+  "shortcutPressPrompt": {
+    "message": "Prima o atalho…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Gravar atalho de teclado"
+  },
+  "shortcutClear": {
+    "message": "Limpar"
+  },
+  "shortcutInvalidHint": {
+    "message": "Use Ctrl/Cmd ou Alt com uma letra, número ou tecla de função (até 2 modificadores)."
+  },
+  "shortcutUpdateError": {
+    "message": "Não foi possível guardar esse atalho. Tente outra combinação de teclas."
+  },
   "settingInlineHelperTitle": {
     "message": "Assistente de campos de e-mail"
   },

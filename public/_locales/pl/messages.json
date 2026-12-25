@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "Ustaw skrót"
   },
+  "shortcutPressPrompt": {
+    "message": "Naciśnij skrót…"
+  },
+  "shortcutCaptureAria": {
+    "message": "Zarejestruj skrót klawiszowy"
+  },
+  "shortcutClear": {
+    "message": "Wyczyść"
+  },
+  "shortcutInvalidHint": {
+    "message": "Użyj Ctrl/Cmd lub Alt z literą, cyfrą albo klawiszem funkcyjnym (maksymalnie 2 klawisze modyfikujące)."
+  },
+  "shortcutUpdateError": {
+    "message": "Nie udało się zapisać tego skrótu. Spróbuj innej kombinacji klawiszy."
+  },
   "settingInlineHelperTitle": {
     "message": "Pomocnik pól e-mail"
   },

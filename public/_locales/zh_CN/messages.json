@@ -324,6 +324,21 @@
   "setShortcut": {
     "message": "设置快捷键"
   },
+  "shortcutPressPrompt": {
+    "message": "请按下快捷键…"
+  },
+  "shortcutCaptureAria": {
+    "message": "录制快捷键"
+  },
+  "shortcutClear": {
+    "message": "清除"
+  },
+  "shortcutInvalidHint": {
+    "message": "请将 Ctrl/Cmd 或 Alt 与字母、数字或功能键组合使用（最多 2 个修饰键）。"
+  },
+  "shortcutUpdateError": {
+    "message": "无法保存该快捷键，请尝试其他按键组合。"
+  },
   "settingInlineHelperTitle": {
     "message": "邮箱输入框助手"
   },
