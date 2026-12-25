@@ -44,7 +44,7 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium firefox
 
       - name: Chrome UI regression tests
-        run: pnpm run test:ui
+        run: pnpm run test:chrome
 
       - name: Firefox UI & content-script regression tests
         run: pnpm run test:firefox

@@ -55,9 +55,9 @@ Built with React, TypeScript, and Vite (`react` and `react-dom` are the only run
 mise install
 mise run setup
 mise run check         # typecheck, unit tests, Chrome + Firefox builds, and Firefox add-on lint
-mise run dev           # watch and rebuild Chrome into dist-chrome/
+mise run dev-chrome    # watch and rebuild Chrome into dist-chrome/
 mise run dev-firefox   # watch and rebuild Firefox into dist-firefox/
-mise run test-ui       # offline Playwright Chromium UI & layout regression checks
+mise run test-chrome   # offline Playwright Chromium UI & layout regression checks
 mise run test-firefox  # offline Playwright Firefox UI & content-script regression checks
 mise run lint-firefox  # validate dist-firefox/ with Mozilla's addons-linter
 mise run screenshots   # capture mocked screenshots into .screenshots/

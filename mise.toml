@@ -9,9 +9,9 @@ pnpm = "10"
 description = "Install dependencies with pnpm"
 run = "pnpm install"
 
-[tasks.dev]
+[tasks.dev-chrome]
 description = "Watch and rebuild the Chrome extension into dist-chrome/"
-run = "pnpm run dev"
+run = "pnpm run dev:chrome"
 
 [tasks.dev-firefox]
 description = "Watch and rebuild the Firefox extension into dist-firefox/"
@@ -37,9 +37,9 @@ run = "pnpm run typecheck"
 description = "Run the unit test suite"
 run = "pnpm run test"
 
-[tasks.test-ui]
-description = "Build the Chrome extension and run mocked Playwright UI regression checks"
-run = "pnpm run test:ui"
+[tasks.test-chrome]
+description = "Build the Chrome extension and run Chrome Playwright regression checks"
+run = "pnpm run test:chrome"
 
 [tasks.test-firefox]
 description = "Build the Firefox extension and run Firefox Playwright regression checks"

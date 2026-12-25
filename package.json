@@ -11,7 +11,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite build --watch",
+    "dev:chrome": "BROWSER_TARGET=chrome vite build --watch",
     "dev:firefox": "BROWSER_TARGET=firefox vite build --watch",
     "build:chrome": "BROWSER_TARGET=chrome vite build && BROWSER_TARGET=chrome vite build --config vite.content.config.ts",
     "build:firefox": "BROWSER_TARGET=firefox vite build && BROWSER_TARGET=firefox vite build --config vite.content.config.ts",
@@ -19,7 +19,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:ui": "pnpm run build:chrome && node scripts/capture-screenshots.mjs --verify-only",
+    "test:chrome": "pnpm run build:chrome && node scripts/capture-screenshots.mjs --verify-only",
     "test:firefox": "pnpm run build:firefox && node scripts/test-firefox.mjs",
     "lint:firefox": "addons-linter dist-firefox",
     "screenshots": "pnpm run build:chrome && node scripts/capture-screenshots.mjs",
