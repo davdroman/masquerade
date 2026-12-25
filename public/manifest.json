@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "en",
   "name": "Masquerade",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "homepage_url": "https://github.com/davdroman/masquerade",
   "description": "__MSG_extDescription__",
   "permissions": [

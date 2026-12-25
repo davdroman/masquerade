@@ -1,6 +1,6 @@
 {
   "name": "masquerade",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "A minimal, open-source browser extension for Chrome and Firefox for creating, searching, and managing Fastmail Masked Emails across multiple accounts.",
   "license": "GPL-3.0-only",
   "homepage": "https://github.com/davdroman/masquerade#readme",
