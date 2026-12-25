@@ -54,7 +54,7 @@ jobs:
 
       - name: Verify zip contents
         run: |
-          CHROME_ZIP=$(ls release/masquerade-v*[0-9].zip)
+          CHROME_ZIP=$(ls release/masquerade-v*-chrome.zip)
           FIREFOX_ZIP=$(ls release/masquerade-v*-firefox.zip)
           SOURCE_ZIP=$(ls release/masquerade-v*-source.zip)
           for ZIP_FILE in "$CHROME_ZIP" "$FIREFOX_ZIP"; do

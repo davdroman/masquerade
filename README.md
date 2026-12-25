@@ -37,7 +37,7 @@ There is no telemetry or tracking. Broad site access is only requested if you tu
 <details>
 <summary>Or install manually from a GitHub Release or source</summary>
 
-- **Chrome:** Download the latest `masquerade-v*.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it (or build `dist/` below), open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the unzipped folder.
+- **Chrome:** Download the latest `masquerade-v*-chrome.zip` from [GitHub Releases](https://github.com/davdroman/masquerade/releases) and unzip it (or build `dist-chrome/` below), open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, and select the unzipped folder.
 - **Firefox:** Build `dist-firefox/` below (or unzip `masquerade-v*-firefox.zip`), open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, and select `dist-firefox/manifest.json`.
 
 </details>
@@ -49,13 +49,13 @@ There is no telemetry or tracking. Broad site access is only requested if you tu
 
 ## For Developers
 
-Built with React, TypeScript, and Vite (`react` and `react-dom` are the only runtime dependencies). Both Chrome (`dist/`) and Firefox (`dist-firefox/`) are built from the same codebase. Uses [`mise`](https://mise.jdx.dev/) and `pnpm`:
+Built with React, TypeScript, and Vite (`react` and `react-dom` are the only runtime dependencies). Both Chrome (`dist-chrome/`) and Firefox (`dist-firefox/`) are built from the same codebase. Uses [`mise`](https://mise.jdx.dev/) and `pnpm`:
 
 ```bash
 mise install
 mise run setup
 mise run check         # typecheck, unit tests, Chrome + Firefox builds, and Firefox add-on lint
-mise run dev           # watch and rebuild Chrome into dist/
+mise run dev           # watch and rebuild Chrome into dist-chrome/
 mise run dev-firefox   # watch and rebuild Firefox into dist-firefox/
 mise run test-ui       # offline Playwright Chromium UI & layout regression checks
 mise run test-firefox  # offline Playwright Firefox UI & content-script regression checks

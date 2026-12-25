@@ -72,7 +72,7 @@ function packageSourceArchive(releaseZipPath) {
       "-x",
       ".git/*",
       "node_modules/*",
-      "dist/*",
+      "dist-chrome/*",
       "dist-firefox/*",
       "release/*",
       "store-assets/*",
@@ -122,15 +122,15 @@ function main() {
     throw new Error(`Invalid or missing "version" in ${publicManifestPath}`);
   }
 
-  const chromeDistDir = path.join(repoRoot, "dist");
+  const chromeDistDir = path.join(repoRoot, "dist-chrome");
   const firefoxDistDir = path.join(repoRoot, "dist-firefox");
 
   assertDistValid(chromeDistDir, "Chrome", version, (manifest) => {
     if (!manifest.background?.service_worker) {
-      throw new Error("Chrome dist/manifest.json must declare background.service_worker.");
+      throw new Error("Chrome dist-chrome/manifest.json must declare background.service_worker.");
     }
     if (!manifest.side_panel?.default_path) {
-      throw new Error("Chrome dist/manifest.json must declare side_panel.default_path.");
+      throw new Error("Chrome dist-chrome/manifest.json must declare side_panel.default_path.");
     }
   });
 
@@ -164,11 +164,11 @@ function main() {
   mkdirSync(releaseDir, { recursive: true });
   mkdirSync(storeAssetsDir, { recursive: true });
 
-  // Chrome Web Store package (preserves existing filename)
+  // Chrome Web Store package
   zipDirectory(
     chromeDistDir,
-    path.join(releaseDir, `masquerade-v${version}.zip`),
-    path.join(storeAssetsDir, `masquerade-v${version}.zip`),
+    path.join(releaseDir, `masquerade-v${version}-chrome.zip`),
+    path.join(storeAssetsDir, `masquerade-v${version}-chrome.zip`),
   );
 
   // Firefox Add-ons (AMO) package

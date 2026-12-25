@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
-const distDir = path.join(repoRoot, "dist");
+const distDir = path.join(repoRoot, "dist-chrome");
 const outDir = path.join(repoRoot, ".screenshots");
 const verifyOnly = process.argv.includes("--verify-only");
 

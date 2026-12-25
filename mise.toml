@@ -10,7 +10,7 @@ description = "Install dependencies with pnpm"
 run = "pnpm install"
 
 [tasks.dev]
-description = "Watch and rebuild the Chrome extension into dist/"
+description = "Watch and rebuild the Chrome extension into dist-chrome/"
 run = "pnpm run dev"
 
 [tasks.dev-firefox]
@@ -18,11 +18,11 @@ description = "Watch and rebuild the Firefox extension into dist-firefox/"
 run = "pnpm run dev:firefox"
 
 [tasks.build]
-description = "Typecheck and build both Chrome (dist/) and Firefox (dist-firefox/) extensions"
+description = "Typecheck and build both Chrome (dist-chrome/) and Firefox (dist-firefox/) extensions"
 run = "pnpm run build"
 
 [tasks.build-chrome]
-description = "Build the Chrome extension into dist/"
+description = "Build the Chrome extension into dist-chrome/"
 run = "pnpm run build:chrome"
 
 [tasks.build-firefox]

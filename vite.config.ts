@@ -6,7 +6,7 @@ import { buildFirefoxManifest } from "./scripts/manifest.mjs";
 
 const isVitest = Boolean(process.env.VITEST);
 const browserTarget = process.env.BROWSER_TARGET === "firefox" ? "firefox" : "chrome";
-const outDir = browserTarget === "firefox" ? "dist-firefox" : "dist";
+const outDir = browserTarget === "firefox" ? "dist-firefox" : "dist-chrome";
 
 function targetManifestPlugin(): Plugin {
   return {

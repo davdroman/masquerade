@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 
 const browserTarget = process.env.BROWSER_TARGET === "firefox" ? "firefox" : "chrome";
-const outDir = browserTarget === "firefox" ? "dist-firefox" : "dist";
+const outDir = browserTarget === "firefox" ? "dist-firefox" : "dist-chrome";
 
 export default defineConfig({
   publicDir: false,
