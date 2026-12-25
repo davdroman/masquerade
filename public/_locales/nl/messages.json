@@ -555,6 +555,15 @@
     "message": "Toegang toestaan",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "E-mail automatisch invullen inschakelen?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Maak of vul gemaskeerde e-mails direct in e-mailvelden op webpagina's in. Vraagt om sitetoegang."
+  },
+  "notNow": {
+    "message": "Niet nu"
+  },
   "errorBackupInvalidJson": {
     "message": "Dit lijkt geen geldige JSON te zijn."
   },

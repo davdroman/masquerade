@@ -555,6 +555,15 @@
     "message": "允許存取",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "要啟用電子郵件自動填入嗎？"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "直接在網頁的電子郵件欄位內建立或填入遮罩信箱。需要要求網站存取權限。"
+  },
+  "notNow": {
+    "message": "稍後再說"
+  },
   "errorBackupInvalidJson": {
     "message": "這不是有效的 JSON 格式。"
   },

@@ -727,6 +727,18 @@
     "message": "Allow site access",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Enable email autofill?",
+    "description": "Title of the banner prompting new users to enable Email Field Helper after adding an account or importing settings"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Create or fill masked emails right inside webpage email fields. Asks for site access.",
+    "description": "Description inside the new-user autofill prompt banner explaining what Email Field Helper does and noting that it requests site access"
+  },
+  "notNow": {
+    "message": "Not now",
+    "description": "Dismiss button label on the new-user autofill prompt banner"
+  },
   "errorBackupInvalidJson": {
     "message": "That does not look like valid JSON.",
     "description": "Error shown when backup input is not valid JSON"

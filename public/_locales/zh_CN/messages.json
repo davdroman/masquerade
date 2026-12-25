@@ -555,6 +555,15 @@
     "message": "允许访问",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "启用邮箱自动填充？"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "直接在网页的邮箱输入框内创建或填充掩码邮箱。需要请求网站访问权限。"
+  },
+  "notNow": {
+    "message": "暂不"
+  },
   "errorBackupInvalidJson": {
     "message": "这不是有效的 JSON 格式。"
   },

@@ -555,6 +555,15 @@
     "message": "Permitir acceso",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "¿Activar autocompletado de correo?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Crea o rellena correos enmascarados directamente en los campos de correo de las páginas web. Solicita acceso a los sitios."
+  },
+  "notNow": {
+    "message": "Ahora no"
+  },
   "errorBackupInvalidJson": {
     "message": "Eso no parece un JSON válido."
   },

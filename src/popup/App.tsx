@@ -30,15 +30,19 @@ import {
 import {
   ALL_ACCOUNTS_FILTER,
   DEFAULT_SETTINGS,
+  type InlineHelperPromptState,
   addAccount,
+  loadInlineHelperPromptState,
   loadMaskedEmailsCache,
   loadStorage,
   onAccountsChanged,
+  onInlineHelperPromptStateChanged,
   onMaskedEmailsCacheChanged,
   onSettingsChanged,
   removeAccount,
   renameAccount,
   reorderAccounts,
+  saveInlineHelperPromptState,
   saveMaskedEmailsCache,
   saveSelectedAccountId,
   updateAccountMaskDomains,
@@ -173,7 +177,8 @@ export function App({ surface }: AppProps) {
     accountLabel: string;
   } | null>(null);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [needsInlinePermissionBanner, setNeedsInlinePermissionBanner] = useState(false);
+  const [inlineHelperPrompt, setInlineHelperPrompt] = useState<InlineHelperPromptState | null>(null);
+  const [inlineBannerError, setInlineBannerError] = useState<string | null>(null);
   const [inlineBannerBusy, setInlineBannerBusy] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null);
   const [lingeringStates, setLingeringStates] = useState<Map<string, LingerPhase>>(
@@ -443,9 +448,10 @@ export function App({ surface }: AppProps) {
     let cancelled = false;
 
     async function bootstrap() {
-      const [storage, cachedMasks, tabs, allTabs, currentWindowId] = await Promise.all([
+      const [storage, cachedMasks, promptState, tabs, allTabs, currentWindowId] = await Promise.all([
         loadStorage(),
         loadMaskedEmailsCache(),
+        loadInlineHelperPromptState(),
         chrome.tabs
           .query({ active: true, lastFocusedWindow: true })
           .catch(() => [] as chrome.tabs.Tab[]),
@@ -484,6 +490,7 @@ export function App({ surface }: AppProps) {
       setAccounts(storage.accounts);
       setSelectedAccountId(storage.selectedAccountId);
       setSettings(storage.settings);
+      setInlineHelperPrompt(storage.settings.inlineEmailHelper ? "dismissed" : promptState);
       setCurrentSite(extractTabSiteInfo(tabs[0]?.pendingUrl || tabs[0]?.url));
       if (storage.accounts.length === 0) {
         setView("settings");
@@ -504,7 +511,17 @@ export function App({ surface }: AppProps) {
     return onSettingsChanged((next) => {
       setSettings(next);
       if (next.inlineEmailHelper) {
-        setNeedsInlinePermissionBanner(false);
+        setInlineHelperPrompt("dismissed");
+        setInlineBannerError(null);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    return onInlineHelperPromptStateChanged((next) => {
+      setInlineHelperPrompt(next);
+      if (next === "dismissed" || next === null) {
+        setInlineBannerError(null);
       }
     });
   }, []);
@@ -814,9 +831,15 @@ export function App({ surface }: AppProps) {
     setSettings(next.settings);
 
     if (options?.needsInlinePermission) {
-      setNeedsInlinePermissionBanner(true);
+      setInlineHelperPrompt("permission");
+      setInlineBannerError(null);
     } else if (next.settings.inlineEmailHelper) {
-      setNeedsInlinePermissionBanner(false);
+      setInlineHelperPrompt("dismissed");
+      setInlineBannerError(null);
+    } else {
+      void loadInlineHelperPromptState().then((promptState) => {
+        setInlineHelperPrompt(promptState);
+      });
     }
 
     if (next.accounts.length === 0) {
@@ -829,16 +852,24 @@ export function App({ surface }: AppProps) {
     }
   }
 
+  function handleDismissInlineBanner() {
+    setInlineBannerError(null);
+    setInlineHelperPrompt("dismissed");
+    void saveInlineHelperPromptState("dismissed");
+  }
+
   async function handleEnableInlineFromBanner() {
+    setInlineBannerError(null);
     setInlineBannerBusy(true);
     try {
       const granted = await requestInlineHostPermission();
       if (!granted) {
+        setInlineBannerError(t("siteAccessNotGranted"));
         return;
       }
       const next = await updateSettings({ inlineEmailHelper: true });
       setSettings(next);
-      setNeedsInlinePermissionBanner(false);
+      setInlineHelperPrompt("dismissed");
       await syncInlineContentScript(true);
       void injectInlineHelperIntoActiveTab();
     } finally {
@@ -944,6 +975,11 @@ export function App({ surface }: AppProps) {
     setAccounts(next.accounts);
     setSelectedAccountId(next.selectedAccountId);
     if (wasEmpty) {
+      if (!next.settings.inlineEmailHelper) {
+        setInlineHelperPrompt((prev) =>
+          prev === "dismissed" || prev === "permission" ? prev : "onboarding",
+        );
+      }
       setView("masks");
     }
   }
@@ -1368,9 +1404,12 @@ export function App({ surface }: AppProps) {
       </header>
 
       <main className="content" ref={contentRef}>
-        {needsInlinePermissionBanner && !settings.inlineEmailHelper && (
+        {inlineHelperPrompt === "permission" && !settings.inlineEmailHelper && (
           <div className="banner info banner-action" role="status">
-            <span>{t("backupImportInlinePermissionBanner")}</span>
+            <div className="banner-body">
+              <span>{t("backupImportInlinePermissionBanner")}</span>
+              {inlineBannerError && <span className="banner-note">{inlineBannerError}</span>}
+            </div>
             <div className="mask-actions-right">
               <button
                 type="button"
@@ -1383,7 +1422,7 @@ export function App({ surface }: AppProps) {
               <button
                 type="button"
                 className="btn-ghost"
-                onClick={() => setNeedsInlinePermissionBanner(false)}
+                onClick={handleDismissInlineBanner}
                 aria-label={t("dismiss")}
               >
                 <CloseIcon size={14} />
@@ -1391,6 +1430,37 @@ export function App({ surface }: AppProps) {
             </div>
           </div>
         )}
+
+        {(inlineHelperPrompt === null || inlineHelperPrompt === "onboarding") &&
+          view === "masks" &&
+          accounts.length > 0 &&
+          !settings.inlineEmailHelper && (
+            <div className="banner info banner-prompt" role="status">
+              <div className="banner-body">
+                <span className="banner-title">{t("inlineAutofillBannerTitle")}</span>
+                <span className="banner-desc">{t("inlineAutofillBannerBody")}</span>
+                {inlineBannerError && <span className="banner-note">{inlineBannerError}</span>}
+              </div>
+              <div className="banner-prompt-actions">
+                <button
+                  type="button"
+                  className="btn-primary banner-action-btn"
+                  disabled={inlineBannerBusy}
+                  onClick={() => void handleEnableInlineFromBanner()}
+                >
+                  {t("enable")}
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost banner-action-btn"
+                  disabled={inlineBannerBusy}
+                  onClick={handleDismissInlineBanner}
+                >
+                  {t("notNow")}
+                </button>
+              </div>
+            </div>
+          )}
 
         {statusNotice && (
           <div className="banner info" role="status">

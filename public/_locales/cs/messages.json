@@ -555,6 +555,15 @@
     "message": "Povolit přístup",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Zapnout automatické vyplňování e-mailů?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Vytvářejte nebo vyplňujte maskované e-maily přímo v e-mailových polích na webech. Vyžaduje přístup k webům."
+  },
+  "notNow": {
+    "message": "Teď ne"
+  },
   "errorBackupInvalidJson": {
     "message": "Toto nevypadá jako platný JSON."
   },

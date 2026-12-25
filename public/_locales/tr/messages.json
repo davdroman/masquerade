@@ -555,6 +555,15 @@
     "message": "Erişime izin ver",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "E-posta otomatik doldurma etkinleştirilsin mi?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Web sayfalarındaki e-posta alanlarının içinden maskelenmiş e-posta oluşturun veya doldurun. Site erişim izni ister."
+  },
+  "notNow": {
+    "message": "Şimdi değil"
+  },
   "errorBackupInvalidJson": {
     "message": "Bu geçerli bir JSON gibi görünmüyor."
   },

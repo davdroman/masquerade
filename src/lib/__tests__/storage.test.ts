@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BACKUP_FORMAT, BACKUP_VERSION, type BackupPayload } from "../backup";
 import {
   DEFAULT_SETTINGS,
+  INLINE_HELPER_PROMPT_KEY,
   SYNC_ACCOUNTS_KEY,
   SYNC_SELECTED_ACCOUNT_KEY,
   SYNC_SETTINGS_KEY,
@@ -11,9 +12,11 @@ import {
   disableChromeSync,
   enableChromeSync,
   hasChromeSyncData,
+  loadInlineHelperPromptState,
   loadMaskedEmailsCache,
   loadStorage,
   onChromeSyncChanged,
+  onInlineHelperPromptStateChanged,
   onMaskedEmailsCacheChanged,
   parseMaskedEmailsCache,
   parseSettings,
@@ -23,6 +26,7 @@ import {
   reorderAccountList,
   reorderAccounts,
   saveAccounts,
+  saveInlineHelperPromptState,
   saveMaskedEmailsCache,
   saveSelectedAccountId,
   updateAccountMaskDomains,
@@ -883,5 +887,70 @@ describe("applyBackupToStorage", () => {
       inlineShowExisting: false,
       autoPrefixAddresses: false,
     });
+  });
+
+  it("tracks new-user autofill prompt state across account setup, backup import, sync, enable, and dismiss", async () => {
+    const promptChanges: Array<string | null> = [];
+    const unsubscribe = onInlineHelperPromptStateChanged((state) => {
+      promptChanges.push(state);
+    });
+
+    // Existing/empty profile starts with no prompt.
+    expect(await loadInlineHelperPromptState()).toBeNull();
+
+    // Adding the first account when inline helper is off triggers the onboarding autofill prompt.
+    await addAccount({
+      label: "Personal",
+      username: "alex@example.com",
+      apiToken: "fmu1-token-1",
+      jmapAccountId: "u-1",
+      apiUrl: "https://api.fastmail.com/jmap/api/",
+    });
+    expect(await loadInlineHelperPromptState()).toBe("onboarding");
+    expect(mockStorage.store[INLINE_HELPER_PROMPT_KEY]).toBe("onboarding");
+
+    // Dismissing persists and prevents re-prompting on subsequent account adds or imports with inline off.
+    await saveInlineHelperPromptState("dismissed");
+    expect(await loadInlineHelperPromptState()).toBe("dismissed");
+
+    const backupWithoutInline: BackupPayload = {
+      ...sampleBackup,
+      settings: {
+        ...sampleBackup.settings,
+        inlineEmailHelper: false,
+      },
+    };
+    await applyBackupToStorage(backupWithoutInline, { canEnableInline: false });
+    expect(await loadInlineHelperPromptState()).toBe("dismissed");
+
+    // Importing a backup that explicitly wants inline helper without permission still shows the permission prompt.
+    await applyBackupToStorage(sampleBackup, { canEnableInline: false });
+    expect(await loadInlineHelperPromptState()).toBe("permission");
+
+    // Enabling inline helper automatically marks the prompt dismissed.
+    await updateSettings({ inlineEmailHelper: true });
+    expect(await loadInlineHelperPromptState()).toBe("dismissed");
+
+    // Fresh profile importing settings with inline helper off gets the onboarding prompt.
+    await saveInlineHelperPromptState(null);
+    await applyBackupToStorage(backupWithoutInline, { canEnableInline: false });
+    expect(await loadInlineHelperPromptState()).toBe("onboarding");
+
+    // Explicitly turning inline helper off in Settings also marks the prompt dismissed.
+    await saveInlineHelperPromptState(null);
+    await updateSettings({ inlineEmailHelper: false });
+    expect(await loadInlineHelperPromptState()).toBe("dismissed");
+
+    expect(promptChanges).toEqual([
+      "onboarding",
+      "dismissed",
+      "permission",
+      "dismissed",
+      null,
+      "onboarding",
+      null,
+      "dismissed",
+    ]);
+    unsubscribe();
   });
 });

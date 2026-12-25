@@ -555,6 +555,15 @@
     "message": "Дозволити доступ",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Увімкнути автозаповнення email?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Створюйте або вставляйте масковані адреси прямо в полях email на вебсторінках. Попросить доступ до сайтів."
+  },
+  "notNow": {
+    "message": "Не зараз"
+  },
   "errorBackupInvalidJson": {
     "message": "Це не схоже на коректний JSON."
   },

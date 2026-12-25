@@ -555,6 +555,15 @@
     "message": "アクセスを許可",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "メールの自動入力を有効にしますか？"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Web ページのメール入力欄から直接マスクメールを作成・入力できます。サイトへのアクセス権限を求めます。"
+  },
+  "notNow": {
+    "message": "今はしない"
+  },
   "errorBackupInvalidJson": {
     "message": "有効な JSON 形式ではないようです。"
   },

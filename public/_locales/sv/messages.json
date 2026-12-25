@@ -555,6 +555,15 @@
     "message": "Tillåt åtkomst",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Aktivera autofyll för e-post?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Skapa eller fyll i maskerade e-postadresser direkt i e-postfält på webbsidor. Frågar om webbplatsåtkomst."
+  },
+  "notNow": {
+    "message": "Inte nu"
+  },
   "errorBackupInvalidJson": {
     "message": "Det ser inte ut som giltig JSON."
   },

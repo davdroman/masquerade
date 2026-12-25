@@ -555,6 +555,15 @@
     "message": "Zezwól na dostęp",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Włączyć autouzupełnianie e-mail?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Twórz lub wstawiaj maskowane e-maile bezpośrednio w polach e-mail na stronach. Wymaga dostępu do stron."
+  },
+  "notNow": {
+    "message": "Nie teraz"
+  },
   "errorBackupInvalidJson": {
     "message": "To nie wygląda na prawidłowy JSON."
   },

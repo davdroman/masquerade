@@ -555,6 +555,15 @@
     "message": "Allow site access",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Enable email autofill?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Create or fill masked emails right inside web page email fields. Asks for site access."
+  },
+  "notNow": {
+    "message": "Not now"
+  },
   "errorBackupInvalidJson": {
     "message": "That does not look like valid JSON."
   },

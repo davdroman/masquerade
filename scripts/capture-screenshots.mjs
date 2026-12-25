@@ -237,6 +237,9 @@ function installChromeMock(config) {
   if (config.selectedAccountId !== null && config.selectedAccountId !== undefined) {
     store.selected_account_id = config.selectedAccountId;
   }
+  if (config.inlineHelperPromptState !== undefined) {
+    store.inline_helper_prompt_state = config.inlineHelperPromptState;
+  }
 
   const storageListeners = new Set();
   const noopEvent = () => ({
@@ -1657,6 +1660,7 @@ async function main() {
         selectedAccountId: scenario.selectedAccountId,
         settings: scenario.settings,
         activeTabUrl: scenario.activeTabUrl,
+        inlineHelperPromptState: "dismissed",
       });
 
       await page.goto(`${baseUrl}${scenario.path}`, { waitUntil: "domcontentloaded" });
@@ -1908,6 +1912,191 @@ async function main() {
         console.log("Verified Backup JSON Choose File (click/Space/Enter) & popup-safe import handoff");
       } finally {
         await narrowContext.close();
+      }
+    }
+
+    // Regression check for the new-user autofill prompt banner:
+    // 1. Appears after a new user connects their first account (inlineEmailHelper: false)
+    // 2. Shows feedback if site permission is denied, and enables + dismisses when granted
+    // 3. Appears after importing settings/backup with inlineEmailHelper: false, and stays dismissed on "Not now"
+    {
+      const autofillContext = await browser.newContext({
+        viewport: { width: 390, height: 760 },
+        deviceScaleFactor: 2,
+        colorScheme: "dark",
+      });
+      const page = await autofillContext.newPage();
+      const errors = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      try {
+        await attachOfflineRoutes(page);
+        await page.addInitScript(installChromeMock, {
+          accounts: [],
+          selectedAccountId: null,
+          masksByAccount: {},
+          settings: {
+            displayMode: "sidepanel",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+          activeTabUrl: "https://stripe.com/register",
+        });
+
+        await page.goto(`${baseUrl}/popup.html?surface=sidepanel`, { waitUntil: "networkidle" });
+        await page.locator("#fme-api-token").fill("fmu1-mock-onboarding-token");
+        await page.locator('button[type="submit"]').click();
+
+        const banner = page.locator(".banner-prompt");
+        await banner.waitFor({ state: "visible", timeout: 4000 });
+        await page.waitForSelector(".mask-card");
+        const bannerText = await banner.textContent();
+        assert(
+          bannerText?.includes("Enable email autofill?"),
+          `Expected autofill banner title, got "${bannerText}"`,
+        );
+        const overflowCheck = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        }));
+        assert(
+          overflowCheck.scrollWidth <= overflowCheck.clientWidth + 1,
+          `Autofill banner caused horizontal overflow (${overflowCheck.scrollWidth} > ${overflowCheck.clientWidth})`,
+        );
+
+        if (!verifyOnly || process.env.CAPTURE_AUTOFILL_BANNER === "1") {
+          await mkdir(outDir, { recursive: true });
+          await page.screenshot({
+            path: path.join(outDir, "autofill-banner-prompt.png"),
+            fullPage: false,
+          });
+        }
+
+        // Denied permission keeps the banner open and displays inline feedback.
+        await page.evaluate(() => {
+          window.chrome.permissions.request = async () => false;
+        });
+        await banner.locator("button.btn-primary").click();
+        await banner.locator(".banner-note").waitFor({ state: "visible", timeout: 2000 });
+
+        // Granting permission enables inlineEmailHelper and removes the banner.
+        await page.evaluate(() => {
+          window.__registeredScripts = [];
+          window.chrome.permissions.request = async () => true;
+          window.chrome.permissions.contains = async () => true;
+          window.chrome.scripting.registerContentScripts = async (scripts) => {
+            window.__registeredScripts.push(...scripts);
+          };
+        });
+        await banner.locator("button.btn-primary").click();
+        await banner.waitFor({ state: "hidden", timeout: 3000 });
+        const afterEnable = await page.evaluate(async () => ({
+          data: await window.chrome.storage.local.get(["extension_settings", "inline_helper_prompt_state"]),
+          registered: window.__registeredScripts.length,
+        }));
+        assert(
+          afterEnable.data.extension_settings?.inlineEmailHelper === true,
+          "Expected inlineEmailHelper to be true after clicking Enable",
+        );
+        assert(
+          afterEnable.data.inline_helper_prompt_state === "dismissed",
+          "Expected prompt state to be dismissed after enabling",
+        );
+        assert(afterEnable.registered > 0, "Expected inline content script to be registered");
+
+        // Second check: onboarding backup import with inlineEmailHelper: false shows banner, and "Not now" dismisses it.
+        const importPage = await autofillContext.newPage();
+        importPage.on("pageerror", (err) => errors.push(err.message));
+        await attachOfflineRoutes(importPage);
+        await importPage.addInitScript(installChromeMock, {
+          accounts: [],
+          selectedAccountId: null,
+          masksByAccount: {},
+          settings: {
+            displayMode: "sidepanel",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+          activeTabUrl: "https://stripe.com/register",
+        });
+        await importPage.goto(`${baseUrl}/popup.html?surface=sidepanel`, { waitUntil: "networkidle" });
+        await importPage.locator("summary.prefs-summary").first().click();
+        const backupWithoutInline = JSON.stringify({
+          format: "masquerade-backup",
+          version: 1,
+          encrypted: false,
+          exportedAt: "2026-12-24T00:00:00.000Z",
+          accounts: [
+            {
+              id: "acc-personal",
+              label: "Personal",
+              username: "alex@example.com",
+              apiToken: "fmu1-dummy-token",
+              jmapAccountId: "u1001personal",
+              apiUrl: "https://api.fastmail.com/jmap/api/",
+              addedAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+          selectedAccountId: "acc-personal",
+          settings: {
+            displayMode: "sidepanel",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+        });
+        await importPage.locator(".backup-textarea").fill(backupWithoutInline);
+        await importPage.locator("button.btn-primary", { hasText: /Import/i }).click();
+
+        const importBanner = importPage.locator(".banner-prompt");
+        await importBanner.waitFor({ state: "visible", timeout: 4000 });
+        await importBanner.locator("button.btn-ghost").click();
+        await importBanner.waitFor({ state: "hidden", timeout: 2000 });
+        const afterDismiss = await importPage.evaluate(() =>
+          window.chrome.storage.local.get("inline_helper_prompt_state"),
+        );
+        assert(
+          afterDismiss.inline_helper_prompt_state === "dismissed",
+          "Expected Not now to persist dismissed state",
+        );
+
+        // Third check: existing user upgrading with accounts already saved and inlineEmailHelper: false
+        // (no prior inline_helper_prompt_state key) also sees the autofill prompt banner.
+        const existingUserPage = await autofillContext.newPage();
+        existingUserPage.on("pageerror", (err) => errors.push(err.message));
+        await attachOfflineRoutes(existingUserPage);
+        await existingUserPage.addInitScript(installChromeMock, {
+          accounts: [MOCK_ACCOUNTS[0]],
+          selectedAccountId: MOCK_ACCOUNTS[0].id,
+          masksByAccount: MOCK_MASKS_BY_JMAP_ACCOUNT,
+          settings: {
+            displayMode: "sidepanel",
+            remoteFaviconFallback: false,
+            theme: "dark",
+            inlineEmailHelper: false,
+            inlineShowExisting: true,
+            autoPrefixAddresses: false,
+          },
+          activeTabUrl: "https://stripe.com/register",
+        });
+        await existingUserPage.goto(`${baseUrl}/popup.html?surface=sidepanel`, {
+          waitUntil: "networkidle",
+        });
+        await existingUserPage.locator(".banner-prompt").waitFor({ state: "visible", timeout: 4000 });
+
+        assert(errors.length === 0, `Errors in autofill banner check: ${errors.join("; ")}`);
+        console.log(
+          "Verified autofill prompt banner (new account, backup import, existing user, permission deny/grant, dismiss)",
+        );
+      } finally {
+        await autofillContext.close();
       }
     }
 

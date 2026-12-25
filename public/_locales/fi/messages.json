@@ -555,6 +555,15 @@
     "message": "Salli käyttö",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Otetaanko sähköpostin automaattinen täyttö käyttöön?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Luo tai täytä peitesähköposteja suoraan verkkosivujen sähköpostikentissä. Pyytää sivuston käyttöoikeutta."
+  },
+  "notNow": {
+    "message": "Ei nyt"
+  },
   "errorBackupInvalidJson": {
     "message": "Tämä ei näytä kelvolliselta JSON-datalta."
   },

@@ -555,6 +555,15 @@
     "message": "Giv adgang",
     "description": "Button inside the post-import permission banner that requests site access and enables Email Field Helper in one click"
   },
+  "inlineAutofillBannerTitle": {
+    "message": "Aktiver autoudfyldning af e-mail?"
+  },
+  "inlineAutofillBannerBody": {
+    "message": "Opret eller udfyld maskerede e-mails direkte i e-mailfelter på websider. Beder om webstedsadgang."
+  },
+  "notNow": {
+    "message": "Ikke nu"
+  },
   "errorBackupInvalidJson": {
     "message": "Det ligner ikke gyldig JSON."
   },

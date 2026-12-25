@@ -21,6 +21,9 @@ const ACCOUNTS_KEY = "fastmail_accounts";
 const SELECTED_ACCOUNT_KEY = "selected_account_id";
 const SETTINGS_KEY = "extension_settings";
 export const MASKED_EMAILS_CACHE_KEY = "maskedEmailsCache";
+export const INLINE_HELPER_PROMPT_KEY = "inline_helper_prompt_state";
+
+export type InlineHelperPromptState = "onboarding" | "permission" | "dismissed";
 
 export const SYNC_ACCOUNTS_KEY = "fastmail_accounts";
 export const SYNC_SELECTED_ACCOUNT_KEY = "selected_account_id";
@@ -321,6 +324,25 @@ export async function saveSelectedAccountId(accountId: string | null): Promise<v
   }
 }
 
+export function parseInlineHelperPromptState(raw: unknown): InlineHelperPromptState | null {
+  return raw === "onboarding" || raw === "permission" || raw === "dismissed" ? raw : null;
+}
+
+export async function loadInlineHelperPromptState(): Promise<InlineHelperPromptState | null> {
+  const result = await chrome.storage.local.get(INLINE_HELPER_PROMPT_KEY);
+  return parseInlineHelperPromptState(result[INLINE_HELPER_PROMPT_KEY]);
+}
+
+export async function saveInlineHelperPromptState(
+  state: InlineHelperPromptState | null,
+): Promise<void> {
+  if (state === null) {
+    await chrome.storage.local.remove(INLINE_HELPER_PROMPT_KEY);
+  } else {
+    await chrome.storage.local.set({ [INLINE_HELPER_PROMPT_KEY]: state });
+  }
+}
+
 export async function updateSettings(
   patch: Partial<ExtensionSettings>,
 ): Promise<ExtensionSettings> {
@@ -329,7 +351,11 @@ export async function updateSettings(
     ...data.settings,
     ...patch,
   };
-  await chrome.storage.local.set({ [SETTINGS_KEY]: next });
+  const localWrites: Record<string, unknown> = { [SETTINGS_KEY]: next };
+  if (patch.inlineEmailHelper !== undefined || next.inlineEmailHelper) {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "dismissed";
+  }
+  await chrome.storage.local.set(localWrites);
   if (next.chromeSyncEnabled) {
     await syncSetSafely({ [SYNC_SETTINGS_KEY]: extractBackupSettings(next) });
   }
@@ -340,6 +366,7 @@ export async function addAccount(
   account: Omit<FastmailAccount, "id" | "addedAt">,
 ): Promise<StorageData> {
   const data = await loadStorage();
+  const wasEmpty = data.accounts.length === 0;
   const existingIndex = data.accounts.findIndex(
     (a) => a.jmapAccountId === account.jmapAccountId && a.username === account.username,
   );
@@ -357,6 +384,13 @@ export async function addAccount(
 
   await saveAccounts(nextAccounts);
   await saveSelectedAccountId(newAccount.id);
+
+  if (wasEmpty && !data.settings.inlineEmailHelper) {
+    const currentPrompt = await loadInlineHelperPromptState();
+    if (currentPrompt !== "dismissed" && currentPrompt !== "permission") {
+      await saveInlineHelperPromptState("onboarding");
+    }
+  }
 
   return {
     ...data,
@@ -575,10 +609,21 @@ export async function enableChromeSync(options?: {
     shouldPush = !remote.hasSettings;
   }
 
+  const currentPrompt = await loadInlineHelperPromptState();
   const localWrites: Record<string, unknown> = {
     [ACCOUNTS_KEY]: nextAccounts,
     [SETTINGS_KEY]: nextSettings,
   };
+  if (needsInlinePermission) {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "permission";
+  } else if (nextSettings.inlineEmailHelper) {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "dismissed";
+  } else if (
+    (pulledCount > 0 || (local.accounts.length === 0 && remote.hasSettings)) &&
+    currentPrompt !== "dismissed"
+  ) {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "onboarding";
+  }
   if (nextSelectedAccountId !== null) {
     localWrites[SELECTED_ACCOUNT_KEY] = nextSelectedAccountId;
   }
@@ -712,10 +757,18 @@ export async function applyBackupToStorage(
     local.accounts.length === 0 ? backup.selectedAccountId : local.selectedAccountId;
   const nextSelectedAccountId = resolveSelectedAccountId(preferredSelected, merged.accounts);
 
+  const currentPrompt = await loadInlineHelperPromptState();
   const localWrites: Record<string, unknown> = {
     [ACCOUNTS_KEY]: merged.accounts,
     [SETTINGS_KEY]: nextSettings,
   };
+  if (needsInlinePermission) {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "permission";
+  } else if (nextSettings.inlineEmailHelper) {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "dismissed";
+  } else if (currentPrompt !== "dismissed") {
+    localWrites[INLINE_HELPER_PROMPT_KEY] = "onboarding";
+  }
   if (nextSelectedAccountId !== null) {
     localWrites[SELECTED_ACCOUNT_KEY] = nextSelectedAccountId;
   }
@@ -796,6 +849,21 @@ export function onMaskedEmailsCacheChanged(
   ) => {
     if (areaName === "local" && changes[MASKED_EMAILS_CACHE_KEY]) {
       callback(parseMaskedEmailsCache(changes[MASKED_EMAILS_CACHE_KEY].newValue));
+    }
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+}
+
+export function onInlineHelperPromptStateChanged(
+  callback: (state: InlineHelperPromptState | null) => void,
+): () => void {
+  const listener = (
+    changes: Record<string, chrome.storage.StorageChange>,
+    areaName: string,
+  ) => {
+    if (areaName === "local" && changes[INLINE_HELPER_PROMPT_KEY]) {
+      callback(parseInlineHelperPromptState(changes[INLINE_HELPER_PROMPT_KEY].newValue));
     }
   };
   chrome.storage.onChanged.addListener(listener);
